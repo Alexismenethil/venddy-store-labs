@@ -15,9 +15,10 @@ context: |
   Lo común vive en backend/src/compartido/ con las mismas cuatro responsabilidades.
   Dominio y aplicación no importan paquetes externos; presentación no accede a la base.
 
-  Stack: Node.js 24, TypeScript, Express 5, PostgreSQL 17 con Prisma 7, Socket.IO,
-  Next.js (frontend), Jest, OpenAPI 3.0.3 con contrato primero (backend/openapi/openapi.yaml),
-  Docker Compose y GitHub Actions. Errores en formato Problem Details (RFC 9457).
+  Stack: Node.js 26 LTS, TypeScript 6, Express 5, PostgreSQL 18 con Prisma 7, Socket.IO,
+  Next.js (frontend), Jest, Biome, OpenAPI 3.1.1 con contrato primero
+  (backend/openapi/openapi.yaml), Docker Compose y GitHub Actions.
+  Errores en formato Problem Details (RFC 9457).
 
   Reglas del negocio: importes en céntimos enteros; precios y stock se releen en el servidor;
   idempotencia por negocio; aislamiento por empresa con RLS; eventos después de confirmar.

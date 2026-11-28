@@ -7,7 +7,7 @@ Hacer del contrato OpenAPI la fuente de verdad de la API: se publica para quien 
 ## ADDED Requirements
 
 ### Requirement: Contrato publicado
-La API SHALL publicar su contrato OpenAPI 3.0.3 como documentación interactiva en `/api-docs` y como documento JSON en `/api-docs/openapi.json`.
+La API SHALL publicar su contrato OpenAPI 3.1.1 como documentación interactiva en `/api-docs` y como documento JSON en `/api-docs/openapi.json`.
 
 #### Scenario: Documentación interactiva
 - **WHEN** se abre `/api-docs/`
@@ -15,7 +15,7 @@ La API SHALL publicar su contrato OpenAPI 3.0.3 como documentación interactiva 
 
 #### Scenario: Contrato legible por máquinas
 - **WHEN** se solicita `/api-docs/openapi.json`
-- **THEN** la API responde 200 con un documento cuyo campo `openapi` es `3.0.3`
+- **THEN** la API responde 200 con un documento cuyo campo `openapi` es `3.1.1`
 
 ### Requirement: Solicitudes validadas contra el contrato
 Fuera de la documentación servida en `/api-docs`, la API SHALL rechazar las solicitudes que incumplan el contrato antes de ejecutar un caso de uso y MUST indicar los parámetros o campos inválidos.
