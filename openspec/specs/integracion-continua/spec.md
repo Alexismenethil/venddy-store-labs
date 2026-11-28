@@ -7,7 +7,7 @@ Detectar especificaciones inválidas, errores de tipos o de estilo, pruebas fall
 ## Requirements
 
 ### Requirement: Comprobaciones en cada cambio
-Cada push y pull request hacia `main` SHALL ejecutar la validación estricta de especificaciones, la revisión de tipos, el lint y la suite de pruebas con cobertura, y MUST NOT reportar como exitoso un paso fallido.
+Cada push y pull request hacia `main` SHALL ejecutar la validación estricta de especificaciones y, en el backend y en el frontend, la revisión de tipos, el lint y la suite de pruebas, con cobertura en el backend y compilación en el frontend; MUST NOT reportar como exitoso un paso fallido.
 
 #### Scenario: Disparadores del flujo
 - **WHEN** se revisa la configuración de integración continua
@@ -17,12 +17,16 @@ Cada push y pull request hacia `main` SHALL ejecutar la validación estricta de 
 - **WHEN** se revisa la configuración de integración continua
 - **THEN** ningún paso tolera fallas
 
+#### Scenario: Frontend verificado
+- **WHEN** se revisa la configuración de integración continua
+- **THEN** un trabajo del frontend revisa tipos, ejecuta Biome y las pruebas y compila la aplicación
+
 ### Requirement: Imagen después de las comprobaciones
-El flujo SHALL construir la imagen de la API solo después de que aprueben las especificaciones y las pruebas.
+El flujo SHALL construir la imagen de la API solo después de que aprueben la validación de especificaciones y las comprobaciones de backend y frontend.
 
 #### Scenario: Imagen condicionada
 - **WHEN** se revisa la configuración de integración continua
-- **THEN** la construcción de la imagen depende de las especificaciones y de las pruebas
+- **THEN** la construcción de la imagen depende de los trabajos de especificaciones, backend y frontend
 
 ### Requirement: Cobertura mínima
 La suite SHALL fallar si la cobertura del código de la API baja de 80 % en líneas, funciones, ramas o sentencias, sin contar el código generado.
