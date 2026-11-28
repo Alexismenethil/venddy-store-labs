@@ -12,6 +12,7 @@ import {
 import { registroDeSolicitudes } from './compartido/presentacion/registro-de-solicitudes';
 import { type ConsultaDeSalud, rutasDeSalud } from './compartido/presentacion/salud.rutas';
 import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/seguridad';
+import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
 
 export interface DependenciasDeApp {
   configuracion: OpcionesDeSeguridad & { proxiesConfiables: number };
@@ -37,6 +38,7 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
   app.use(rutasDeDocumentacion(contrato));
   app.use(validadorDelContrato(contrato, validarRespuestas));
   app.use(rutasDeSalud(consultarSalud, version));
+  app.use(crearModuloCatalogo().rutas);
 
   app.use(rutaNoEncontrada);
   app.use(manejadorDeErrores());

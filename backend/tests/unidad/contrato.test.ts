@@ -17,7 +17,12 @@ describe('Contrato publicado', () => {
 
     expect(respuesta.status).toBe(200);
     expect(respuesta.body.openapi).toBe('3.1.1');
-    expect(Object.keys(respuesta.body.paths)).toEqual(['/salud/en-vivo', '/salud/listo']);
+    expect(Object.keys(respuesta.body.paths)).toEqual([
+      '/salud/en-vivo',
+      '/salud/listo',
+      '/api/v1/temas/paletas',
+      '/api/v1/temas/vista-previa',
+    ]);
   });
 });
 

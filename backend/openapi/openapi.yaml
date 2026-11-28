@@ -14,6 +14,8 @@ servers:
 tags:
   - name: Salud
     description: Estado del proceso y de sus dependencias, para monitoreo y despliegue.
+  - name: Temas
+    description: Identidad visual de la carta de cada negocio, con contraste garantizado.
 
 paths:
   /salud/en-vivo:
@@ -59,6 +61,59 @@ paths:
           $ref: "#/components/responses/ErrorInterno"
         "503":
           $ref: "#/components/responses/NoDisponible"
+
+  /api/v1/temas/paletas:
+    get:
+      tags: [Temas]
+      operationId: consultarPaletas
+      summary: Listar las paletas predefinidas
+      description: Cada paleta llega con su tema resuelto y cumple los contrastes mínimos sin ajustes.
+      responses:
+        "200":
+          description: Paletas disponibles.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [paletas]
+                properties:
+                  paletas:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Paleta"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/temas/vista-previa:
+    post:
+      tags: [Temas]
+      operationId: previsualizarTema
+      summary: Resolver un tema sin guardarlo
+      description: Aplica las preferencias del negocio, garantiza el contraste e informa cada color ajustado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreferenciasDeTema"
+      responses:
+        "200":
+          description: Tema resuelto con sus ajustes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoDelTema"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
 
 components:
   headers:
@@ -140,6 +195,190 @@ components:
         mensaje:
           type: string
 
+    ColorHex:
+      type: string
+      pattern: "^#[0-9A-Fa-f]{6}$"
+      examples: ["#123E7C"]
+
+    IdDePaleta:
+      type: string
+      enum: [venddy, terracota, bosque, ciruela, oceano, carbon]
+
+    IdDeTipografia:
+      type: string
+      enum: [editorial, moderna, clasica, redonda]
+
+    FormaDeFoto:
+      type: string
+      enum: [arco, redondeada, recta]
+
+    EstiloDeFondo:
+      type: string
+      enum: [liso, papel, foto]
+
+    ColoresElegidos:
+      type: object
+      additionalProperties: false
+      properties:
+        fondo:
+          $ref: "#/components/schemas/ColorHex"
+        marca:
+          $ref: "#/components/schemas/ColorHex"
+        acento:
+          $ref: "#/components/schemas/ColorHex"
+
+    PreferenciasDeTema:
+      type: object
+      additionalProperties: false
+      properties:
+        paleta:
+          $ref: "#/components/schemas/IdDePaleta"
+        colores:
+          $ref: "#/components/schemas/ColoresElegidos"
+        tipografia:
+          $ref: "#/components/schemas/IdDeTipografia"
+        formaDeFoto:
+          $ref: "#/components/schemas/FormaDeFoto"
+        estiloDeFondo:
+          $ref: "#/components/schemas/EstiloDeFondo"
+
+    ColoresDelTema:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          fondo,
+          superficie,
+          tinta,
+          tintaSuave,
+          linea,
+          marca,
+          sobreMarca,
+          marcaTexto,
+          acento,
+          sobreAcento,
+        ]
+      properties:
+        fondo:
+          $ref: "#/components/schemas/ColorHex"
+        superficie:
+          $ref: "#/components/schemas/ColorHex"
+        tinta:
+          $ref: "#/components/schemas/ColorHex"
+        tintaSuave:
+          $ref: "#/components/schemas/ColorHex"
+        linea:
+          $ref: "#/components/schemas/ColorHex"
+        marca:
+          $ref: "#/components/schemas/ColorHex"
+        sobreMarca:
+          $ref: "#/components/schemas/ColorHex"
+        marcaTexto:
+          $ref: "#/components/schemas/ColorHex"
+        acento:
+          $ref: "#/components/schemas/ColorHex"
+        sobreAcento:
+          $ref: "#/components/schemas/ColorHex"
+
+    TemaResuelto:
+      type: object
+      additionalProperties: false
+      required: [paleta, colores, tipografia, formaDeFoto, estiloDeFondo, grano, velo]
+      properties:
+        paleta:
+          $ref: "#/components/schemas/IdDePaleta"
+        colores:
+          $ref: "#/components/schemas/ColoresDelTema"
+        tipografia:
+          type: object
+          additionalProperties: false
+          required: [id, display, texto]
+          properties:
+            id:
+              $ref: "#/components/schemas/IdDeTipografia"
+            display:
+              type: string
+              examples: ["Playfair Display"]
+            texto:
+              type: string
+              examples: ["Montserrat"]
+        formaDeFoto:
+          $ref: "#/components/schemas/FormaDeFoto"
+        estiloDeFondo:
+          $ref: "#/components/schemas/EstiloDeFondo"
+        grano:
+          type: object
+          additionalProperties: false
+          required: [color, opacidad]
+          properties:
+            color:
+              $ref: "#/components/schemas/ColorHex"
+            opacidad:
+              type: number
+              minimum: 0
+              maximum: 1
+        velo:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Opacidad del color de fondo sobre la foto de fondo; 0 si no hay foto.
+
+    Ajuste:
+      type: object
+      additionalProperties: false
+      required: [color, original, final, motivo]
+      properties:
+        color:
+          type: string
+          enum:
+            [
+              fondo,
+              superficie,
+              tinta,
+              tintaSuave,
+              linea,
+              marca,
+              sobreMarca,
+              marcaTexto,
+              acento,
+              sobreAcento,
+            ]
+        original:
+          $ref: "#/components/schemas/ColorHex"
+        final:
+          $ref: "#/components/schemas/ColorHex"
+        motivo:
+          type: string
+
+    ResultadoDelTema:
+      type: object
+      additionalProperties: false
+      required: [tema, ajustes]
+      properties:
+        tema:
+          $ref: "#/components/schemas/TemaResuelto"
+        ajustes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ajuste"
+
+    Paleta:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, descripcion, colores, tema]
+      properties:
+        id:
+          $ref: "#/components/schemas/IdDePaleta"
+        nombre:
+          type: string
+          examples: ["Venddy"]
+        descripcion:
+          type: string
+        colores:
+          $ref: "#/components/schemas/ColoresElegidos"
+        tema:
+          $ref: "#/components/schemas/TemaResuelto"
+
   responses:
     SolicitudInvalida:
       description: La solicitud no cumple el contrato.
@@ -149,6 +388,17 @@ components:
             $ref: "#/components/schemas/Problema"
     ErrorInterno:
       description: Error inesperado; el detalle queda en la bitácora con el mismo `idSolicitud`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    DemasiadasSolicitudes:
+      description: El cliente superó el límite de solicitudes por minuto.
+      headers:
+        retry-after:
+          description: Segundos que conviene esperar antes de reintentar.
+          schema:
+            type: integer
       content:
         application/problem+json:
           schema:
