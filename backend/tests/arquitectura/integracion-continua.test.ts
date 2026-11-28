@@ -6,9 +6,15 @@ interface Paso {
   run?: string;
 }
 
+interface Trabajo {
+  needs?: string[];
+  defaults?: { run?: { 'working-directory'?: string } };
+  steps: Paso[];
+}
+
 interface Flujo {
   on: Record<string, { branches: string[] }>;
-  jobs: Record<string, { needs?: string[]; steps: Paso[] }>;
+  jobs: Record<string, Trabajo>;
 }
 
 const TEXTO_DEL_FLUJO = readFileSync(
@@ -39,12 +45,30 @@ describe('Comprobaciones en cada cambio', () => {
       expect(comandos).toContain(comando);
     }
   });
+
+  test('Frontend verificado', () => {
+    const frontend = flujo.jobs.frontend;
+    const comandos = (frontend?.steps ?? []).map((paso) => paso.run ?? '').join('\n');
+
+    expect(frontend?.defaults?.run?.['working-directory']).toBe('frontend');
+    for (const comando of [
+      'npm ci',
+      'npm run tipos:api',
+      'git diff --exit-code src/lib/tipos-api.ts',
+      'npm run typecheck',
+      'biome ci',
+      'npm test',
+      'npm run build',
+    ]) {
+      expect(comandos).toContain(comando);
+    }
+  });
 });
 
 describe('Imagen después de las comprobaciones', () => {
   test('Imagen condicionada', () => {
     expect(flujo.jobs.imagen?.needs).toEqual(
-      expect.arrayContaining(['especificaciones', 'backend']),
+      expect.arrayContaining(['especificaciones', 'backend', 'frontend']),
     );
   });
 });

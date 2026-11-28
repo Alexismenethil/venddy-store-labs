@@ -21,17 +21,19 @@ export function leerEscenarios(raizOpenspec: string): Escenario[] {
   );
 }
 
-export function leerNombresDePruebas(raizPruebas: string): Set<string> {
-  const nombres = listar(raizPruebas, (ruta) => ruta.endsWith('.test.ts')).flatMap((ruta) =>
-    [...readFileSync(ruta, 'utf8').matchAll(PRUEBA)].map(([, , nombre = '']) =>
-      nombre.replace(/\\(.)/g, '$1'),
-    ),
-  );
+export function leerNombresDePruebas(raicesDePruebas: string[]): Set<string> {
+  const nombres = raicesDePruebas
+    .flatMap((raiz) => listar(raiz, (ruta) => /\.test\.tsx?$/.test(ruta)))
+    .flatMap((ruta) =>
+      [...readFileSync(ruta, 'utf8').matchAll(PRUEBA)].map(([, , nombre = '']) =>
+        nombre.replace(/\\(.)/g, '$1'),
+      ),
+    );
   return new Set(nombres);
 }
 
-export function revisarTrazabilidad(raizOpenspec: string, raizPruebas: string): Escenario[] {
-  const pruebas = leerNombresDePruebas(raizPruebas);
+export function revisarTrazabilidad(raizOpenspec: string, raicesDePruebas: string[]): Escenario[] {
+  const pruebas = leerNombresDePruebas(raicesDePruebas);
   return leerEscenarios(raizOpenspec).filter(({ escenario }) => !pruebas.has(escenario));
 }
 

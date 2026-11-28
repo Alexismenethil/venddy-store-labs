@@ -56,9 +56,39 @@ jobs:
           name: cobertura-backend
           path: backend/coverage/
 
+  frontend:
+    name: Frontend (tipos, Biome, Jest y compilación)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Tipos de la API al día con el contrato
+        run: |
+          npm run tipos:api
+          git diff --exit-code src/lib/tipos-api.ts
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Lint y formato
+        run: npx biome ci .
+      - name: Pruebas
+        run: npm test
+      - name: Compilar
+        run: npm run build
+
   imagen:
     name: Imagen Docker de la API
-    needs: [especificaciones, backend]
+    needs: [especificaciones, backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
