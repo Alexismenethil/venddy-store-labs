@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-fondo: var(--tema-fondo);
+  --color-superficie: var(--tema-superficie);
+  --color-tinta: var(--tema-tinta);
+  --color-tinta-suave: var(--tema-tinta-suave);
+  --color-linea: var(--tema-linea);
+  --color-marca: var(--tema-marca);
+  --color-sobre-marca: var(--tema-sobre-marca);
+  --color-marca-texto: var(--tema-marca-texto);
+  --color-acento: var(--tema-acento);
+  --color-sobre-acento: var(--tema-sobre-acento);
+  --font-display: var(--tema-display);
+  --font-texto: var(--tema-texto);
+  --radius-foto: var(--tema-radio-foto);
+}
+
+:root {
+  --tema-fondo: #f8f6f1;
+  --tema-superficie: #fffdf8;
+  --tema-tinta: #16202e;
+  --tema-tinta-suave: #5e6a7b;
+  --tema-linea: #d4d4d2;
+  --tema-marca: #123e7c;
+  --tema-sobre-marca: #ffffff;
+  --tema-marca-texto: #123e7c;
+  --tema-acento: #008475;
+  --tema-sobre-acento: #ffffff;
+  --tema-display: var(--fuente-playfair-display);
+  --tema-texto: var(--fuente-montserrat);
+  --tema-radio-foto: 9999px 9999px 0 0;
+  --tema-grano: none;
+  --tema-velo: 0;
+}
+
+body {
+  background-color: var(--tema-fondo);
+  color: var(--tema-tinta);
+  font-family: var(--tema-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

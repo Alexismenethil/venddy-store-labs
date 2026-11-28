@@ -1,0 +1,42 @@
+{
+  "name": "venddy-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web de Venddy Store: carta QR y pantallas del negocio.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^26.13.1"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome check .",
+    "formatear": "biome check --write .",
+    "test": "jest",
+    "tipos:api": "npx --yes openapi-typescript@7.13.0 ../backend/openapi/openapi.yaml -o src/lib/tipos-api.ts",
+    "verificar": "npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3"
+  }
+}

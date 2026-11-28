@@ -17,10 +17,14 @@ dist-pruebas/
 .angular/
 out-tsc/
 coverage/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 
 # Asistentes de código (configuración local)
 .claude/
 .agents/
+/frontend/AGENTS.md
 
 # Material local y exportaciones
 .build/
