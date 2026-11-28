@@ -22,6 +22,7 @@ coverage/
 .build/
 .local/
 output/
+fuera-del-repo/
 docs/05-sustentacion/
 sustentacion/
 *.ppt
