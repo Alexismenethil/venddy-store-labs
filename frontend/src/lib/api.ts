@@ -9,7 +9,6 @@ export type TemaResuelto = Esquemas['TemaResuelto'];
 export type ColoresDelTema = Esquemas['ColoresDelTema'];
 export type PreferenciasDeTema = Esquemas['PreferenciasDeTema'];
 export type ResultadoDelTema = Esquemas['ResultadoDelTema'];
-export type Ajuste = Esquemas['Ajuste'];
 export type IdDePaleta = Esquemas['IdDePaleta'];
 export type IdDeTipografia = Esquemas['IdDeTipografia'];
 export type FormaDeFoto = Esquemas['FormaDeFoto'];
