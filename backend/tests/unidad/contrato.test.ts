@@ -1,0 +1,51 @@
+import request from 'supertest';
+import type { InformeDeSalud } from '../../src/compartido/aplicacion/consultar-salud.caso-uso';
+import { crearAppDePrueba, saludFija } from '../ayuda/app-de-prueba';
+import { esperarProblema } from '../ayuda/problema';
+
+describe('Contrato publicado', () => {
+  test('Documentación interactiva', async () => {
+    const respuesta = await request(crearAppDePrueba()).get('/api-docs/');
+
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.headers['content-type']).toMatch(/^text\/html/);
+    expect(respuesta.text).toContain('Venddy Store API');
+  });
+
+  test('Contrato legible por máquinas', async () => {
+    const respuesta = await request(crearAppDePrueba()).get('/api-docs/openapi.json');
+
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.openapi).toBe('3.1.1');
+    expect(Object.keys(respuesta.body.paths)).toEqual(['/salud/en-vivo', '/salud/listo']);
+  });
+});
+
+describe('Solicitudes validadas contra el contrato', () => {
+  test('Parámetro no documentado', async () => {
+    const respuesta = await request(crearAppDePrueba()).get('/salud/en-vivo?desconocido=1');
+
+    esperarProblema(respuesta, 400, 'solicitud-invalida');
+    expect(JSON.stringify(respuesta.body.errores)).toContain('desconocido');
+  });
+
+  test('Método no documentado', async () => {
+    const respuesta = await request(crearAppDePrueba()).delete('/salud/en-vivo');
+
+    esperarProblema(respuesta, 405, 'metodo-no-permitido');
+  });
+});
+
+describe('Respuestas fieles al contrato', () => {
+  test('Respuesta fuera del contrato', async () => {
+    const informeInvalido = {
+      listo: true,
+      dependencias: { baseDeDatos: 'en-mantenimiento' },
+    } as unknown as InformeDeSalud;
+    const app = crearAppDePrueba({ consultarSalud: saludFija(informeInvalido) });
+
+    const respuesta = await request(app).get('/salud/listo');
+
+    esperarProblema(respuesta, 500, 'error-interno');
+  });
+});

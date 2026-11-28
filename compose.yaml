@@ -1,0 +1,43 @@
+name: venddy
+
+services:
+  db:
+    image: postgres:18.7-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: venddy_propietario
+      POSTGRES_PASSWORD: venddy_local_2026
+      POSTGRES_DB: venddy
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - venddy_datos:/var/lib/postgresql
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "venddy_propietario", "-d", "venddy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://venddy_app:venddy_app_local_2026@db:5432/venddy
+      ORIGEN_WEB: http://localhost:3000
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+volumes:
+  venddy_datos:

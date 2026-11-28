@@ -1,0 +1,66 @@
+name: CI · Venddy Store
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  especificaciones:
+    name: Especificaciones (OpenSpec)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Validar especificaciones en modo estricto
+        run: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
+
+  backend:
+    name: Backend (tipos, Biome y Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Levantar PostgreSQL de pruebas
+        working-directory: .
+        run: docker compose up -d --wait db
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Lint y formato
+        run: npx biome ci .
+      - name: Pruebas con cobertura
+        run: npm run test:cobertura
+      - name: Publicar cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-backend
+          path: backend/coverage/
+
+  imagen:
+    name: Imagen Docker de la API
+    needs: [especificaciones, backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir imagen
+        run: docker build -t venddy-api:${{ github.sha }} ./backend

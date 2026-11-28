@@ -1,0 +1,161 @@
+openapi: 3.1.1
+info:
+  title: Venddy Store API
+  version: 0.1.0
+  summary: Carta QR, pedidos, cocina y caja para negocios de comida.
+  description: |
+    Contrato primero: este documento define cada operación antes que el código.
+    La API rechaza las solicitudes que no lo cumplen y las pruebas comprueban cada respuesta.
+    Los errores siguen Problem Details (RFC 9457) e incluyen `idSolicitud`, el mismo valor
+    de la cabecera `x-request-id`.
+servers:
+  - url: http://localhost:4000
+    description: Desarrollo local
+tags:
+  - name: Salud
+    description: Estado del proceso y de sus dependencias, para monitoreo y despliegue.
+
+paths:
+  /salud/en-vivo:
+    get:
+      tags: [Salud]
+      operationId: consultarEnVivo
+      summary: Comprobar que el proceso responde
+      description: No consulta dependencias externas; responde mientras el proceso esté activo.
+      responses:
+        "200":
+          description: Proceso activo.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnVivo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /salud/listo:
+    get:
+      tags: [Salud]
+      operationId: consultarListo
+      summary: Comprobar que la API puede atender
+      description: Responde 200 solo si PostgreSQL responde dentro del plazo.
+      responses:
+        "200":
+          description: Lista para atender.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/NoDisponible"
+
+components:
+  headers:
+    IdSolicitud:
+      description: Identificador de la solicitud; permite rastrearla en la bitácora.
+      schema:
+        type: string
+        maxLength: 128
+
+  schemas:
+    EnVivo:
+      type: object
+      additionalProperties: false
+      required: [estado, version]
+      properties:
+        estado:
+          type: string
+          const: en-vivo
+        version:
+          type: string
+          examples: ["0.1.0"]
+
+    Listo:
+      type: object
+      additionalProperties: false
+      required: [estado, dependencias]
+      properties:
+        estado:
+          type: string
+          const: listo
+        dependencias:
+          type: object
+          additionalProperties: false
+          required: [baseDeDatos]
+          properties:
+            baseDeDatos:
+              type: string
+              const: disponible
+
+    Problema:
+      type: object
+      description: Problem Details (RFC 9457) con las extensiones `codigo`, `idSolicitud` y `errores`.
+      additionalProperties: false
+      required: [type, title, status, codigo, idSolicitud]
+      properties:
+        type:
+          type: string
+          format: uri
+          examples: ["https://venddy.store/problemas/solicitud-invalida"]
+        title:
+          type: string
+          examples: ["Solicitud inválida"]
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        codigo:
+          type: string
+          pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          examples: ["solicitud-invalida"]
+        idSolicitud:
+          type: string
+          maxLength: 128
+        errores:
+          type: array
+          items:
+            $ref: "#/components/schemas/DetalleDeCampo"
+
+    DetalleDeCampo:
+      type: object
+      additionalProperties: false
+      required: [campo, mensaje]
+      properties:
+        campo:
+          type: string
+          examples: ["/query/desconocido"]
+        mensaje:
+          type: string
+
+  responses:
+    SolicitudInvalida:
+      description: La solicitud no cumple el contrato.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    ErrorInterno:
+      description: Error inesperado; el detalle queda en la bitácora con el mismo `idSolicitud`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    NoDisponible:
+      description: Una dependencia no responde.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
