@@ -22,8 +22,9 @@ Docente de laboratorio: Ing. Lizbeth Jaico Quispe.
 | `openspec/` | Especificaciones SDD: `specs/` describe lo que hace el sistema; `changes/` registra cada avance. |
 | `backend/` | API Express 5. `src/compartido/` y `src/modulos/<modulo>/` se dividen en `dominio`, `aplicacion`, `infraestructura` y `presentacion`. |
 | `backend/openapi/` | Contrato OpenAPI 3.1.1, publicado en `/api-docs`. |
+| `frontend/` | Web Next.js 16 con React 19 y Tailwind CSS 4. `src/componentes/` tiene la carta y el tema; `src/app/guia-visual/` muestra la guía visual. Los tipos de la API se generan del contrato. |
 | `docker/`, `compose.yaml` | PostgreSQL 18 local con rol propietario y rol de aplicación; API con 0,5 CPU y 512 MB. |
-| `.github/workflows/` | CI: OpenSpec estricto, tipos, Biome, Jest con cobertura e imagen Docker. |
+| `.github/workflows/` | CI: OpenSpec estricto; en backend y frontend, tipos, Biome y Jest (cobertura en el backend, compilación en el frontend); después, imagen Docker. |
 | `tecnologia/` | Demo Angular del Sprint 1. |
 
 ## Ejecución local
@@ -40,15 +41,27 @@ npm run dev
 
 API en `http://localhost:4000`; contrato interactivo en `http://localhost:4000/api-docs`.
 
-Con contenedores, como en el entorno objetivo: `docker compose up --build -d`.
+En otra terminal, la web:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Web en `http://localhost:3000` y guía visual en `http://localhost:3000/guia-visual`. La web consulta la API en `API_URL`, `http://localhost:4000` por defecto (`frontend/.env.example`).
+
+Para levantar la API y PostgreSQL en contenedores, ejecuta `docker compose up --build -d` desde la raíz. La web se ejecuta con el comando de `frontend/` indicado arriba.
 
 ## Verificación
 
-| Comando | Comprueba |
-|---|---|
-| `npm test` | Pruebas de unidad, integración con PostgreSQL y arquitectura. |
-| `npm run test:cobertura` | Lo anterior con cobertura mínima de 80 %. |
-| `npm run verificar` | Tipos, Biome, pruebas con cobertura y compilación. |
-| `openspec validate --all --strict` | Especificaciones, desde la raíz del repositorio. |
+| Carpeta | Comando | Comprueba |
+|---|---|---|
+| `backend/` | `npm test` | Pruebas de unidad, integración con PostgreSQL y arquitectura. |
+| `backend/` | `npm run test:cobertura` | Lo anterior con cobertura mínima de 80 %. |
+| `backend/` | `npm run verificar` | Tipos, Biome, pruebas con cobertura y compilación. |
+| `frontend/` | `npm run verificar` | Tipos, Biome, pruebas y compilación de la web. |
+| `frontend/` | `npm run tipos:api` | Regenera los tipos de la web desde el contrato OpenAPI. |
+| raíz | `openspec validate --all --strict` | Especificaciones. |
 
-Los comandos `npm` se ejecutan en `backend/`. Cada escenario de `openspec/` tiene una prueba con el mismo nombre, y una prueba de arquitectura falla si falta alguna.
+Cada escenario de `openspec/` tiene una prueba con el mismo nombre en `backend/tests/` o `frontend/tests/`, y una prueba de arquitectura falla si falta alguna.
