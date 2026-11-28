@@ -18,6 +18,10 @@ dist-pruebas/
 out-tsc/
 coverage/
 
+# Asistentes de código (configuración local)
+.claude/
+.agents/
+
 # Material local y exportaciones
 .build/
 .local/
