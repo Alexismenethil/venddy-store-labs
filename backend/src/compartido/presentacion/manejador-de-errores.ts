@@ -22,6 +22,8 @@ const POR_ESTADO_HTTP: Partial<Record<number, { codigo: string; titulo: string }
   415: { codigo: 'tipo-de-contenido-no-admitido', titulo: 'Tipo de contenido no admitido' },
 };
 
+const SOLICITUD_RECHAZADA = { codigo: 'solicitud-rechazada', titulo: 'Solicitud rechazada' };
+
 const ERRORES_DEL_CONTRATO = [
   erroresDelContrato.BadRequest,
   erroresDelContrato.NotFound,
@@ -60,19 +62,6 @@ function traducir(error: unknown): DatosDeProblema {
     return { ...POR_TIPO_DE_DOMINIO[error.tipo], codigo: error.codigo, detalle: error.message };
   }
 
-  if (esErrorDeLectura(error)) {
-    if (error.type === 'entity.parse.failed') {
-      return {
-        estado: 400,
-        codigo: 'json-invalido',
-        titulo: 'JSON inválido',
-        detalle: 'El cuerpo de la solicitud no es JSON válido.',
-      };
-    }
-    const base = POR_ESTADO_HTTP[error.status];
-    if (base) return { estado: error.status, ...base };
-  }
-
   if (ERRORES_DEL_CONTRATO.some((clase) => error instanceof clase)) {
     const { status, errors } = error as InstanceType<(typeof ERRORES_DEL_CONTRATO)[number]>;
     const base = POR_ESTADO_HTTP[status];
@@ -86,17 +75,30 @@ function traducir(error: unknown): DatosDeProblema {
     }
   }
 
+  if (esErrorDelCliente(error)) {
+    if (error.type === 'entity.parse.failed') {
+      return {
+        estado: 400,
+        codigo: 'json-invalido',
+        titulo: 'JSON inválido',
+        detalle: 'El cuerpo de la solicitud no es JSON válido.',
+      };
+    }
+    return { estado: error.status, ...(POR_ESTADO_HTTP[error.status] ?? SOLICITUD_RECHAZADA) };
+  }
+
   return ERROR_INTERNO;
 }
 
-function esErrorDeLectura(error: unknown): error is { type: string; status: number } {
+function esErrorDelCliente(error: unknown): error is { status: number; type?: unknown } {
   return (
     typeof error === 'object' &&
     error !== null &&
-    'type' in error &&
-    typeof error.type === 'string' &&
-    error.type.startsWith('entity.') &&
+    'expose' in error &&
+    error.expose === true &&
     'status' in error &&
-    typeof error.status === 'number'
+    typeof error.status === 'number' &&
+    error.status >= 400 &&
+    error.status < 500
   );
 }
