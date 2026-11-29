@@ -4,8 +4,9 @@ import {
   type ClientePrisma,
   crearClientePrisma,
 } from '../../src/compartido/infraestructura/prisma';
+import { resolverTema } from '../../src/modulos/catalogo';
 import { crearAppDePrueba } from '../ayuda/app-de-prueba';
-import { sembrarCatalogo } from '../ayuda/catalogo-de-prueba';
+import { guardarTema, sembrarCatalogo } from '../ayuda/catalogo-de-prueba';
 import {
   crearNegocio,
   crearPoolAplicacion,
@@ -22,6 +23,7 @@ let app: ReturnType<typeof crearAppDePrueba>;
 const subdominios = {
   dulce: subdominioDePrueba('dulce-portal'),
   vecino: subdominioDePrueba('cafe-vecino'),
+  conTema: subdominioDePrueba('cafe-de-noche'),
   suspendido: subdominioDePrueba('cerrado-temporal'),
 };
 const negocios: string[] = [];
@@ -41,7 +43,17 @@ beforeAll(async () => {
     subdominio: subdominios.suspendido,
     estado: 'suspendido',
   });
-  negocios.push(dulce, vecino, suspendido);
+  const conTema = await crearNegocio(propietario, { subdominio: subdominios.conTema });
+  negocios.push(dulce, vecino, suspendido, conTema);
+  await guardarTema(propietario, conTema, {
+    paleta: 'carbon',
+    tipografia: 'moderna',
+    formaDeFoto: 'redondeada',
+    colorMarca: '#7A1F5C',
+  });
+  await sembrarCatalogo(propietario, conTema, [
+    { nombre: 'Cafés', productos: [{ nombre: 'Café' }] },
+  ]);
 
   await sembrarCatalogo(propietario, dulce, [
     {
@@ -113,6 +125,22 @@ describe('Negocio identificado por su subdominio', () => {
     esperarProblema(respuesta, 404, 'negocio-no-encontrado');
     expect(respuesta.body.detail).toBe(
       (await consultarCarta(subdominioDePrueba('no-registrado'))).body.detail,
+    );
+  });
+});
+
+describe('Tema guardado por negocio', () => {
+  test('lee de PostgreSQL el tema guardado y su color propio', async () => {
+    const respuesta = await consultarCarta(subdominios.conTema);
+
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.tema).toEqual(
+      resolverTema({
+        paleta: 'carbon',
+        tipografia: 'moderna',
+        formaDeFoto: 'redondeada',
+        colores: { marca: '#7A1F5C' },
+      }).tema,
     );
   });
 });

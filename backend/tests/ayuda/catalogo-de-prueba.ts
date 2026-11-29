@@ -45,12 +45,13 @@ export async function sembrarCatalogo(
 export async function guardarTema(
   pool: Pool,
   negocioId: string,
-  tema: { paleta: string; tipografia: string; formaDeFoto: string },
+  tema: { paleta: string; tipografia: string; formaDeFoto: string; colorMarca?: string },
 ): Promise<void> {
   await enContexto(pool, negocioId, (cliente) =>
     cliente.query(
-      'insert into temas_de_carta (negocio_id, paleta, tipografia, forma_de_foto) values ($1, $2, $3, $4)',
-      [negocioId, tema.paleta, tema.tipografia, tema.formaDeFoto],
+      `insert into temas_de_carta (negocio_id, paleta, tipografia, forma_de_foto, color_marca)
+       values ($1, $2, $3, $4, $5)`,
+      [negocioId, tema.paleta, tema.tipografia, tema.formaDeFoto, tema.colorMarca ?? null],
     ),
   );
 }
