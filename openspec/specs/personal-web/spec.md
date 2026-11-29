@@ -25,12 +25,17 @@ Dar al personal un ingreso con PIN y un panel en la web de su negocio, con el mi
 - **THEN** muestra el ingreso y borra la sesión guardada
 
 ### Requirement: Panel según el rol
-El panel SHALL mostrar solo las secciones permitidas por el rol: Mesas y Personal para el administrador.
+El panel SHALL mostrar solo las secciones permitidas por el rol: Cocina, Mesas, Personal y Estaciones para el administrador, y Cocina para preparación, que entra directo a ella. Caja MUST NOT ver ninguna de estas secciones.
 
 #### Scenario: Panel según el rol
 - **GIVEN** Luis con rol `caja` y Ana con rol `administrador`
 - **WHEN** cada uno entra al panel
-- **THEN** Ana ve Mesas y Personal, y Luis no ve ninguna de las dos
+- **THEN** Ana ve Cocina, Mesas, Personal y Estaciones, y Luis no ve ninguna de ellas
+
+#### Scenario: Preparación entra a la cocina
+- **GIVEN** María con rol `preparacion`
+- **WHEN** entra al panel
+- **THEN** ve la vista Cocina con las comandas de sus estaciones
 
 ### Requirement: Mesas en la web
 La sección Mesas SHALL listar las mesas, crear una y regenerar su código QR después de confirmar que el anterior dejará de servir. El QR MUST apuntar a `<origen>/#mesa=<token>`, mostrar el nombre de la mesa e imprimirse sin el resto del panel.
