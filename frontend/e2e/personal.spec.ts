@@ -12,8 +12,8 @@ async function ingresar(page: Page) {
 
 test('Ingreso desde la web', async ({ page }) => {
   await ingresar(page);
-  await expect(page.getByText('Ana', { exact: true })).toBeVisible();
-  await expect(page.getByText('Administración', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ana', { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cocina' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
@@ -23,6 +23,7 @@ test('Ingreso desde la web', async ({ page }) => {
 test('Mesa nueva lista para pedir', async ({ page }) => {
   await ingresar(page);
   const nombre = `Terraza 2-${Date.now().toString(36)}`;
+  await page.getByRole('button', { name: 'Mesas', exact: true }).click();
   await page.getByRole('button', { name: 'Nueva mesa' }).click();
   await page.getByLabel('Nombre de la mesa').fill(nombre);
   await page.getByRole('button', { name: 'Guardar mesa' }).click();

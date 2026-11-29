@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import type { Logger } from 'pino';
 import type { ClientePrisma } from './compartido/infraestructura/prisma';
+import type { CanalDeTiempoReal } from './compartido/infraestructura/tiempo-real';
 import {
   type DocumentoOpenApi,
   rutasDeDocumentacion,
@@ -28,6 +29,7 @@ export interface DependenciasDeApp {
     pedidosPorMinutoPorMesa: number;
   };
   notificadorDePedidos?: NotificadorDePedidos;
+  canalDeTiempoReal?: CanalDeTiempoReal;
   bitacora: Logger;
   prisma: ClientePrisma;
   contrato: DocumentoOpenApi;
@@ -68,10 +70,19 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     bitacora,
     negocios: plataforma.buscarNegocio,
     oferta: catalogo.oferta,
+    secciones: catalogo.secciones,
     existencias: inventario.existencias,
     secretoDeSeguimiento: configuracion.secretoDeSeguimiento,
     pedidosPorMinutoPorMesa: configuracion.pedidosPorMinutoPorMesa,
     notificador: dependencias.notificadorDePedidos,
+    canalDeTiempoReal: dependencias.canalDeTiempoReal,
+    proteccionDeCocina: {
+      reglas: [administracion.autenticar, administracion.exigirPermiso('cambiar-preparacion')],
+      acceso: (res) => {
+        const { negocioId, sesion } = administracion.accesoPersonal(res);
+        return { negocioId, persona: sesion.persona };
+      },
+    },
     proteccionDeMesas: {
       reglas: [
         administracion.autenticar,
@@ -81,6 +92,14 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     },
   });
   app.use(pedidos.rutas);
+  dependencias.canalDeTiempoReal?.configurarAutorizacion(async (subdominio, token) => {
+    const acceso = await administracion.autorizarOperacion(
+      subdominio,
+      token,
+      'cambiar-preparacion',
+    );
+    return (await pedidos.cocina.estacionesVisibles(acceso)).map(({ id }) => id);
+  });
 
   app.use(rutaNoEncontrada);
   app.use(manejadorDeErrores());

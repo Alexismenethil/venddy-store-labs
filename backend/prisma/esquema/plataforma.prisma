@@ -30,7 +30,8 @@ model Negocio {
   claves      ClaveDeIdempotencia[]
   existencias Existencia[]
 
-  personal Personal[]
+  personal   Personal[]
+  estaciones Estacion[]
 
   @@map("negocios")
 }

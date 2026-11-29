@@ -3,8 +3,9 @@ import type { ProductoGuardado, SaborGuardado } from '../dominio/carta/carta';
 
 export type ProductoEnOferta = Pick<
   ProductoGuardado,
-  'id' | 'nombre' | 'disponible' | 'tamanos' | 'toppings'
+  'id' | 'nombre' | 'disponible' | 'tamanos' | 'toppings' | 'foto'
 > & {
+  seccionId: string;
   sabores: Omit<SaborGuardado, 'foto'>[];
 };
 

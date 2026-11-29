@@ -20,6 +20,8 @@ function convertir(fila: FilaDePedido): PedidoGuardado {
       ({
         negocioId: _negocio,
         pedidoId: _pedido,
+        estacionId: _estacion,
+        foto: _foto,
         precioUnitarioCentimos,
         subtotalCentimos,
         sabores,
@@ -37,7 +39,13 @@ function convertir(fila: FilaDePedido): PedidoGuardado {
 }
 
 export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
-  async guardar(transaccion: Transaccion, negocioId: string, mesa: Mesa, pedido: Pedido) {
+  async guardar(
+    transaccion: Transaccion,
+    negocioId: string,
+    mesa: Mesa,
+    pedido: Pedido,
+    ubicaciones: ReadonlyMap<string, { estacionId: string; foto: string | null }>,
+  ) {
     const prisma = clienteDe(transaccion);
     const [contador] = await prisma.$queryRaw<{ ultimo: number }[]>`
       INSERT INTO contadores_de_pedidos (negocio_id, ultimo) VALUES (${negocioId}::uuid, 1)
@@ -45,7 +53,12 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
       RETURNING ultimo`;
     if (!contador) throw new Error('No se generó el número del pedido.');
 
-    const id = await prisma.pedido.create({
+    const lineas = pedido.lineas.map((linea) => {
+      const ubicacion = ubicaciones.get(linea.productoId);
+      if (!ubicacion) throw new Error('La línea del pedido carece de estación.');
+      return { ...linea, ...ubicacion };
+    });
+    const fila = await prisma.pedido.create({
       data: {
         negocioId,
         mesaId: mesa.id,
@@ -54,7 +67,7 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
         totalCentimos: BigInt(pedido.totalCentimos),
         lineas: {
           createMany: {
-            data: pedido.lineas.map(({ precioUnitarioCentimos, subtotalCentimos, ...linea }) => ({
+            data: lineas.map(({ precioUnitarioCentimos, subtotalCentimos, ...linea }) => ({
               ...linea,
               sabores: linea.sabores.map((opcion) => ({ ...opcion })),
               toppings: linea.toppings.map((opcion) => ({ ...opcion })),
@@ -66,7 +79,22 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
       },
       include: CON_LINEAS,
     });
-    return convertir(id);
+    const comandas = await prisma.comanda.createManyAndReturn({
+      data: [...new Set(lineas.map(({ estacionId }) => estacionId))].map((estacionId) => ({
+        negocioId,
+        pedidoId: fila.id,
+        estacionId,
+      })),
+      select: { id: true, pedidoId: true, estacionId: true, estado: true },
+    });
+    return {
+      pedido: convertir(fila),
+      comandas: comandas.map(({ id: comandaId, ...comanda }) => ({
+        comandaId,
+        ...comanda,
+        numero: fila.numero,
+      })),
+    };
   }
 
   async buscar(transaccion: Transaccion, pedidoId: string) {

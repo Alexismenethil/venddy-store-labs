@@ -1,3 +1,4 @@
+import { opcionesDePersonal, rutaDeNegocio, solicitar } from './cliente-http';
 import type { components, operations } from './tipos-api';
 
 type Esquemas = components['schemas'];
@@ -38,20 +39,10 @@ export type MesaDelNegocio = Esquemas['MesaDelNegocio'];
 export type MesaConToken = Esquemas['MesaConToken'];
 export type CambioDeMesa = Esquemas['CambioDeMesa'];
 
-const API_URL = process.env.API_URL ?? 'http://localhost:4000';
-const API_PUBLICA = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-const PLAZO_MS = 5000;
-const PLAZO_DE_CONFIRMACION_MS = 10_000;
+export * from './api-de-cocina';
+export { ErrorDeLaApi } from './cliente-http';
 
-export class ErrorDeLaApi extends Error {
-  constructor(
-    readonly estado: number,
-    readonly problema?: Esquemas['Problema'],
-    readonly reintentarEn?: number,
-  ) {
-    super(problema?.title ?? `La API respondió ${estado}.`);
-  }
-}
+const PLAZO_DE_CONFIRMACION_MS = 10_000;
 
 export function consultarCarta(subdominio: string): Promise<CartaPublica> {
   return solicitar<Respuesta<'consultarCarta'>>(
@@ -70,10 +61,6 @@ export function previsualizarTema(preferencias: PreferenciasDeTema): Promise<Res
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(preferencias),
   });
-}
-
-function rutaDeNegocio(subdominio: string): string {
-  return `/api/v1/negocios/${encodeURIComponent(subdominio)}`;
 }
 
 export function verificarMesa(subdominio: string, token: string): Promise<MesaDelComensal> {
@@ -111,17 +98,6 @@ export function consultarPedido(
   return solicitar(`${rutaDeNegocio(subdominio)}/pedidos/${encodeURIComponent(id)}`, {
     headers: { Authorization: `Bearer ${seguimiento}` },
   });
-}
-
-function opcionesDePersonal(method: string, token?: string, datos?: object): RequestInit {
-  return {
-    method,
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(datos ? { 'content-type': 'application/json' } : {}),
-    },
-    ...(datos ? { body: JSON.stringify(datos) } : {}),
-  };
 }
 
 export async function listarAcceso(subdominio: string): Promise<PersonaParaIngreso[]> {
@@ -247,28 +223,4 @@ export function regenerarCodigoMesa(
     `${rutaDeNegocio(subdominio)}/mesas/${encodeURIComponent(id)}/token`,
     opcionesDePersonal('POST', token),
   );
-}
-
-async function solicitar<T>(
-  ruta: string,
-  opciones: RequestInit = {},
-  plazoMs = PLAZO_MS,
-): Promise<T> {
-  const respuesta = await fetch(
-    new URL(ruta, typeof window === 'undefined' ? API_URL : API_PUBLICA),
-    {
-      ...opciones,
-      cache: 'no-store',
-      signal: AbortSignal.timeout(plazoMs),
-    },
-  );
-  if (!respuesta.ok) {
-    const reintentar = Number(respuesta.headers.get('retry-after'));
-    throw new ErrorDeLaApi(
-      respuesta.status,
-      await respuesta.json().catch(() => undefined),
-      reintentar > 0 ? reintentar : undefined,
-    );
-  }
-  return (respuesta.status === 204 ? undefined : await respuesta.json()) as T;
 }

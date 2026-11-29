@@ -34,13 +34,17 @@ export function autenticarPersonal(
 
 export function exigirPermiso(operacion: Operacion): RequestHandler {
   return (_req, res, next) => {
-    if (!puede(accesoPersonal(res).sesion.persona.rol, operacion)) {
-      throw new ErrorDeDominio(
-        'prohibido',
-        'permiso-denegado',
-        'Tu rol no tiene permiso para esta operación.',
-      );
-    }
+    verificarPermiso(accesoPersonal(res).sesion, operacion);
     next();
   };
+}
+
+export function verificarPermiso(sesion: SesionVigente, operacion: Operacion) {
+  if (!puede(sesion.persona.rol, operacion)) {
+    throw new ErrorDeDominio(
+      'prohibido',
+      'permiso-denegado',
+      'Tu rol no tiene permiso para esta operación.',
+    );
+  }
 }

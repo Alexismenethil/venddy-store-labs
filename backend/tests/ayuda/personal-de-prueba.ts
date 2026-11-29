@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import type { Logger } from 'pino';
 import request from 'supertest';
+import type { DependenciasDeApp } from '../../src/app';
 import { crearClientePrisma } from '../../src/compartido/infraestructura/prisma';
 import type { Rol } from '../../src/modulos/administracion';
 import { ResumidorDePinScrypt } from '../../src/modulos/administracion/infraestructura/resumidor-de-pin.scrypt';
@@ -16,7 +17,7 @@ import { negocioParaPedidos } from './pedidos-de-prueba';
 
 const PIN = '384726';
 
-export function entornoDePersonal() {
+export function entornoDePersonal(cambios: Partial<DependenciasDeApp> = {}) {
   let propietario: Pool;
   let aplicacion: Pool;
   let prisma: ReturnType<typeof crearClientePrisma>;
@@ -48,7 +49,8 @@ export function entornoDePersonal() {
     const ana = await crearPersona('Ana', 'administrador');
     const luis = await crearPersona('Luis', 'caja');
     const rosa = await crearPersona('Rosa', 'preparacion', false);
-    const cliente = request(crearAppDePrueba({ prisma, ...(bitacora ? { bitacora } : {}) }));
+    const app = crearAppDePrueba({ prisma, ...(bitacora ? { bitacora } : {}), ...cambios });
+    const cliente = request(app);
     function ingresar(personalId = ana, pin = PIN) {
       return cliente.post(`${datos.ruta}/sesiones`).send({ personalId, pin });
     }
@@ -69,6 +71,7 @@ export function entornoDePersonal() {
       ...datos,
       propietario,
       cliente,
+      app,
       ana,
       luis,
       rosa,

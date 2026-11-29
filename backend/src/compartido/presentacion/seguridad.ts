@@ -2,22 +2,12 @@ import cors from 'cors';
 import type { RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
+import { esOrigenPermitido } from '../dominio/origen-web';
 import { ProblemaHttp } from './problema';
 
 export interface OpcionesDeSeguridad {
   origenWeb: string;
   limitePorMinuto: number;
-}
-
-export function esOrigenPermitido(origen: string, origenWeb: string): boolean {
-  if (!URL.canParse(origen)) return false;
-  const candidato = new URL(origen);
-  const web = new URL(origenWeb);
-  return (
-    candidato.protocol === web.protocol &&
-    candidato.port === web.port &&
-    (candidato.hostname === web.hostname || candidato.hostname.endsWith(`.${web.hostname}`))
-  );
 }
 
 export function seguridad({ origenWeb, limitePorMinuto }: OpcionesDeSeguridad): RequestHandler[] {

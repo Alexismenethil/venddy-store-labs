@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { type ClientePrisma, crearClientePrisma } from '../src/compartido/infraestructura/prisma';
 import type { Prisma } from '../src/generated/prisma/client';
 import { NEGOCIOS_DE_DEMOSTRACION, type NegocioDeDemostracion } from './datos-de-demostracion';
+import { sembrarEstaciones } from './estaciones-de-demostracion';
 import { MESAS_DE_DEMOSTRACION } from './mesas-de-demostracion';
 import { sembrarPersonal } from './personal-de-demostracion';
 
@@ -152,7 +153,8 @@ async function sembrarNegocio(
     ),
   });
 
-  await sembrarPersonal(transaccion, negocioId, id);
+  await sembrarPersonal(transaccion, negocioId, id, negocio.subdominio);
+  await sembrarEstaciones(transaccion, negocioId, negocio.subdominio, id);
   await transaccion.mesa.createMany({
     data: (MESAS_DE_DEMOSTRACION[negocio.subdominio] ?? []).map(({ numero, token }) => ({
       id: id(`mesa:${numero}`),

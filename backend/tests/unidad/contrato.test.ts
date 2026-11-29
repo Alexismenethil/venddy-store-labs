@@ -36,6 +36,12 @@ describe('Contrato publicado', () => {
       '/api/v1/negocios/{subdominio}/mesas',
       '/api/v1/negocios/{subdominio}/mesas/{id}',
       '/api/v1/negocios/{subdominio}/mesas/{id}/token',
+      '/api/v1/negocios/{subdominio}/estaciones',
+      '/api/v1/negocios/{subdominio}/estaciones/{id}',
+      '/api/v1/negocios/{subdominio}/cocina',
+      '/api/v1/negocios/{subdominio}/cocina/vistas',
+      '/api/v1/negocios/{subdominio}/cocina/comandas/{id}/estado',
+      '/api/v1/negocios/{subdominio}/cocina/pedidos/{id}/entrega',
     ]);
   });
 });

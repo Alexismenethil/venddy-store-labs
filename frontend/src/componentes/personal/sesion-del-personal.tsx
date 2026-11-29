@@ -82,22 +82,25 @@ export function SesionDelPersonal({
     actualizar({ fase: 'panel', token, sesion });
   }
 
-  async function ejecutar<T>(peticion: (token: string) => Promise<T>): Promise<T> {
-    if (estado.fase !== 'panel') throw new Error('Inicia sesión para continuar.');
-    const token = estado.token;
-    try {
-      return await peticion(token);
-    } catch (error) {
-      if (
-        error instanceof ErrorDeLaApi &&
-        error.estado === 401 &&
-        leerGuardado<string>('sessionStorage', clave, token) === token
-      )
-        borrar();
-      if (error instanceof ErrorDeLaApi && error.estado === 403) await restaurar();
-      throw error;
-    }
-  }
+  const ejecutar = useCallback(
+    async <T,>(peticion: (token: string) => Promise<T>): Promise<T> => {
+      if (estado.fase !== 'panel') throw new Error('Inicia sesión para continuar.');
+      const token = estado.token;
+      try {
+        return await peticion(token);
+      } catch (error) {
+        if (
+          error instanceof ErrorDeLaApi &&
+          error.estado === 401 &&
+          leerGuardado<string>('sessionStorage', clave, token) === token
+        )
+          borrar();
+        if (error instanceof ErrorDeLaApi && error.estado === 403) await restaurar();
+        throw error;
+      }
+    },
+    [estado, borrar, clave, restaurar],
+  );
 
   async function salir() {
     try {

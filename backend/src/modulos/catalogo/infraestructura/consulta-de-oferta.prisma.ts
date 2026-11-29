@@ -13,6 +13,8 @@ export class ConsultaDeOfertaPrisma implements ConsultaDeOferta {
         id: true,
         nombre: true,
         disponible: true,
+        seccionId: true,
+        foto: true,
         tamanos: {
           select: {
             id: true,

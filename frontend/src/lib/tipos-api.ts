@@ -362,10 +362,225 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/estaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Listar las estaciones del negocio */
+        get: operations["listarEstaciones"];
+        put?: never;
+        /** Crear una estación activa */
+        post: operations["crearEstacion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/estaciones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Configurar la estación */
+        patch: operations["cambiarEstacion"];
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/cocina": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar el tablero de cocina */
+        get: operations["consultarTablero"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/cocina/vistas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar las comandas mostradas a la cocina */
+        post: operations["marcarComandasVistas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/cocina/comandas/{id}/estado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Marcar una comanda lista o devolverla a la cola */
+        put: operations["cambiarComanda"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/cocina/pedidos/{id}/entrega": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar la entrega de un pedido listo */
+        post: operations["entregarPedido"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Estacion: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            orden: number;
+            activa: boolean;
+            principal: boolean;
+            seccionIds: string[];
+            personalIds: string[];
+        };
+        EstacionVisible: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            orden: number;
+            activa: boolean;
+        };
+        EstacionesDelNegocio: {
+            estaciones: components["schemas"]["Estacion"][];
+            secciones: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                /** Format: uuid */
+                estacionId: string | null;
+            }[];
+        };
+        AltaDeEstacion: {
+            nombre: components["schemas"]["NombreDePersonaOMesa"];
+        };
+        CambioDeEstacion: {
+            nombre?: components["schemas"]["NombreDePersonaOMesa"];
+            activa?: boolean;
+            seccionIds?: string[];
+            personalIds?: string[];
+        };
+        TableroDeCocina: {
+            /** Format: date-time */
+            ahora: string;
+            estaciones: components["schemas"]["EstacionVisible"][];
+            comandas: components["schemas"]["ComandaDeCocina"][];
+        };
+        ComandaDeCocina: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            pedidoId: string;
+            /** Format: uuid */
+            estacionId: string;
+            numero: number;
+            mesa: string;
+            /** @enum {string} */
+            estado: "pendiente" | "lista";
+            /** @enum {string} */
+            estadoPedido: "recibido" | "en_preparacion" | "listo" | "entregado" | "anulado";
+            /** Format: date-time */
+            creadaEn: string;
+            /** Format: date-time */
+            vistaEn: string | null;
+            /** Format: date-time */
+            listaEn: string | null;
+            faltan: string[];
+            lineas: components["schemas"]["LineaDeComanda"][];
+        };
+        LineaDeComanda: {
+            indice: number;
+            cantidad: number;
+            producto: string;
+            tamano: string;
+            sabores: string[];
+            extras: string[];
+            nota: string;
+            foto: string | null;
+        };
+        VistasDeComandas: {
+            comandaIds: string[];
+        };
+        CambioDeComanda: {
+            /** @enum {string} */
+            estado: "pendiente" | "lista";
+        };
+        ComandaCambiada: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            estado: "pendiente" | "lista";
+            /** @enum {string} */
+            estadoPedido: "recibido" | "en_preparacion" | "listo" | "entregado" | "anulado";
+            /** Format: date-time */
+            listaEn: string | null;
+        };
+        PedidoEntregado: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            estadoPedido: "recibido" | "en_preparacion" | "listo" | "entregado" | "anulado";
+        };
         /** Format: uuid */
         IdDePersonal: string;
         /** @enum {string} */
@@ -1474,6 +1689,284 @@ export interface operations {
             401: components["responses"]["SesionNoValida"];
             403: components["responses"]["PermisoDenegado"];
             404: components["responses"]["MesaNoEncontrada"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    listarEstaciones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstacionesDelNegocio"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    crearEstacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AltaDeEstacion"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Estacion"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description El nombre de la estación ya está en uso. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarEstacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeEstacion"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstacionesDelNegocio"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Estación no encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description La estación está en uso o su nombre ya existe. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Asignación de sección o persona inválida. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarTablero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableroDeCocina"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    marcarComandasVistas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VistasDeComandas"];
+            };
+        };
+        responses: {
+            /** @description Vistas registradas. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarComanda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeComanda"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComandaCambiada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Comanda no encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description El pedido está cerrado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    entregarPedido: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoEntregado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Pedido no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description El pedido aún no está listo o está cerrado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };

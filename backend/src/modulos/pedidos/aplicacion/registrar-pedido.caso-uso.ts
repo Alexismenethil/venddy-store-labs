@@ -12,6 +12,7 @@ import type {
   RepositorioDeMesas,
   RepositorioDePedidos,
 } from './puertos';
+import type { RepositorioDeEstaciones } from './puertos-de-cocina';
 import { negocioNoEncontrado } from './verificar-mesa.caso-uso';
 
 interface Dependencias {
@@ -19,6 +20,7 @@ interface Dependencias {
   trabajo: UnidadDeTrabajo;
   mesas: RepositorioDeMesas;
   pedidos: RepositorioDePedidos;
+  estaciones: RepositorioDeEstaciones;
   oferta: ConsultaDeOferta;
   existencias: ReservaDeExistencias;
   resumidor: Resumidor;
@@ -43,6 +45,7 @@ export class RegistrarPedidoCasoUso {
       trabajo,
       mesas,
       pedidos,
+      estaciones,
       oferta,
       existencias,
       resumidor,
@@ -53,7 +56,7 @@ export class RegistrarPedidoCasoUso {
     const negocio = await negocios.ejecutar(subdominio);
     if (!negocio) throw negocioNoEncontrado();
 
-    const { nuevo, pedido } = await trabajo.ejecutar(negocio.id, async (tx) => {
+    const { nuevo, pedido, comandas } = await trabajo.ejecutar(negocio.id, async (tx) => {
       const mesa = await mesas.buscar(tx, resumenDeMesa);
       if (!mesa) throw mesaNoValida();
       const huella = resumidor.resumir(
@@ -69,7 +72,7 @@ export class RegistrarPedidoCasoUso {
           );
         const copia = anterior.pedidoId && (await pedidos.buscar(tx, anterior.pedidoId));
         if (!copia) throw new Error('La clave confirmada carece de pedido.');
-        return { nuevo: false, pedido: copia };
+        return { nuevo: false, pedido: copia, comandas: [] };
       }
 
       const productos = await oferta.leer(tx, [
@@ -89,10 +92,28 @@ export class RegistrarPedidoCasoUso {
         throw new PedidoRechazado(
           descuento.faltantes.map((indice) => ({ indice, motivo: 'stock-insuficiente' })),
         );
-      const registrado = await pedidos.guardar(tx, negocio.id, mesa, preparado);
+      await estaciones.preparar(tx, negocio.id);
+      const principal = await estaciones.principal(tx);
+      const asignaciones = await estaciones.asignaciones(
+        tx,
+        [...productos.values()].map(({ seccionId }) => seccionId),
+      );
+      const ubicaciones = new Map(
+        [...productos.values()].map(({ id, seccionId, foto }) => [
+          id,
+          { estacionId: asignaciones.get(seccionId) ?? principal.id, foto },
+        ]),
+      );
+      const { pedido: registrado, comandas } = await pedidos.guardar(
+        tx,
+        negocio.id,
+        mesa,
+        preparado,
+        ubicaciones,
+      );
       await existencias.registrar(tx, negocio.id, registrado.id, descuento.movimientos);
       await pedidos.completar(tx, negocio.id, clave, registrado.id);
-      return { nuevo: true, pedido: registrado };
+      return { nuevo: true, pedido: registrado, comandas };
     });
 
     if (nuevo) {
@@ -102,6 +123,7 @@ export class RegistrarPedidoCasoUso {
           pedidoId: pedido.id,
           numero: pedido.numero,
           mesa: pedido.mesa,
+          comandas,
         });
       } catch {
         registrarFalloDeAviso(pedido.id);

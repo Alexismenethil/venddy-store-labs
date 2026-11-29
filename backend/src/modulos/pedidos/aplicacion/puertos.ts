@@ -1,6 +1,7 @@
 import type { Transaccion } from '../../../compartido/aplicacion/unidad-de-trabajo';
 import type { Mesa } from '../dominio/mesa';
 import type { LineaDePedido, Pedido } from '../dominio/pedido';
+import type { AvisoDeComanda } from './puertos-de-cocina';
 
 export interface BuscadorDeNegocio {
   ejecutar(subdominio: string): Promise<{ id: string } | null>;
@@ -31,7 +32,8 @@ export interface RepositorioDePedidos {
     negocioId: string,
     mesa: Mesa,
     pedido: Pedido,
-  ): Promise<PedidoGuardado>;
+    ubicaciones: ReadonlyMap<string, { estacionId: string; foto: string | null }>,
+  ): Promise<{ pedido: PedidoGuardado; comandas: AvisoDeComanda[] }>;
   buscar(transaccion: Transaccion, pedidoId: string): Promise<PedidoGuardado | null>;
   reclamar(
     transaccion: Transaccion,
@@ -58,5 +60,7 @@ export interface NotificadorDePedidos {
     pedidoId: string;
     numero: number;
     mesa: string;
+    comandas: AvisoDeComanda[];
   }): Promise<void>;
+  comandasActualizadas(comandas: AvisoDeComanda[]): Promise<void>;
 }

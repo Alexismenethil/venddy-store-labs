@@ -7,4 +7,10 @@ export class NotificadorEnBitacora implements NotificadorDePedidos {
   async pedidoRegistrado(evento: Parameters<NotificadorDePedidos['pedidoRegistrado']>[0]) {
     this.bitacora.info(evento, 'pedido-registrado');
   }
+
+  async comandasActualizadas(
+    comandas: Parameters<NotificadorDePedidos['comandasActualizadas']>[0],
+  ) {
+    this.bitacora.info({ comandas }, 'comandas-actualizadas');
+  }
 }

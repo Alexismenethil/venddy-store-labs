@@ -73,3 +73,32 @@ export const IconoBolsa = (props: Props) => (
     <path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Zm4 0a3 3 0 0 1 6 0" />
   </Trazo>
 );
+
+export const IconoCocina = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8M10 8h4M3 21h18" />
+  </Trazo>
+);
+
+export const IconoDespacho = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M3 7h18v13H3zM2 3h20v4H2zM9 11h6m-6 4h6" />
+  </Trazo>
+);
+
+export const IconoSonido = ({ silenciado, ...props }: Props & { silenciado?: boolean }) => (
+  <Trazo {...props}>
+    <path d="M3 9h4l5-4v14l-5-4H3z" />
+    {silenciado ? (
+      <path d="m16 9 5 6m0-6-5 6" />
+    ) : (
+      <path d="M16 9a5 5 0 0 1 0 6m2-8a8 8 0 0 1 0 10" />
+    )}
+  </Trazo>
+);
+
+export const IconoDevolver = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 6 6v3" />
+  </Trazo>
+);

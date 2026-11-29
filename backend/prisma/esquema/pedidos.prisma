@@ -37,6 +37,7 @@ model Pedido {
   lineas   LineaDePedido[]
   claves   ClaveDeIdempotencia[]
   reservas Reserva[]
+  comandas Comanda[]
 
   @@unique([negocioId, id])
   @@unique([negocioId, numero])
@@ -54,23 +55,27 @@ model ContadorDePedidos {
 }
 
 model LineaDePedido {
-  negocioId              String @map("negocio_id") @db.Uuid
-  pedidoId               String @map("pedido_id") @db.Uuid
+  negocioId              String  @map("negocio_id") @db.Uuid
+  pedidoId               String  @map("pedido_id") @db.Uuid
   indice                 Int
-  productoId             String @map("producto_id") @db.Uuid
-  producto               String @db.VarChar(80)
-  tamanoId               String @map("tamano_id") @db.Uuid
-  tamano                 String @db.VarChar(40)
-  precioUnitarioCentimos BigInt @map("precio_unitario_centimos")
+  productoId             String  @map("producto_id") @db.Uuid
+  producto               String  @db.VarChar(80)
+  tamanoId               String  @map("tamano_id") @db.Uuid
+  tamano                 String  @db.VarChar(40)
+  precioUnitarioCentimos BigInt  @map("precio_unitario_centimos")
   cantidad               Int
-  nota                   String @default("") @db.VarChar(140)
-  subtotalCentimos       BigInt @map("subtotal_centimos")
-  sabores                Json   @db.JsonB
-  toppings               Json   @db.JsonB
+  nota                   String  @default("") @db.VarChar(140)
+  subtotalCentimos       BigInt  @map("subtotal_centimos")
+  sabores                Json    @db.JsonB
+  toppings               Json    @db.JsonB
+  estacionId             String  @map("estacion_id") @db.Uuid
+  foto                   String?
 
-  pedido Pedido @relation(fields: [negocioId, pedidoId], references: [negocioId, id], onDelete: Cascade)
+  pedido   Pedido   @relation(fields: [negocioId, pedidoId], references: [negocioId, id], onDelete: Cascade)
+  estacion Estacion @relation(fields: [negocioId, estacionId], references: [negocioId, id], onDelete: NoAction)
 
   @@id([negocioId, pedidoId, indice])
+  @@index([negocioId, pedidoId, estacionId])
   @@map("lineas_de_pedido")
 }
 
@@ -87,4 +92,69 @@ model ClaveDeIdempotencia {
   @@id([negocioId, clave])
   @@index([negocioId, pedidoId])
   @@map("claves_de_idempotencia")
+}
+
+enum EstadoDeComanda {
+  pendiente
+  lista
+
+  @@map("estado_de_comanda")
+}
+
+model Estacion {
+  id        String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId String               @map("negocio_id") @db.Uuid
+  nombre    String               @db.VarChar(60)
+  orden     Int
+  activa    Boolean              @default(true)
+  negocio   Negocio              @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  secciones SeccionEnEstacion[]
+  personal  PersonalEnEstacion[]
+  comandas  Comanda[]
+  lineas    LineaDePedido[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, orden])
+  @@map("estaciones")
+}
+
+model SeccionEnEstacion {
+  negocioId  String   @map("negocio_id") @db.Uuid
+  seccionId  String   @map("seccion_id") @db.Uuid
+  estacionId String   @map("estacion_id") @db.Uuid
+  seccion    Seccion  @relation(fields: [negocioId, seccionId], references: [negocioId, id], onDelete: Cascade)
+  estacion   Estacion @relation(fields: [negocioId, estacionId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, seccionId])
+  @@index([negocioId, estacionId])
+  @@map("secciones_en_estacion")
+}
+
+model PersonalEnEstacion {
+  negocioId  String   @map("negocio_id") @db.Uuid
+  estacionId String   @map("estacion_id") @db.Uuid
+  personalId String   @map("personal_id") @db.Uuid
+  estacion   Estacion @relation(fields: [negocioId, estacionId], references: [negocioId, id], onDelete: Cascade)
+  persona    Personal @relation(fields: [negocioId, personalId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, estacionId, personalId])
+  @@index([negocioId, personalId])
+  @@map("personal_en_estacion")
+}
+
+model Comanda {
+  id         String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId  String          @map("negocio_id") @db.Uuid
+  pedidoId   String          @map("pedido_id") @db.Uuid
+  estacionId String          @map("estacion_id") @db.Uuid
+  estado     EstadoDeComanda @default(pendiente)
+  creadaEn   DateTime        @default(now()) @map("creada_en") @db.Timestamptz(3)
+  vistaEn    DateTime?       @map("vista_en") @db.Timestamptz(3)
+  listaEn    DateTime?       @map("lista_en") @db.Timestamptz(3)
+  pedido     Pedido          @relation(fields: [negocioId, pedidoId], references: [negocioId, id], onDelete: Cascade)
+  estacion   Estacion        @relation(fields: [negocioId, estacionId], references: [negocioId, id], onDelete: NoAction)
+
+  @@unique([negocioId, pedidoId, estacionId])
+  @@index([negocioId, estacionId, estado, creadaEn])
+  @@map("comandas")
 }

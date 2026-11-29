@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 import request from 'supertest';
 import { crearClientePrisma } from '../../src/compartido/infraestructura/prisma';
 import { ConsultaDeOfertaPrisma } from '../../src/modulos/catalogo/infraestructura/consulta-de-oferta.prisma';
+import { ConsultaDeSeccionesPrisma } from '../../src/modulos/catalogo/infraestructura/consulta-de-secciones.prisma';
 import { ReservaDeExistenciasPrisma } from '../../src/modulos/inventario/infraestructura/reserva-de-existencias.prisma';
 import { crearModuloPedidos } from '../../src/modulos/pedidos/pedidos.modulo';
 import { crearModuloPlataforma } from '../../src/modulos/plataforma/plataforma.modulo';
@@ -127,6 +128,7 @@ test('Mil reintentos concurrentes', async () => {
     prisma,
     negocios: crearModuloPlataforma({ prisma }).buscarNegocio,
     oferta: new ConsultaDeOfertaPrisma(),
+    secciones: new ConsultaDeSeccionesPrisma(),
     existencias: new ReservaDeExistenciasPrisma(),
     bitacora: bitacoraSilenciosa(),
     secretoDeSeguimiento: secreto,
@@ -211,7 +213,9 @@ test('Aviso fallido sin perder el pedido', async () => {
     estadoAlAvisar = await resultadoEnSql();
     throw new Error('Canal caído');
   });
-  const app = crearApi({ notificadorDePedidos: { pedidoRegistrado: emitir } });
+  const app = crearApi({
+    notificadorDePedidos: { pedidoRegistrado: emitir, comandasActualizadas: async () => {} },
+  });
   expect((await enviar(app, randomUUID())).status).toBe(201);
   expect(emitir).toHaveBeenCalledTimes(1);
   expect(estadoAlAvisar).toMatchObject({ pedidos: 1, reservas: 1 });
@@ -219,7 +223,9 @@ test('Aviso fallido sin perder el pedido', async () => {
 
 test('Sin aviso para un pedido rechazado', async () => {
   const emitir = jest.fn(async () => {});
-  const app = crearApi({ notificadorDePedidos: { pedidoRegistrado: emitir } });
+  const app = crearApi({
+    notificadorDePedidos: { pedidoRegistrado: emitir, comandasActualizadas: async () => {} },
+  });
   expect((await enviar(app, randomUUID(), negocio, 13)).status).toBe(422);
   expect(emitir).not.toHaveBeenCalled();
 });

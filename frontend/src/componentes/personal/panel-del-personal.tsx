@@ -2,11 +2,20 @@
 
 import { useState } from 'react';
 import { inicial } from '@/componentes/carta/foto-de-producto';
+import { CocinaDelNegocio } from '@/componentes/cocina/cocina-del-negocio';
 import type { SesionDePersonal } from '@/lib/api';
+import { EstacionesDelNegocioVista } from './estaciones-del-negocio';
 import { botonSimple, panel, roles } from './estilos';
 import { MesasDelNegocio } from './mesas-del-negocio';
 import { PersonalDelNegocio } from './personal-del-negocio';
 import { mensajeDelPersonal, useSesionDelPersonal } from './sesion-del-personal';
+
+const SECCIONES = [
+  { id: 'cocina', nombre: 'Cocina' },
+  { id: 'mesas', nombre: 'Mesas' },
+  { id: 'personal', nombre: 'Personal' },
+  { id: 'estaciones', nombre: 'Estaciones' },
+] as const;
 
 export function PanelDelPersonal({
   nombre,
@@ -16,7 +25,7 @@ export function PanelDelPersonal({
   persona: SesionDePersonal['persona'];
 }) {
   const { salir } = useSesionDelPersonal();
-  const [vista, setVista] = useState<'mesas' | 'personal'>('mesas');
+  const [vista, setVista] = useState<(typeof SECCIONES)[number]['id']>('cocina');
   const [aviso, setAviso] = useState('');
   const [cerrando, setCerrando] = useState(false);
   const administrador = persona.rol === 'administrador';
@@ -31,6 +40,30 @@ export function PanelDelPersonal({
       setCerrando(false);
     }
   }
+
+  const navegacion = (
+    <nav aria-label="Secciones del personal" className="flex max-w-max gap-1 py-2">
+      {SECCIONES.map((opcion) => (
+        <button
+          key={opcion.id}
+          type="button"
+          aria-pressed={opcion.id === vista}
+          onClick={() => setVista(opcion.id)}
+          className="min-h-11 rounded-full px-3 text-apoyo font-semibold text-tinta hover:bg-fondo aria-pressed:bg-marca aria-pressed:text-sobre-marca sm:px-5"
+        >
+          {opcion.nombre}
+        </button>
+      ))}
+    </nav>
+  );
+  if (persona.rol === 'preparacion' || (administrador && vista === 'cocina'))
+    return (
+      <CocinaDelNegocio
+        nombre={nombre}
+        persona={persona.nombre}
+        navegacion={administrador ? navegacion : undefined}
+      />
+    );
 
   return (
     <main className="resplandor min-h-dvh px-margen pb-16">
@@ -72,28 +105,10 @@ export function PanelDelPersonal({
         )}
         {administrador ? (
           <>
-            <nav
-              aria-label="Secciones del personal"
-              className="mb-8 inline-flex gap-1 rounded-full border border-linea bg-superficie p-1 shadow-suave"
-            >
-              {(
-                [
-                  { id: 'mesas', nombre: 'Mesas' },
-                  { id: 'personal', nombre: 'Personal' },
-                ] as const
-              ).map((opcion) => (
-                <button
-                  key={opcion.id}
-                  type="button"
-                  aria-pressed={opcion.id === vista}
-                  onClick={() => setVista(opcion.id)}
-                  className="min-h-11 rounded-full px-5 text-apoyo font-semibold text-tinta aria-pressed:bg-marca aria-pressed:text-sobre-marca"
-                >
-                  {opcion.nombre}
-                </button>
-              ))}
-            </nav>
-            {vista === 'mesas' ? <MesasDelNegocio nombre={nombre} /> : <PersonalDelNegocio />}
+            <div className="mb-6">{navegacion}</div>
+            {vista === 'mesas' && <MesasDelNegocio nombre={nombre} />}
+            {vista === 'personal' && <PersonalDelNegocio />}
+            {vista === 'estaciones' && <EstacionesDelNegocioVista />}
           </>
         ) : (
           <section className={`${panel} max-w-xl p-7`}>

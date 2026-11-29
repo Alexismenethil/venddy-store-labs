@@ -660,6 +660,275 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/estaciones:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Personal
+      operationId: listarEstaciones
+      summary: Listar las estaciones del negocio
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstacionesDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      tags:
+        - Personal
+      operationId: crearEstacion
+      summary: Crear una estación activa
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AltaDeEstacion"
+      responses:
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Estacion"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "409":
+          description: El nombre de la estación ya está en uso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/estaciones/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: &a1
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Personal
+      operationId: cambiarEstacion
+      summary: Configurar la estación
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeEstacion"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstacionesDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Estación no encontrada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "409":
+          description: La estación está en uso o su nombre ya existe.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "422":
+          description: Asignación de sección o persona inválida.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/cocina:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Pedidos
+      operationId: consultarTablero
+      summary: Consultar el tablero de cocina
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableroDeCocina"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/cocina/vistas:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags:
+        - Pedidos
+      operationId: marcarComandasVistas
+      summary: Registrar las comandas mostradas a la cocina
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VistasDeComandas"
+      responses:
+        "204":
+          description: Vistas registradas.
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/cocina/comandas/{id}/estado:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: *a1
+    put:
+      tags:
+        - Pedidos
+      operationId: cambiarComanda
+      summary: Marcar una comanda lista o devolverla a la cola
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeComanda"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComandaCambiada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Comanda no encontrada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "409":
+          description: El pedido está cerrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/cocina/pedidos/{id}/entrega:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: *a1
+    post:
+      tags:
+        - Pedidos
+      operationId: entregarPedido
+      summary: Registrar la entrega de un pedido listo
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoEntregado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Pedido no encontrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "409":
+          description: El pedido aún no está listo o está cerrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
     sesionDePersonal:
@@ -690,6 +959,240 @@ components:
         maxLength: 128
 
   schemas:
+    Estacion:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - orden
+        - activa
+        - principal
+        - seccionIds
+        - personalIds
+      properties:
+        id: &a2
+          type: string
+          format: uuid
+        nombre: &a3
+          type: string
+        orden: &a4
+          type: integer
+          minimum: 0
+        activa: &a1
+          type: boolean
+        principal: *a1
+        seccionIds:
+          type: array
+          items: *a2
+        personalIds:
+          type: array
+          items: *a2
+    EstacionVisible:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - orden
+        - activa
+      properties:
+        id: *a2
+        nombre: *a3
+        orden: *a4
+        activa: *a1
+    EstacionesDelNegocio:
+      type: object
+      additionalProperties: false
+      required:
+        - estaciones
+        - secciones
+      properties:
+        estaciones:
+          type: array
+          items:
+            $ref: "#/components/schemas/Estacion"
+        secciones:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - nombre
+              - estacionId
+            properties:
+              id: *a2
+              nombre: *a3
+              estacionId:
+                type:
+                  - string
+                  - "null"
+                format: uuid
+    AltaDeEstacion:
+      type: object
+      additionalProperties: false
+      required:
+        - nombre
+      properties:
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+    CambioDeEstacion:
+      type: object
+      additionalProperties: false
+      properties:
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        activa: *a1
+        seccionIds: &a5
+          type: array
+          items: *a2
+          uniqueItems: true
+          maxItems: 100
+        personalIds: *a5
+      minProperties: 1
+    TableroDeCocina:
+      type: object
+      additionalProperties: false
+      required:
+        - ahora
+        - estaciones
+        - comandas
+      properties:
+        ahora: &a6
+          type: string
+          format: date-time
+        estaciones:
+          type: array
+          items:
+            $ref: "#/components/schemas/EstacionVisible"
+        comandas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComandaDeCocina"
+    ComandaDeCocina:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - pedidoId
+        - estacionId
+        - numero
+        - mesa
+        - estado
+        - estadoPedido
+        - creadaEn
+        - vistaEn
+        - listaEn
+        - faltan
+        - lineas
+      properties:
+        id: *a2
+        pedidoId: *a2
+        estacionId: *a2
+        numero:
+          type: integer
+          minimum: 1
+        mesa: *a3
+        estado: &a8
+          type: string
+          enum:
+            - pendiente
+            - lista
+        estadoPedido: &a9
+          type: string
+          enum:
+            - recibido
+            - en_preparacion
+            - listo
+            - entregado
+            - anulado
+        creadaEn: *a6
+        vistaEn: &a7
+          type:
+            - string
+            - "null"
+          format: date-time
+        listaEn: *a7
+        faltan:
+          type: array
+          items: *a3
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineaDeComanda"
+    LineaDeComanda:
+      type: object
+      additionalProperties: false
+      required:
+        - indice
+        - cantidad
+        - producto
+        - tamano
+        - sabores
+        - extras
+        - nota
+        - foto
+      properties:
+        indice: *a4
+        cantidad:
+          type: integer
+          minimum: 1
+        producto: *a3
+        tamano: *a3
+        sabores:
+          type: array
+          items: *a3
+        extras:
+          type: array
+          items: *a3
+        nota: *a3
+        foto:
+          type:
+            - string
+            - "null"
+    VistasDeComandas:
+      type: object
+      additionalProperties: false
+      required:
+        - comandaIds
+      properties:
+        comandaIds:
+          type: array
+          items: *a2
+          uniqueItems: true
+          maxItems: 100
+          minItems: 1
+    CambioDeComanda:
+      type: object
+      additionalProperties: false
+      required:
+        - estado
+      properties:
+        estado: *a8
+    ComandaCambiada:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - estado
+        - estadoPedido
+        - listaEn
+      properties:
+        id: *a2
+        estado: *a8
+        estadoPedido: *a9
+        listaEn: *a7
+    PedidoEntregado:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - estadoPedido
+      properties:
+        id: *a2
+        estadoPedido: *a9
+
     IdDePersonal:
       type: string
       format: uuid

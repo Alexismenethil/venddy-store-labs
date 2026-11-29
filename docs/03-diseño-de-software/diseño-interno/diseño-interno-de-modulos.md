@@ -18,7 +18,7 @@ Primero se reconoce un intento existente. Para un pedido nuevo se releen precios
 
 En PostgreSQL, la unidad de trabajo fija el contexto de negocio y comparte una única transacción entre Pedidos, Catálogo e Inventario. Las restricciones y los bloqueos de fila protegen la reserva y el número correlativo ante solicitudes simultáneas.
 
-El pedido pasa por recibido, en preparación, listo y entregado; en la demostración solo se cancela desde recibido y no devuelve stock. La anulación completa es RF-14.
+El pedido pasa por recibido, en preparación, listo y entregado. La pantalla de cocina informa cuándo muestra la comanda por primera vez. El despacho registra la entrega cuando todas las estaciones terminan. La anulación completa queda para RF-14.
 
 ## Módulos en el backend
 
@@ -47,7 +47,7 @@ backend/src/modulos/
 | 3 | Aplicación | Devuelve el intento confirmado si coincide con el contenido. Una huella distinta produce 409. |
 | 4 | Dominio | Valida las líneas con la oferta vigente de Catálogo y calcula el importe en céntimos. |
 | 5 | Infraestructura | Inventario descuenta con una condición de stock suficiente y ordena las escrituras por existencia. |
-| 6 | Infraestructura | Guarda número, pedido, líneas, clave, reserva y movimientos en la misma transacción. |
+| 6 | Infraestructura | Guarda número, pedido, líneas, clave, reserva, movimientos y una comanda por estación en la misma transacción. |
 | 7 | Aplicación | Emite el aviso al confirmar. Un fallo del canal se registra en la bitácora y conserva el pedido. |
 | 8 | Presentación | Responde 201 para un registro nuevo y 200 para un reintento confirmado. Ambas respuestas incluyen la clave de seguimiento. |
 
@@ -58,7 +58,31 @@ backend/src/modulos/
 | `POST /api/v1/negocios/{subdominio}/pedidos` | Comensal con token de mesa y clave de idempotencia | 200, 201, 400, 401, 404, 409, 422, 429 |
 | `GET /api/v1/negocios/{subdominio}/pedidos/{id}` | Comensal con clave de seguimiento | 200, 404 |
 
-Las comandas y los cambios de preparación se incorporan en el avance 6. El cobro y la anulación quedan para el avance 7.
+Cada sección puede asignarse a una estación. Las que quedan sin asignación van a la estación activa con menor orden. Cada línea de pedido conserva su estación y la foto que tenía el producto al confirmarse. Cambiar una asignación afecta los pedidos nuevos. El cobro y la anulación quedan para el avance 7.
+
+## Coordinación de cocina
+
+| Pieza | Responsabilidad |
+|---|---|
+| `Estacion`, `SeccionEnEstacion` y `PersonalEnEstacion` | Definen el reparto de secciones y qué estaciones ve cada persona de preparación. |
+| `Comanda` | Guarda el estado y las horas de creación, primera vista y preparación lista. |
+| `AdministrarEstaciones` | Configura el reparto y protege las estaciones en uso. |
+| `OperarCocina` | Consulta el tablero, registra el acuse de vista, cambia la preparación y entrega el pedido. |
+| `NotificadorSocketIo` | Publica avisos en la sala de la estación después de la confirmación de PostgreSQL. |
+
+| Método y ruta | Acceso | Respuestas específicas |
+|---|---|---|
+| `GET /estaciones` | Administrador | 200, 401, 403 |
+| `POST /estaciones` | Administrador | 201, 401, 403, 409 |
+| `PATCH /estaciones/{id}` | Administrador | 200, 401, 403, 404, 409, 422 |
+| `GET /cocina` | Administración o preparación | 200, 401, 403 |
+| `POST /cocina/vistas` | Administración o preparación | 204, 401, 403 |
+| `PUT /cocina/comandas/{id}/estado` | Administración o preparación | 200, 401, 403, 404, 409 |
+| `POST /cocina/pedidos/{id}/entrega` | Administración o preparación | 200, 401, 403, 404, 409 |
+
+Las rutas cuelgan de `/api/v1/negocios/{subdominio}`. Los cambios de preparación bloquean primero el pedido y recalculan su estado con todas las comandas. La sesión de preparación solo cambia comandas de sus estaciones activas.
+
+Socket.IO admite el saludo `auth: { subdominio, token }` con la sesión del personal y envía `comanda:nueva` y `comanda:actualizada` a `estacion:<id>`. Ambos avisos contienen `{ comandaId, pedidoId, numero, estado }`. Cada 30 s se revalida la sesión y se ajustan las salas o se cierra la conexión. El canal informa estos cambios con `estaciones:actualizadas` o `sesion:cerrada`. La pantalla relee el tablero con REST al reconectar, recibir avisos o cada 25 s mientras está visible.
 
 [Patrones](patrones-de-diseño.md) · [SOLID](principios-de-diseño.md) · [C4](../../04-modelo-c4/Nivel4-DiagramadeCodigo.md).
 

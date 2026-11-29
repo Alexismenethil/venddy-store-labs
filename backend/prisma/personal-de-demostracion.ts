@@ -13,10 +13,14 @@ export async function sembrarPersonal(
   tx: Prisma.TransactionClient,
   negocioId: string,
   id: (clave: string) => string,
+  subdominio: string,
 ): Promise<void> {
   const resumidor = new ResumidorDePinScrypt();
+  const personas = [...PERSONAS];
+  if (subdominio === 'dulce-portal')
+    personas.push({ nombre: 'Jorge', rol: 'preparacion', pin: '417263' });
   const filas = await Promise.all(
-    PERSONAS.map(async ({ nombre, rol, pin, activo = true }) => ({
+    personas.map(async ({ nombre, rol, pin, activo = true }) => ({
       id: id(`personal:${nombre}`),
       negocioId,
       nombre,

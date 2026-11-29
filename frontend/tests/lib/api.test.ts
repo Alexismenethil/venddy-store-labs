@@ -161,3 +161,39 @@ describe('API del personal', () => {
     await expect(cerrarSesionPersonal('dulce-portal', 'sesion')).resolves.toBeUndefined();
   });
 });
+
+test('Cocina usa Bearer y conserva los nombres de las rutas', async () => {
+  const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
+  const {
+    listarEstaciones,
+    crearEstacion,
+    cambiarEstacion,
+    consultarTablero,
+    marcarComandasVistas,
+    cambiarComanda,
+    entregarPedido,
+  } = await import('@/lib/api');
+  await listarEstaciones('dulce-portal', 'sesion');
+  await crearEstacion('dulce-portal', 'sesion', 'Cocina');
+  await cambiarEstacion('dulce-portal', 'sesion', 'una', { seccionIds: ['bebidas'] });
+  await consultarTablero('dulce-portal', 'sesion');
+  await marcarComandasVistas('dulce-portal', 'sesion', ['una']);
+  await cambiarComanda('dulce-portal', 'sesion', 'una', 'lista');
+  await entregarPedido('dulce-portal', 'sesion', 'uno');
+  expect(
+    fetch.mock.calls.map(([url, opciones]) => [
+      new URL(String(url)).pathname.replace('/api/v1/negocios/dulce-portal', ''),
+      opciones?.method,
+      new Headers(opciones?.headers).get('Authorization'),
+      opciones?.cache,
+    ]),
+  ).toEqual([
+    ['/estaciones', 'GET', 'Bearer sesion', 'no-store'],
+    ['/estaciones', 'POST', 'Bearer sesion', 'no-store'],
+    ['/estaciones/una', 'PATCH', 'Bearer sesion', 'no-store'],
+    ['/cocina', 'GET', 'Bearer sesion', 'no-store'],
+    ['/cocina/vistas', 'POST', 'Bearer sesion', 'no-store'],
+    ['/cocina/comandas/una/estado', 'PUT', 'Bearer sesion', 'no-store'],
+    ['/cocina/pedidos/uno/entrega', 'POST', 'Bearer sesion', 'no-store'],
+  ]);
+});

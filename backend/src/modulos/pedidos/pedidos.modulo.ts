@@ -5,18 +5,26 @@ import {
   ResumidorSha256,
 } from '../../compartido/infraestructura/credenciales';
 import type { ClientePrisma } from '../../compartido/infraestructura/prisma';
+import type { CanalDeTiempoReal } from '../../compartido/infraestructura/tiempo-real';
 import { UnidadDeTrabajoPrisma } from '../../compartido/infraestructura/unidad-de-trabajo.prisma';
-import type { ConsultaDeOferta } from '../catalogo';
+import type { ConsultaDeOferta, ConsultaDeSecciones } from '../catalogo';
 import type { ReservaDeExistencias } from '../inventario';
+import { AdministrarEstaciones } from './aplicacion/administrar-estaciones.caso-uso';
 import { AdministrarMesas } from './aplicacion/administrar-mesas.caso-uso';
 import { ConsultarPedidoCasoUso } from './aplicacion/consultar-pedido.caso-uso';
+import { OperarCocina } from './aplicacion/operar-cocina.caso-uso';
 import type { BuscadorDeNegocio, NotificadorDePedidos } from './aplicacion/puertos';
 import { RegistrarPedidoCasoUso } from './aplicacion/registrar-pedido.caso-uso';
 import { VerificarMesaCasoUso } from './aplicacion/verificar-mesa.caso-uso';
 import { FirmaDeSeguimientoHmac } from './infraestructura/credenciales';
 import { NotificadorEnBitacora } from './infraestructura/notificador-en-bitacora';
+import { NotificadorSocketIo } from './infraestructura/notificador-socket-io';
+import { RepositorioDeComandasPrisma } from './infraestructura/repositorio-de-comandas.prisma';
+import { RepositorioDeEstacionesPrisma } from './infraestructura/repositorio-de-estaciones.prisma';
 import { RepositorioDeMesasPrisma } from './infraestructura/repositorio-de-mesas.prisma';
 import { RepositorioDePedidosPrisma } from './infraestructura/repositorio-de-pedidos.prisma';
+import { type ProteccionDeCocina, rutasDeCocina } from './presentacion/cocina.rutas';
+import { rutasDeEstaciones } from './presentacion/estaciones.rutas';
 import { type ProteccionDeMesas, rutasDeMesas } from './presentacion/mesas-del-negocio.rutas';
 import { rutasDePedidos } from './presentacion/pedidos.rutas';
 
@@ -24,11 +32,14 @@ interface Dependencias {
   prisma: ClientePrisma;
   negocios: BuscadorDeNegocio;
   oferta: ConsultaDeOferta;
+  secciones: ConsultaDeSecciones;
+  proteccionDeCocina?: ProteccionDeCocina;
   existencias: ReservaDeExistencias;
   bitacora: Logger;
   secretoDeSeguimiento: string;
   pedidosPorMinutoPorMesa: number;
   notificador?: NotificadorDePedidos;
+  canalDeTiempoReal?: CanalDeTiempoReal;
   proteccionDeMesas?: ProteccionDeMesas;
 }
 
@@ -45,19 +56,33 @@ export function crearModuloPedidos(deps: Dependencias) {
   const trabajo = new UnidadDeTrabajoPrisma(prisma);
   const mesas = new RepositorioDeMesasPrisma();
   const pedidos = new RepositorioDePedidosPrisma();
+  const estaciones = new RepositorioDeEstacionesPrisma();
   const resumidor = new ResumidorSha256();
   const firma = new FirmaDeSeguimientoHmac(secretoDeSeguimiento);
+  const registro = new NotificadorEnBitacora(bitacora);
+  const notificador =
+    deps.notificador ??
+    (deps.canalDeTiempoReal ? new NotificadorSocketIo(deps.canalDeTiempoReal, registro) : registro);
+  const avisarFallo = (pedidoId: string) => bitacora.warn({ pedidoId }, 'aviso-de-pedido-fallido');
+  const cocina = new OperarCocina(
+    trabajo,
+    estaciones,
+    new RepositorioDeComandasPrisma(),
+    notificador,
+    avisarFallo,
+  );
   const registrarPedido = new RegistrarPedidoCasoUso({
     negocios,
     trabajo,
     mesas,
     pedidos,
+    estaciones,
     oferta,
     existencias,
     resumidor,
     firma,
-    notificador: deps.notificador ?? new NotificadorEnBitacora(bitacora),
-    registrarFalloDeAviso: (pedidoId) => bitacora.warn({ pedidoId }, 'aviso-de-pedido-fallido'),
+    notificador,
+    registrarFalloDeAviso: avisarFallo,
   });
   const rutas = Router().use(
     rutasDePedidos({
@@ -75,5 +100,13 @@ export function crearModuloPedidos(deps: Dependencias) {
         deps.proteccionDeMesas,
       ),
     );
-  return { registrarPedido, rutas };
+  if (deps.proteccionDeMesas)
+    rutas.use(
+      rutasDeEstaciones(
+        new AdministrarEstaciones(trabajo, estaciones, deps.secciones),
+        deps.proteccionDeMesas,
+      ),
+    );
+  if (deps.proteccionDeCocina) rutas.use(rutasDeCocina(cocina, deps.proteccionDeCocina));
+  return { registrarPedido, rutas, cocina };
 }

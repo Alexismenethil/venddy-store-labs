@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { esOrigenPermitido } from '../../src/compartido/presentacion/seguridad';
+import { esOrigenPermitido } from '../../src/compartido/dominio/origen-web';
 import { crearAppDePrueba } from '../ayuda/app-de-prueba';
 import { esperarProblema } from '../ayuda/problema';
 

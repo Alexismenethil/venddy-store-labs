@@ -1,20 +1,28 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { EspacioDelPersonal } from '@/componentes/personal/espacio-del-personal';
 import {
+  cambiarEstacion,
   consultarSesionPersonal,
+  consultarTablero,
   crearPersona,
   ErrorDeLaApi,
   iniciarSesionPersonal,
   listarAcceso,
+  listarEstaciones,
   listarMesas,
   listarPersonal,
   regenerarCodigoMesa,
   type SesionDePersonal,
 } from '@/lib/api';
 
+jest.mock('@/lib/canal-de-cocina', () => ({ abrirCanalDeCocina: () => () => {} }));
+
 jest.mock('@/lib/api', () => ({
   ...jest.requireActual('@/lib/api'),
   consultarSesionPersonal: jest.fn(),
+  consultarTablero: jest.fn(),
+  listarEstaciones: jest.fn(),
+  cambiarEstacion: jest.fn(),
   iniciarSesionPersonal: jest.fn(),
   listarAcceso: jest.fn(),
   listarMesas: jest.fn(),
@@ -40,6 +48,11 @@ beforeEach(() => {
   jest.mocked(consultarSesionPersonal).mockResolvedValue(administradora);
   jest.mocked(listarMesas).mockResolvedValue([{ id: 'm4', nombre: 'Mesa 4', activa: true }]);
   jest.mocked(listarPersonal).mockResolvedValue([]);
+  jest.mocked(consultarTablero).mockResolvedValue({
+    ahora: '2026-11-29T19:00:00.000Z',
+    estaciones: [{ id: 'cocina', nombre: 'Cocina', orden: 0, activa: true }],
+    comandas: [],
+  });
   Object.defineProperties(HTMLDialogElement.prototype, {
     showModal: {
       configurable: true,
@@ -74,6 +87,7 @@ test('PIN incorrecto en la web', async () => {
 test('Sesión perdida vuelve al ingreso', async () => {
   jest.mocked(listarMesas).mockRejectedValue(new ErrorDeLaApi(401));
   montar('sesion-revocada');
+  fireEvent.click(await screen.findByRole('button', { name: 'Mesas' }));
   expect(await screen.findByRole('heading', { name: 'Ingreso del personal' })).toBeVisible();
   expect(sessionStorage.getItem(clave)).toBeNull();
 });
@@ -82,6 +96,8 @@ test('Panel según el rol', async () => {
   const { unmount } = montar('token-admin');
   expect(await screen.findByRole('button', { name: 'Mesas' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Personal' })).toBeVisible();
+  expect(screen.getByRole('button', { name: /^Cocina$/ })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Estaciones' })).toBeVisible();
   unmount();
   jest
     .mocked(consultarSesionPersonal)
@@ -90,6 +106,8 @@ test('Panel según el rol', async () => {
   expect(await screen.findByRole('heading', { name: 'Caja' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Mesas' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Personal' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Cocina$/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Estaciones' })).not.toBeInTheDocument();
 });
 
 test('QR regenerado con confirmación', async () => {
@@ -97,6 +115,7 @@ test('QR regenerado con confirmación', async () => {
     .mocked(regenerarCodigoMesa)
     .mockResolvedValue({ id: 'm4', nombre: 'Mesa 4', activa: true, token: 'nuevo' });
   montar('token-admin');
+  fireEvent.click(await screen.findByRole('button', { name: 'Mesas' }));
   const antes = await screen.findByRole('button', { name: 'Nuevo QR de Mesa 4' });
   fireEvent.click(antes);
   const aviso = screen.getByRole('dialog', { name: 'Regenerar código QR' });
@@ -148,4 +167,61 @@ test('Alta de personal en la web', async () => {
     }),
   );
   expect(await screen.findByRole('heading', { name: 'Pedro' })).toBeVisible();
+});
+
+test('Preparación entra a la cocina', async () => {
+  jest.mocked(consultarSesionPersonal).mockResolvedValue({
+    ...administradora,
+    persona: { id: 'm', nombre: 'María', rol: 'preparacion' },
+  });
+  montar('token-cocina');
+  expect(await screen.findByRole('heading', { name: 'Cocina' })).toBeVisible();
+  expect(
+    screen.queryByRole('navigation', { name: 'Secciones del personal' }),
+  ).not.toBeInTheDocument();
+});
+
+test('Sección asignada desde la web', async () => {
+  const configuracion = {
+    estaciones: [
+      {
+        id: 'c',
+        nombre: 'Cocina',
+        orden: 0,
+        activa: true,
+        principal: true,
+        seccionIds: [],
+        personalIds: [],
+      },
+      {
+        id: 'b',
+        nombre: 'Barra',
+        orden: 1,
+        activa: true,
+        principal: false,
+        seccionIds: ['bebidas'],
+        personalIds: [],
+      },
+    ],
+    secciones: [{ id: 'bebidas', nombre: 'Bebidas', estacionId: 'b' }],
+  };
+  jest.mocked(listarEstaciones).mockResolvedValue(configuracion);
+  jest.mocked(cambiarEstacion).mockResolvedValue({
+    estaciones: configuracion.estaciones.map((e) => ({
+      ...e,
+      seccionIds: e.id === 'c' ? ['bebidas'] : [],
+    })),
+    secciones: [{ id: 'bebidas', nombre: 'Bebidas', estacionId: 'c' }],
+  });
+  montar('token-admin');
+  fireEvent.click(await screen.findByRole('button', { name: 'Estaciones' }));
+  const selector = await screen.findByLabelText('Estación para Bebidas');
+  fireEvent.change(selector, { target: { value: 'c' } });
+  await waitFor(() =>
+    expect(cambiarEstacion).toHaveBeenCalledWith(subdominio, 'token-admin', 'c', {
+      seccionIds: ['bebidas'],
+    }),
+  );
+  await waitFor(() => expect(selector).toHaveValue('c'));
+  expect(within(screen.getByRole('region', { name: 'Cocina' })).getByText('Bebidas')).toBeVisible();
 });

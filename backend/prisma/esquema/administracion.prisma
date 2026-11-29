@@ -16,8 +16,9 @@ model Personal {
   intentosFallidos Int           @default(0) @map("intentos_fallidos")
   bloqueadoHasta   DateTime?     @map("bloqueado_hasta") @db.Timestamptz(3)
 
-  negocio  Negocio            @relation(fields: [negocioId], references: [id], onDelete: Cascade)
-  sesiones SesionDePersonal[]
+  negocio    Negocio              @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  sesiones   SesionDePersonal[]
+  estaciones PersonalEnEstacion[]
 
   @@unique([negocioId, id])
   @@map("personal")

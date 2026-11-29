@@ -33,7 +33,7 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 | EQ09 | Fallas provocadas y revisión de logs. | Por validar |
 | EQ10 | CI y comparación del esquema antes y después. | Por validar |
 | EQ11 | k6 por escalones hasta romper los límites de EQ04. | Por validar |
-| EQ12 | Bloquear el evento y cronometrar la relectura. | Por validar |
+| EQ12 | Bloquear el canal y cronometrar la relectura. | Medido en Café Alameda. |
 | EQ13 | Tarea observada y Lighthouse; cinco personas hallan problemas, no dan una estadística. | Lighthouse medido en ambas cartas. Prueba con personas pendiente. |
 
 ## Perfil de carga
@@ -110,3 +110,25 @@ La compilación de producción de la misma revisión se midió con Lighthouse 13
 |---|---|---|---|
 | Dulce Portal | 2107 / 2111 / 2111 | 2111 ms | 100/100 |
 | Café Alameda | 1966 / 1985 / 1954 | 1966 ms | 100/100 |
+
+### Avance 6 · Cocina
+
+Medición del 29/11/2026 con Node.js 26.13.1, PostgreSQL 18.7 en Docker y Chromium 159 sobre macOS ARM64. Se usó la compilación de producción de la API y la web. La base de la revisión local es `c82407a` y la huella SHA-256 del backend y frontend verificados empieza en `6b60016c7de72477`. Playwright bloqueó WebSocket y el sondeo de Socket.IO en Café Alameda. Cada corrida midió desde la respuesta 201 de la API y consultó el acuse persistido de la primera vista. La pantalla permaneció visible.
+
+| Corrida | Desde el 201 hasta que la comanda apareció | `vistaEn - creadaEn` | Límite EQ12 |
+|---|---:|---:|---:|
+| 1 | 24 830 ms | 24 509 ms | 30 000 ms |
+| 2 | 25 423 ms | 24 978 ms | 30 000 ms |
+| 3 | 24 965 ms | 24 565 ms | 30 000 ms |
+| Confirmación tras el ajuste visual | 25 456 ms | 25 014 ms | 30 000 ms |
+
+La migración conservó los 81 pedidos de la copia del avance 5, creó una comanda por pedido y dejó todas las líneas con estación. La prueba de cambios simultáneos terminó tres veces seguidas con las veinte rondas en verde. En cada ronda se actualizaron las dos comandas y el pedido quedó listo.
+
+Se comprobó el tablero en Océano y Carbón a 390 y 1280 px. A 390 px el despacho se abre en una hoja. A 1280 px aparece como columna lateral. En las cuatro vistas los botones visibles de la barra y las comandas midieron al menos 44 px de alto y la página encajó en el ancho de la ventana.
+
+Lighthouse 13.6.0 midió tres corridas por carta con Chromium 159, emulación móvil y la limitación de red y CPU del proyecto. Ambas cartas cumplieron los umbrales de LCP y accesibilidad en la compilación final.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2107 / 1900 / 2089 | 2089 ms | 100/100 |
+| Café Alameda | 1997 / 1991 / 1668 | 1991 ms | 100/100 |

@@ -49,7 +49,7 @@ describe('Escenarios con prueba', () => {
     const escenariosUnicos = new Set(
       leerEscenarios(RAIZ_OPENSPEC).map(({ escenario }) => escenario),
     );
-    expect(escenariosUnicos.size).toBeGreaterThanOrEqual(180);
+    expect(escenariosUnicos.size).toBeGreaterThanOrEqual(220);
     expect(revisarTrazabilidad(RAIZ_OPENSPEC, RAICES_DE_PRUEBAS)).toEqual([]);
   });
 });
