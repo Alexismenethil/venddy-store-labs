@@ -23,7 +23,7 @@ export function leerEscenarios(raizOpenspec: string): Escenario[] {
 
 export function leerNombresDePruebas(raicesDePruebas: string[]): Set<string> {
   const nombres = raicesDePruebas
-    .flatMap((raiz) => listar(raiz, (ruta) => /\.test\.tsx?$/.test(ruta)))
+    .flatMap((raiz) => listar(raiz, (ruta) => /(?:\.test\.tsx?|\.spec\.ts)$/.test(ruta)))
     .flatMap((ruta) =>
       [...readFileSync(ruta, 'utf8').matchAll(PRUEBA)].map(([, , nombre = '']) =>
         nombre.replace(/\\(.)/g, '$1'),

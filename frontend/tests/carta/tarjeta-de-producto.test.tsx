@@ -4,14 +4,50 @@ import { formatearSoles } from '@/componentes/carta/precio';
 import { TarjetaDeProducto } from '@/componentes/carta/tarjeta-de-producto';
 import { TemaDeCarta } from '@/componentes/tema/tema-de-carta';
 import type { FormaDeFoto } from '@/lib/api';
-import { producto } from '../ayuda/productos';
+import { producto, tamano } from '../ayuda/productos';
 import { paleta } from '../ayuda/temas';
 
 describe('Tarjeta de producto', () => {
   test('Precio en soles', () => {
-    render(<TarjetaDeProducto producto={producto({ precioCentimos: 1250 })} />);
+    render(<TarjetaDeProducto producto={producto()} />);
 
     expect(screen.getByText('S/ 12.50')).toBeInTheDocument();
+  });
+
+  test('Precio desde varios tamaños', () => {
+    render(
+      <TarjetaDeProducto
+        producto={producto({
+          desdeCentimos: 900,
+          tamanos: [tamano(1300), tamano(500, false), tamano(900)],
+        })}
+      />,
+    );
+    expect(screen.getByText('Desde S/ 9.00')).toBeVisible();
+  });
+
+  test('Tarjeta sin tamaños disponibles', () => {
+    render(
+      <TarjetaDeProducto
+        producto={producto({ desdeCentimos: null, tamanos: [tamano(900, false)] })}
+      />,
+    );
+    expect(screen.getByText('Agotado')).toBeVisible();
+    expect(screen.queryByText(/S\//)).not.toBeInTheDocument();
+  });
+
+  test('Producto agotado con tamaños disponibles', () => {
+    render(<TarjetaDeProducto producto={producto({ disponible: false })} />);
+    expect(screen.getByText('Agotado')).toBeVisible();
+    expect(screen.queryByText(/S\//)).not.toBeInTheDocument();
+  });
+
+  test('permite abrir toda la tarjeta con un botón de al menos 44 píxeles', () => {
+    render(<TarjetaDeProducto producto={producto()} alElegir={jest.fn()} />);
+    const boton = screen.getByRole('button', { name: 'Ver Crepe de fresa' });
+    expect(boton).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(boton).toHaveClass('absolute', 'inset-0', 'min-h-11', 'min-w-11');
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
   test('formatea los céntimos sin errores de redondeo', () => {
@@ -56,7 +92,7 @@ describe('Tarjeta de producto', () => {
 describe('Producto sin foto', () => {
   test('Respaldo con inicial', () => {
     const { container } = render(
-      <TarjetaDeProducto producto={producto({ nombre: 'Ají de gallina', foto: undefined })} />,
+      <TarjetaDeProducto producto={producto({ nombre: 'Ají de gallina', foto: null })} />,
     );
 
     expect(screen.getByText('A')).toHaveClass('bg-marca', 'text-sobre-marca');

@@ -6,6 +6,9 @@
       "!**/node_modules",
       "!**/.next",
       "!**/coverage",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/.lighthouseci",
       "!**/next-env.d.ts",
       "!**/src/lib/tipos-api.ts"
     ]

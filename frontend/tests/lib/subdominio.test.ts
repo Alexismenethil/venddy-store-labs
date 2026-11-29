@@ -1,0 +1,43 @@
+/** @jest-environment node */
+import { NextRequest } from 'next/server';
+import { proxy } from '@/proxy';
+
+const solicitud = (host: string, ruta = '/') =>
+  new NextRequest(`http://localhost:3000${ruta}`, { headers: { host } });
+
+test('Subdominio reservado', () => {
+  for (const reservado of ['www', 'api', 'admin', 'app']) {
+    expect(proxy(solicitud(`${reservado}.localhost:3000`)).headers.get('x-middleware-next')).toBe(
+      '1',
+    );
+  }
+});
+
+test('quita el puerto, normaliza el host y conserva la consulta en la reescritura', () => {
+  const destino = proxy(solicitud('DULCE-PORTAL.localhost:3000', '/?producto=123')).headers.get(
+    'x-middleware-rewrite',
+  );
+  expect(destino).toBe('http://localhost:3000/carta/dulce-portal?producto=123');
+});
+
+test('solo reescribe la portada de un negocio del dominio exacto', () => {
+  for (const host of [
+    'localhost',
+    'externo.localhost.test',
+    'varios.niveles.localhost',
+    'mal-.localhost',
+  ]) {
+    expect(proxy(solicitud(host)).headers.get('x-middleware-next')).toBe('1');
+  }
+  expect(
+    proxy(solicitud('dulce-portal.localhost', '/guia-visual')).headers.get('x-middleware-next'),
+  ).toBe('1');
+});
+
+test('admite un dominio raíz configurado con varias etiquetas', () => {
+  jest.replaceProperty(process, 'env', { ...process.env, DOMINIO_RAIZ: 'venddy.store' });
+  expect(proxy(solicitud('cafe-alameda.venddy.store')).headers.get('x-middleware-rewrite')).toBe(
+    'http://localhost:3000/carta/cafe-alameda',
+  );
+  jest.restoreAllMocks();
+});

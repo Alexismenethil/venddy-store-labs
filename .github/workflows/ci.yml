@@ -86,9 +86,68 @@ jobs:
       - name: Compilar
         run: npm run build
 
+  recorridos:
+    name: Carta (Playwright y Lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      API_URL: http://127.0.0.1:4000
+      DOMINIO_RAIZ: localhost
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Levantar PostgreSQL
+        run: docker compose up -d --wait db
+      - name: Aplicar el esquema y preparar la API
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          npm ci
+          npm run esquema:aplicar
+          npm run semilla
+          npm run build
+      - name: Compilar la web e instalar Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Ejecutar los recorridos y medir la carta
+        run: |
+          (cd backend && exec node --env-file=.env dist/servidor.js) > "$RUNNER_TEMP/venddy-api.log" 2>&1 &
+          api_pid=$!
+          (cd frontend && exec ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3000) > "$RUNNER_TEMP/venddy-web.log" 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid"' EXIT
+
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:4000/salud/listo
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 --output /dev/null http://127.0.0.1:3000/
+
+          cd frontend
+          npm run e2e
+          CHROME_PATH="$(command -v google-chrome)" npm run lighthouse
+      - name: Publicar diagnósticos
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnosticos-carta
+          include-hidden-files: true
+          path: |
+            frontend/playwright-report/
+            frontend/.lighthouseci/
+            ${{ runner.temp }}/venddy-api.log
+            ${{ runner.temp }}/venddy-web.log
+
   imagen:
     name: Imagen Docker de la API
-    needs: [especificaciones, backend, frontend]
+    needs: [especificaciones, backend, frontend, recorridos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

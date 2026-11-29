@@ -7,6 +7,7 @@ const RAIZ_OPENSPEC = path.resolve(__dirname, '..', '..', '..', 'openspec');
 const RAICES_DE_PRUEBAS = [
   path.resolve(__dirname, '..'),
   path.resolve(__dirname, '..', '..', '..', 'frontend', 'tests'),
+  path.resolve(__dirname, '..', '..', '..', 'frontend', 'e2e'),
 ];
 
 describe('Escenarios con prueba', () => {
@@ -18,13 +19,18 @@ describe('Escenarios con prueba', () => {
       mkdirSync(path.join(raiz, 'web'));
       writeFileSync(
         path.join(raiz, 'openspec', 'specs', 'demo', 'spec.md'),
-        '#### Scenario: Caso cubierto\n#### Scenario: Caso en la web\n#### Scenario: Caso huérfano\n',
+        '#### Scenario: Caso cubierto\n#### Scenario: Caso en la web\n#### Scenario: Recorrido móvil\n#### Scenario: Caso huérfano\n',
       );
       writeFileSync(
         path.join(raiz, 'pruebas', 'demo.test.ts'),
         "test('Caso cubierto', () => {});\n",
       );
       writeFileSync(path.join(raiz, 'web', 'demo.test.tsx'), "test('Caso en la web', () => {});\n");
+
+      writeFileSync(
+        path.join(raiz, 'web', 'carta.spec.ts'),
+        "test('Recorrido móvil', () => {});\n",
+      );
 
       const pendientes = revisarTrazabilidad(path.join(raiz, 'openspec'), [
         path.join(raiz, 'pruebas'),
@@ -40,7 +46,10 @@ describe('Escenarios con prueba', () => {
   });
 
   test('Escenarios del repositorio cubiertos', () => {
-    expect(leerEscenarios(RAIZ_OPENSPEC).length).toBeGreaterThanOrEqual(46);
+    const escenariosUnicos = new Set(
+      leerEscenarios(RAIZ_OPENSPEC).map(({ escenario }) => escenario),
+    );
+    expect(escenariosUnicos.size).toBeGreaterThanOrEqual(108);
     expect(revisarTrazabilidad(RAIZ_OPENSPEC, RAICES_DE_PRUEBAS)).toEqual([]);
   });
 });

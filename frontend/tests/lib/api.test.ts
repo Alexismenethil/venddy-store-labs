@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { ErrorDeLaApi, previsualizarTema } from '@/lib/api';
+import { consultarCarta, ErrorDeLaApi, previsualizarTema } from '@/lib/api';
 import { paletas, vistaPreviaConAjuste } from '../ayuda/temas';
 
 const responder = (cuerpo: unknown, status = 200) =>
@@ -49,5 +49,37 @@ describe('Cliente de la API', () => {
     const error = await previsualizarTema({ tipografia: 'editorial' }).catch((causa) => causa);
     expect(error).toBeInstanceOf(ErrorDeLaApi);
     expect(error).toMatchObject({ estado: 400, problema, message: 'Solicitud inválida' });
+  });
+});
+
+describe('Carta pública', () => {
+  test('consulta la carta del subdominio con la API y sin caché', async () => {
+    const carta = { negocio: { nombre: 'Dulce Portal', subdominio: 'dulce-portal' } };
+    const fetch = responder(carta);
+    await expect(consultarCarta('dulce-portal')).resolves.toEqual(carta);
+    const [url, opciones] = fetch.mock.calls[0] ?? [];
+    expect(new URL(String(url)).pathname).toBe('/api/v1/negocios/dulce-portal/carta');
+    expect(opciones).toMatchObject({ cache: 'no-store' });
+  });
+
+  test('conserva el 404 de la API', async () => {
+    responder({}, 404);
+    await expect(consultarCarta('inexistente')).rejects.toMatchObject({ estado: 404 });
+  });
+
+  test('cancela la consulta al vencer el plazo', async () => {
+    const controlador = new AbortController();
+    jest.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(controlador.signal);
+    jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+      (_url, opciones) =>
+        new Promise((_resolver, rechazar) => {
+          opciones?.signal?.addEventListener('abort', () => rechazar(opciones.signal?.reason));
+        }),
+    );
+    const pendiente = consultarCarta('dulce-portal');
+    const vencido = new DOMException('Plazo vencido', 'TimeoutError');
+    controlador.abort(vencido);
+    await expect(pendiente).rejects.toBe(vencido);
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(5000);
   });
 });

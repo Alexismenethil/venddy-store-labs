@@ -6,10 +6,18 @@ export function formatearSoles(centimos: number): string {
   return `S/ ${soles}.${resto}`;
 }
 
-export function Precio({ centimos, className }: { centimos: number; className?: string }) {
+export function Precio({
+  centimos,
+  className,
+  desde = false,
+}: {
+  centimos: number;
+  className?: string;
+  desde?: boolean;
+}) {
   return (
     <span className={unirClases('whitespace-nowrap font-display tabular-nums', className)}>
-      {formatearSoles(centimos)}
+      {(desde ? 'Desde ' : '') + formatearSoles(centimos)}
     </span>
   );
 }

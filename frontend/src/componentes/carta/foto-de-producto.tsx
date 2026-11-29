@@ -4,7 +4,8 @@ import { unirClases } from '@/lib/clases';
 
 interface Props {
   nombre: string;
-  foto?: string;
+  foto?: string | null;
+  prioritaria?: boolean;
   agotado?: boolean;
   destacada?: boolean;
   children?: ReactNode;
@@ -15,6 +16,7 @@ export function FotoDeProducto({
   foto,
   agotado = false,
   destacada = false,
+  prioritaria,
   children,
 }: Props) {
   return (
@@ -29,7 +31,14 @@ export function FotoDeProducto({
           src={foto}
           alt={nombre}
           fill
-          sizes={destacada ? '(min-width: 640px) 20rem, 92vw' : '(min-width: 1024px) 22rem, 46vw'}
+          loading={prioritaria ? 'eager' : 'lazy'}
+          fetchPriority={prioritaria === undefined ? undefined : prioritaria ? 'high' : 'low'}
+          quality={prioritaria ? 60 : undefined}
+          sizes={
+            destacada
+              ? '(min-width: 640px) 20rem, calc(100vw - 2.5rem)'
+              : '(min-width: 1024px) 22rem, 46vw'
+          }
           className={unirClases('object-cover', agotado && 'grayscale')}
         />
       ) : (

@@ -63,12 +63,29 @@ describe('Comprobaciones en cada cambio', () => {
       expect(comandos).toContain(comando);
     }
   });
+  test('Recorridos de la carta verificados', () => {
+    const comandos = flujo.jobs.recorridos?.steps.map((paso) => paso.run ?? '').join('\n');
+    for (const comando of [
+      'docker compose up -d --wait db',
+      'npm run esquema:aplicar',
+      'npm run semilla',
+      'npm run build',
+      'dist/servidor.js',
+      'next start',
+      '/salud/listo',
+      'playwright install',
+      'npm run e2e',
+      'npm run lighthouse',
+    ]) {
+      expect(comandos).toContain(comando);
+    }
+  });
 });
 
 describe('Imagen después de las comprobaciones', () => {
   test('Imagen condicionada', () => {
     expect(flujo.jobs.imagen?.needs).toEqual(
-      expect.arrayContaining(['especificaciones', 'backend', 'frontend']),
+      expect.arrayContaining(['especificaciones', 'backend', 'frontend', 'recorridos']),
     );
   });
 });

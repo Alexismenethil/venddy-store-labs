@@ -1,23 +1,31 @@
-import { useId } from 'react';
+import { type MouseEvent, useId } from 'react';
+import type { ProductoDeCarta } from '@/lib/api';
 import { unirClases } from '@/lib/clases';
 import { FotoDeProducto } from './foto-de-producto';
 import { Precio } from './precio';
-import type { ProductoDeCarta } from './tipos';
 
 interface Props {
   producto: ProductoDeCarta;
   destacada?: boolean;
+  prioritaria?: boolean;
+  alElegir?: (id: string, boton: HTMLButtonElement) => void;
 }
 
-export function TarjetaDeProducto({ producto, destacada = false }: Props) {
+export function TarjetaDeProducto({ producto, destacada = false, prioritaria, alElegir }: Props) {
   const id = useId();
-  const agotado = !producto.disponible;
+  const { desdeCentimos } = producto;
+  const tamanosDisponibles = producto.tamanos.filter((tamano) => tamano.disponible).length;
+  const agotado = !producto.disponible || desdeCentimos === null || tamanosDisponibles === 0;
+
+  function abrir(evento: MouseEvent<HTMLButtonElement>) {
+    alElegir?.(producto.id, evento.currentTarget);
+  }
 
   return (
     <article
       aria-labelledby={agotado ? `${id}-nombre ${id}-estado` : `${id}-nombre`}
       className={unirClases(
-        'flex h-full flex-col gap-3',
+        'relative flex h-full flex-col gap-3',
         destacada && 'sm:grid sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-center sm:gap-8',
       )}
     >
@@ -26,7 +34,16 @@ export function TarjetaDeProducto({ producto, destacada = false }: Props) {
         foto={producto.foto}
         agotado={agotado}
         destacada={destacada}
+        prioritaria={prioritaria}
       >
+        {alElegir && (
+          <span
+            aria-hidden="true"
+            className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full bg-acento text-2xl text-sobre-acento"
+          >
+            +
+          </span>
+        )}
         {agotado && (
           <span
             id={`${id}-estado`}
@@ -51,17 +68,27 @@ export function TarjetaDeProducto({ producto, destacada = false }: Props) {
             {producto.descripcion}
           </p>
         )}
-        <p className="mt-auto flex items-baseline gap-2 pt-3">
-          <span aria-hidden="true" className="h-px flex-1 bg-linea" />
-          <Precio
-            centimos={producto.precioCentimos}
-            className={unirClases(
-              destacada ? 'text-2xl' : 'text-lg',
-              agotado ? 'text-tinta-suave' : 'text-marca-texto',
-            )}
-          />
-        </p>
+        {!agotado && desdeCentimos !== null && (
+          <p className="mt-auto flex items-baseline gap-2 pt-3 text-marca-texto">
+            <span aria-hidden="true" className="h-px flex-1 bg-linea" />
+            <Precio
+              centimos={desdeCentimos}
+              className={destacada ? 'text-2xl' : 'text-lg'}
+              desde={tamanosDisponibles > 1}
+            />
+          </p>
+        )}
       </div>
+      {alElegir && (
+        <button
+          id={`ver-producto-${producto.id}`}
+          type="button"
+          aria-label={`Ver ${producto.nombre}`}
+          aria-haspopup="dialog"
+          onClick={abrir}
+          className="absolute inset-0 min-h-11 min-w-11 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca"
+        />
+      )}
     </article>
   );
 }

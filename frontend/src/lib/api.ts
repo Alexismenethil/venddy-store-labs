@@ -4,6 +4,9 @@ type Esquemas = components['schemas'];
 type Respuesta<Operacion extends keyof operations> =
   operations[Operacion]['responses'][200]['content']['application/json'];
 
+export type CartaPublica = Esquemas['CartaPublica'];
+export type SeccionDeCarta = Esquemas['SeccionDeCarta'];
+export type ProductoDeCarta = Esquemas['ProductoDeCarta'];
 export type Paleta = Esquemas['Paleta'];
 export type TemaResuelto = Esquemas['TemaResuelto'];
 export type ColoresDelTema = Esquemas['ColoresDelTema'];
@@ -24,6 +27,12 @@ export class ErrorDeLaApi extends Error {
   ) {
     super(problema?.title ?? `La API respondió ${estado}.`);
   }
+}
+
+export function consultarCarta(subdominio: string): Promise<CartaPublica> {
+  return solicitar<Respuesta<'consultarCarta'>>(
+    `/api/v1/negocios/${encodeURIComponent(subdominio)}/carta`,
+  );
 }
 
 export async function consultarPaletas(): Promise<Paleta[]> {

@@ -17,6 +17,9 @@ dist-pruebas/
 .angular/
 out-tsc/
 coverage/
+playwright-report/
+test-results/
+.lighthouseci/
 backend/src/generated/
 .next/
 next-env.d.ts

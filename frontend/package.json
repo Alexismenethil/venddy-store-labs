@@ -15,6 +15,8 @@
     "lint": "biome check .",
     "formatear": "biome check --write .",
     "test": "jest",
+    "e2e": "playwright test",
+    "lighthouse": "lhci autorun",
     "tipos:api": "npx --yes openapi-typescript@7.13.0 ../backend/openapi/openapi.yaml -o src/lib/tipos-api.ts",
     "verificar": "npm run typecheck && npm run lint && npm test && npm run build"
   },
@@ -25,6 +27,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
