@@ -1,0 +1,22 @@
+enum EstadoDeNegocio {
+  activo
+  suspendido
+
+  @@map("estado_de_negocio")
+}
+
+model Negocio {
+  id            String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  subdominio    String          @unique @db.VarChar(63)
+  nombre        String          @db.VarChar(80)
+  estado        EstadoDeNegocio @default(activo)
+  creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  tema      TemaDeCarta?
+  secciones Seccion[]
+  sabores   Sabor[]
+  toppings  Topping[]
+
+  @@map("negocios")
+}

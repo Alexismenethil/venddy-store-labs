@@ -84,6 +84,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/carta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar la carta pública de un negocio
+         * @description Identifica al negocio por su subdominio. Un subdominio no registrado y un negocio suspendido
+         *     responden igual, con 404. El catálogo puede servirse desde una caché de hasta 20 s; la
+         *     respuesta admite revalidación con `If-None-Match`.
+         */
+        get: operations["consultarCarta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -187,6 +209,62 @@ export interface components {
             tema: components["schemas"]["TemaResuelto"];
             ajustes: components["schemas"]["Ajuste"][];
         };
+        /** @example dulce-portal */
+        Subdominio: string;
+        CartaPublica: {
+            negocio: {
+                /** @example Dulce Portal */
+                nombre: string;
+                subdominio: components["schemas"]["Subdominio"];
+            };
+            tema: components["schemas"]["TemaResuelto"];
+            /** @description Foto bajo el velo cuando el estilo de fondo es `foto`. */
+            fotoDeFondo: string | null;
+            secciones: components["schemas"]["SeccionDeCarta"][];
+        };
+        SeccionDeCarta: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            productos: components["schemas"]["ProductoDeCarta"][];
+        };
+        ProductoDeCarta: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            descripcion: string | null;
+            foto: string | null;
+            /** @description Falso si el producto no está disponible o no le queda ningún tamaño disponible. */
+            disponible: boolean;
+            /** @description Menor precio entre los tamaños disponibles; nulo si no queda ninguno. */
+            desdeCentimos: number | null;
+            tamanos: components["schemas"]["TamanoDeProducto"][];
+            sabores: components["schemas"]["SaborDeProducto"][];
+            toppings: components["schemas"]["ToppingDeProducto"][];
+        };
+        TamanoDeProducto: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            precioCentimos: number;
+            saboresMaximos: number;
+            disponible: boolean;
+        };
+        SaborDeProducto: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            foto: string | null;
+            disponible: boolean;
+        };
+        ToppingDeProducto: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            precioCentimos: number;
+            incluido: boolean;
+            disponible: boolean;
+        };
         Paleta: {
             id: components["schemas"]["IdDePaleta"];
             /** @example Venddy */
@@ -220,6 +298,15 @@ export interface components {
             headers: {
                 /** @description Segundos que conviene esperar antes de reintentar. */
                 "retry-after"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description El recurso no existe o no está disponible. */
+        NoEncontrado: {
+            headers: {
                 [name: string]: unknown;
             };
             content: {
@@ -341,6 +428,46 @@ export interface operations {
                 };
             };
             400: components["responses"]["SolicitudInvalida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarCarta: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description ETag de una carta recibida antes. */
+                "if-none-match"?: string;
+            };
+            path: {
+                subdominio: components["schemas"]["Subdominio"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Carta vigente del negocio. */
+            200: {
+                headers: {
+                    /** @description Versión de la carta para revalidarla. */
+                    etag?: string;
+                    /** @description El navegador revalida en cada consulta. */
+                    "cache-control"?: "no-cache";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartaPublica"];
+                };
+            };
+            /** @description La carta no cambió desde la versión indicada en `If-None-Match`. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            404: components["responses"]["NoEncontrado"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };

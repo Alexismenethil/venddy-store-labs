@@ -3,17 +3,18 @@ WORKDIR /app
 
 FROM base AS dependencias
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 FROM dependencias AS compilacion
-COPY tsconfig.json tsconfig.build.json ./
+COPY tsconfig.json tsconfig.build.json prisma.config.ts ./
+COPY prisma ./prisma
 COPY src ./src
 RUN npm run build
 
 FROM base AS produccion
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=compilacion /app/dist ./dist
 COPY openapi ./openapi
 USER node

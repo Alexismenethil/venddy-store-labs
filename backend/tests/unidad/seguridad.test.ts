@@ -7,7 +7,12 @@ const ORIGEN_WEB = 'http://localhost:3000';
 
 const appConLimite = (limitePorMinuto: number) =>
   crearAppDePrueba({
-    configuracion: { origenWeb: ORIGEN_WEB, limitePorMinuto, proxiesConfiables: 0 },
+    configuracion: {
+      origenWeb: ORIGEN_WEB,
+      limitePorMinuto,
+      proxiesConfiables: 0,
+      cartaTtlMs: 20_000,
+    },
   });
 
 describe('Cabeceras de seguridad', () => {

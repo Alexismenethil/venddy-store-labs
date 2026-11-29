@@ -11,6 +11,7 @@ const esquema = z.object({
   LIMITE_POR_MINUTO: z.coerce.number().int().positive().default(600),
   PROXIES_CONFIABLES: z.coerce.number().int().min(0).default(0),
   CONEXIONES_MAXIMAS: z.coerce.number().int().positive().default(10),
+  CARTA_TTL_MS: z.coerce.number().int().min(0).max(20_000).default(20_000),
   PLAZO_CIERRE_MS: z.coerce.number().int().positive().default(10_000),
 });
 
@@ -25,6 +26,7 @@ export interface Configuracion {
   limitePorMinuto: number;
   proxiesConfiables: number;
   conexionesMaximas: number;
+  cartaTtlMs: number;
   plazoCierreMs: number;
 }
 
@@ -49,6 +51,7 @@ export function leerConfiguracion(variables: NodeJS.ProcessEnv): Configuracion {
     limitePorMinuto: valores.LIMITE_POR_MINUTO,
     proxiesConfiables: valores.PROXIES_CONFIABLES,
     conexionesMaximas: valores.CONEXIONES_MAXIMAS,
+    cartaTtlMs: valores.CARTA_TTL_MS,
     plazoCierreMs: valores.PLAZO_CIERRE_MS,
   };
 }

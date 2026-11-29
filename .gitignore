@@ -17,6 +17,7 @@ dist-pruebas/
 .angular/
 out-tsc/
 coverage/
+backend/src/generated/
 .next/
 next-env.d.ts
 *.tsbuildinfo

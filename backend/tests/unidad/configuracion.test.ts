@@ -35,6 +35,15 @@ describe('Configuración validada al iniciar', () => {
     expect(configuracion.origenWeb).toBe('http://localhost:3000');
   });
 
+  test('acepta una caché de carta de 0 a 20 000 ms', () => {
+    const leer = (CARTA_TTL_MS?: string) =>
+      leerConfiguracion({ NODE_ENV: 'development', DATABASE_URL: URL_VALIDA, CARTA_TTL_MS });
+
+    expect(leer().cartaTtlMs).toBe(20_000);
+    expect(leer('0').cartaTtlMs).toBe(0);
+    expect(() => leer('20001')).toThrow('CARTA_TTL_MS');
+  });
+
   test('convierte los valores numéricos del entorno', () => {
     const configuracion = leerConfiguracion({
       NODE_ENV: 'production',

@@ -1,9 +1,12 @@
 import path from 'node:path';
 import { Writable } from 'node:stream';
+import { Pool } from 'pg';
 import { crearApp, type DependenciasDeApp } from '../../src/app';
 import type { InformeDeSalud } from '../../src/compartido/aplicacion/consultar-salud.caso-uso';
 import { crearBitacora } from '../../src/compartido/infraestructura/bitacora';
+import { crearClientePrisma } from '../../src/compartido/infraestructura/prisma';
 import { leerContrato } from '../../src/compartido/presentacion/contrato';
+import { URL_INACCESIBLE } from './entorno-de-pruebas';
 
 export const RUTA_DEL_CONTRATO = path.resolve(__dirname, '..', '..', 'openapi', 'openapi.yaml');
 export const VERSION_PUBLICADA: string = require('../../package.json').version;
@@ -29,8 +32,10 @@ export function crearAppDePrueba(cambios: Partial<DependenciasDeApp> = {}) {
       origenWeb: 'http://localhost:3000',
       limitePorMinuto: 1_000,
       proxiesConfiables: 0,
+      cartaTtlMs: 20_000,
     },
     bitacora: bitacoraSilenciosa(),
+    prisma: crearClientePrisma(new Pool({ connectionString: URL_INACCESIBLE })),
     contrato: leerContrato(RUTA_DEL_CONTRATO),
     consultarSalud: saludFija({ listo: true, dependencias: { baseDeDatos: 'disponible' } }),
     version: VERSION_PUBLICADA,

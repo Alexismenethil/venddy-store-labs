@@ -1,0 +1,159 @@
+enum IdDePaleta {
+  venddy
+  terracota
+  bosque
+  ciruela
+  oceano
+  carbon
+
+  @@map("id_de_paleta")
+}
+
+enum IdDeTipografia {
+  editorial
+  moderna
+  clasica
+  redonda
+
+  @@map("id_de_tipografia")
+}
+
+enum FormaDeFoto {
+  arco
+  redondeada
+  recta
+
+  @@map("forma_de_foto")
+}
+
+enum EstiloDeFondo {
+  liso
+  papel
+  foto
+
+  @@map("estilo_de_fondo")
+}
+
+model TemaDeCarta {
+  negocioId     String         @id @map("negocio_id") @db.Uuid
+  paleta        IdDePaleta     @default(venddy)
+  colorFondo    String?        @map("color_fondo") @db.Char(7)
+  colorMarca    String?        @map("color_marca") @db.Char(7)
+  colorAcento   String?        @map("color_acento") @db.Char(7)
+  tipografia    IdDeTipografia @default(editorial)
+  formaDeFoto   FormaDeFoto    @default(arco) @map("forma_de_foto")
+  estiloDeFondo EstiloDeFondo  @default(papel) @map("estilo_de_fondo")
+  fotoDeFondo   String?        @map("foto_de_fondo")
+  actualizadoEn DateTime       @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@map("temas_de_carta")
+}
+
+model Seccion {
+  id        String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId String  @map("negocio_id") @db.Uuid
+  nombre    String  @db.VarChar(60)
+  orden     Int     @default(0)
+  visible   Boolean @default(true)
+
+  negocio   Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  productos Producto[]
+
+  @@unique([negocioId, id])
+  @@index([negocioId, orden])
+  @@map("secciones")
+}
+
+model Producto {
+  id          String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId   String  @map("negocio_id") @db.Uuid
+  seccionId   String  @map("seccion_id") @db.Uuid
+  nombre      String  @db.VarChar(80)
+  descripcion String? @db.VarChar(280)
+  foto        String?
+  orden       Int     @default(0)
+  visible     Boolean @default(true)
+  disponible  Boolean @default(true)
+
+  seccion  Seccion           @relation(fields: [negocioId, seccionId], references: [negocioId, id], onDelete: Cascade)
+  tamanos  Tamano[]
+  sabores  ProductoSabor[]
+  toppings ProductoTopping[]
+
+  @@unique([negocioId, id])
+  @@index([negocioId, seccionId, orden])
+  @@map("productos")
+}
+
+model Tamano {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId      String  @map("negocio_id") @db.Uuid
+  productoId     String  @map("producto_id") @db.Uuid
+  nombre         String  @db.VarChar(40)
+  precioCentimos Int     @map("precio_centimos")
+  saboresMaximos Int     @default(0) @map("sabores_maximos")
+  orden          Int     @default(0)
+  disponible     Boolean @default(true)
+
+  producto Producto @relation(fields: [negocioId, productoId], references: [negocioId, id], onDelete: Cascade)
+
+  @@index([negocioId, productoId, orden])
+  @@map("tamanos")
+}
+
+model Sabor {
+  id         String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId  String  @map("negocio_id") @db.Uuid
+  nombre     String  @db.VarChar(40)
+  foto       String?
+  orden      Int     @default(0)
+  disponible Boolean @default(true)
+
+  negocio   Negocio         @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  productos ProductoSabor[]
+
+  @@unique([negocioId, id])
+  @@map("sabores")
+}
+
+model Topping {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId      String  @map("negocio_id") @db.Uuid
+  nombre         String  @db.VarChar(40)
+  precioCentimos Int     @map("precio_centimos")
+  orden          Int     @default(0)
+  disponible     Boolean @default(true)
+
+  negocio   Negocio           @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  productos ProductoTopping[]
+
+  @@unique([negocioId, id])
+  @@map("toppings")
+}
+
+model ProductoSabor {
+  negocioId  String @map("negocio_id") @db.Uuid
+  productoId String @map("producto_id") @db.Uuid
+  saborId    String @map("sabor_id") @db.Uuid
+
+  producto Producto @relation(fields: [negocioId, productoId], references: [negocioId, id], onDelete: Cascade)
+  sabor    Sabor    @relation(fields: [negocioId, saborId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, productoId, saborId])
+  @@map("productos_sabores")
+}
+
+model ProductoTopping {
+  negocioId  String  @map("negocio_id") @db.Uuid
+  productoId String  @map("producto_id") @db.Uuid
+  toppingId  String  @map("topping_id") @db.Uuid
+  incluido   Boolean @default(false)
+
+  producto Producto @relation(fields: [negocioId, productoId], references: [negocioId, id], onDelete: Cascade)
+  topping  Topping  @relation(fields: [negocioId, toppingId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, productoId, toppingId])
+  @@map("productos_toppings")
+}

@@ -47,7 +47,7 @@ src/modules/pedidos/
 
 | Ruta crítica | Actor | Respuestas |
 |---|---|---|
-| `GET /api/v1/carta` | Público | 200, 404 |
+| `GET /api/v1/negocios/{subdominio}/carta` | Público | 200, 304, 404 |
 | `POST /api/v1/pedidos` | Comensal con token de mesa | 201, 200, 409, 422, 429 |
 | `GET /api/v1/pedidos/:id` | Comensal del pedido | 200, 404 |
 | `PATCH /api/v1/pedidos/:id/estado` | Preparación | 200, 403, 409 |

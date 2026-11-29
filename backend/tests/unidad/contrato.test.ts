@@ -22,6 +22,7 @@ describe('Contrato publicado', () => {
       '/salud/listo',
       '/api/v1/temas/paletas',
       '/api/v1/temas/vista-previa',
+      '/api/v1/negocios/{subdominio}/carta',
     ]);
   });
 });

@@ -14,6 +14,7 @@ import {
   comprobarCredencial,
   crearPool,
 } from './compartido/infraestructura/postgres';
+import { crearClientePrisma } from './compartido/infraestructura/prisma';
 import { leerContrato } from './compartido/presentacion/contrato';
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -45,6 +46,7 @@ export async function iniciar(
     configuracion.conexionesMaximas,
     bitacora,
   );
+  const prisma = crearClientePrisma(baseDeDatos);
 
   let servidor: Server;
   try {
@@ -52,6 +54,7 @@ export async function iniciar(
     const app = crearApp({
       configuracion,
       bitacora,
+      prisma,
       contrato: leerContrato(path.join(RAIZ, 'openapi', 'openapi.yaml')),
       consultarSalud: new ConsultarSaludCasoUso([new BaseDeDatosPostgres(baseDeDatos)]),
       version: JSON.parse(readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version,
@@ -72,7 +75,12 @@ export async function iniciar(
 
   const cerrar = crearCierreOrdenado({
     servidor,
-    pool: baseDeDatos,
+    pool: {
+      end: async () => {
+        await prisma.$disconnect();
+        await baseDeDatos.end();
+      },
+    },
     bitacora,
     plazoMs: configuracion.plazoCierreMs,
     salir: opciones.salir ?? ((codigo) => process.exit(codigo)),

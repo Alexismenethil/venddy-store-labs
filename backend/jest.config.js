@@ -20,7 +20,10 @@ const proyecto = (nombre, extra = {}) => ({
 module.exports = {
   projects: [
     proyecto('unidad'),
-    proyecto('integracion', { setupFiles: ['<rootDir>/tests/ayuda/exigir-base-de-pruebas.ts'] }),
+    proyecto('integracion', {
+      globalSetup: '<rootDir>/tests/ayuda/preparar-base-de-pruebas.ts',
+      setupFiles: ['<rootDir>/tests/ayuda/exigir-base-de-pruebas.ts'],
+    }),
     proyecto('arquitectura'),
   ],
   collectCoverageFrom: ['src/**/*.ts', '!src/generated/**'],

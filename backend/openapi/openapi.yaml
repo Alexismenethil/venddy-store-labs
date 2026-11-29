@@ -16,6 +16,8 @@ tags:
     description: Estado del proceso y de sus dependencias, para monitoreo y despliegue.
   - name: Temas
     description: Identidad visual de la carta de cada negocio, con contraste garantizado.
+  - name: Carta
+    description: Carta pública de cada negocio, identificado por su subdominio.
 
 paths:
   /salud/en-vivo:
@@ -110,6 +112,55 @@ paths:
                 $ref: "#/components/schemas/ResultadoDelTema"
         "400":
           $ref: "#/components/responses/SolicitudInvalida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/carta:
+    get:
+      tags: [Carta]
+      operationId: consultarCarta
+      summary: Consultar la carta pública de un negocio
+      description: |
+        Identifica al negocio por su subdominio. Un subdominio no registrado y un negocio suspendido
+        responden igual, con 404. El catálogo puede servirse desde una caché de hasta 20 s; la
+        respuesta admite revalidación con `If-None-Match`.
+      parameters:
+        - name: subdominio
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Subdominio"
+        - name: if-none-match
+          in: header
+          required: false
+          description: ETag de una carta recibida antes.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Carta vigente del negocio.
+          headers:
+            etag:
+              description: Versión de la carta para revalidarla.
+              schema:
+                type: string
+            cache-control:
+              description: El navegador revalida en cada consulta.
+              schema:
+                type: string
+                const: no-cache
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartaPublica"
+        "304":
+          description: La carta no cambió desde la versión indicada en `If-None-Match`.
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
         "429":
           $ref: "#/components/responses/DemasiadasSolicitudes"
         "500":
@@ -362,6 +413,138 @@ components:
           items:
             $ref: "#/components/schemas/Ajuste"
 
+    Subdominio:
+      type: string
+      pattern: "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
+      examples: ["dulce-portal"]
+
+    CartaPublica:
+      type: object
+      additionalProperties: false
+      required: [negocio, tema, fotoDeFondo, secciones]
+      properties:
+        negocio:
+          type: object
+          additionalProperties: false
+          required: [nombre, subdominio]
+          properties:
+            nombre:
+              type: string
+              examples: ["Dulce Portal"]
+            subdominio:
+              $ref: "#/components/schemas/Subdominio"
+        tema:
+          $ref: "#/components/schemas/TemaResuelto"
+        fotoDeFondo:
+          type: [string, "null"]
+          description: Foto bajo el velo cuando el estilo de fondo es `foto`.
+        secciones:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeccionDeCarta"
+
+    SeccionDeCarta:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, productos]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        productos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductoDeCarta"
+
+    ProductoDeCarta:
+      type: object
+      additionalProperties: false
+      required:
+        [id, nombre, descripcion, foto, disponible, desdeCentimos, tamanos, sabores, toppings]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: [string, "null"]
+        foto:
+          type: [string, "null"]
+        disponible:
+          type: boolean
+          description: Falso si el producto no está disponible o no le queda ningún tamaño disponible.
+        desdeCentimos:
+          type: [integer, "null"]
+          minimum: 0
+          description: Menor precio entre los tamaños disponibles; nulo si no queda ninguno.
+        tamanos:
+          type: array
+          items:
+            $ref: "#/components/schemas/TamanoDeProducto"
+        sabores:
+          type: array
+          items:
+            $ref: "#/components/schemas/SaborDeProducto"
+        toppings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToppingDeProducto"
+
+    TamanoDeProducto:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, precioCentimos, saboresMaximos, disponible]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        precioCentimos:
+          type: integer
+          minimum: 0
+        saboresMaximos:
+          type: integer
+          minimum: 0
+        disponible:
+          type: boolean
+
+    SaborDeProducto:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, foto, disponible]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        foto:
+          type: [string, "null"]
+        disponible:
+          type: boolean
+
+    ToppingDeProducto:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, precioCentimos, incluido, disponible]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        precioCentimos:
+          type: integer
+          minimum: 0
+        incluido:
+          type: boolean
+        disponible:
+          type: boolean
+
     Paleta:
       type: object
       additionalProperties: false
@@ -399,6 +582,12 @@ components:
           description: Segundos que conviene esperar antes de reintentar.
           schema:
             type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    NoEncontrado:
+      description: El recurso no existe o no está disponible.
       content:
         application/problem+json:
           schema:

@@ -19,6 +19,18 @@ export function exigirBaseDePruebas(url: string): void {
   }
 }
 
+export function exigirMismaBase(aplicacion: string, propietario: string): void {
+  const destino = (url: string) => {
+    const { hostname, port, pathname } = new URL(url);
+    return `${hostname}:${port}${pathname}`;
+  };
+  if (destino(aplicacion) !== destino(propietario)) {
+    throw new Error(
+      'Las URLs de pruebas del rol de aplicación y del propietario deben usar la misma base.',
+    );
+  }
+}
+
 export async function esperarHasta(condicion: () => boolean, plazoMs = 3_000): Promise<void> {
   const limite = Date.now() + plazoMs;
   while (!condicion()) {
