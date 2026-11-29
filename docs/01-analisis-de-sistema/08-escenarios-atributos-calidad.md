@@ -34,7 +34,7 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 | EQ10 | CI y comparación del esquema antes y después. | Por validar |
 | EQ11 | k6 por escalones hasta romper los límites de EQ04. | Por validar |
 | EQ12 | Bloquear el evento y cronometrar la relectura. | Por validar |
-| EQ13 | Tarea observada y Lighthouse; cinco personas hallan problemas, no dan una estadística. | Por validar |
+| EQ13 | Tarea observada y Lighthouse; cinco personas hallan problemas, no dan una estadística. | Lighthouse medido en ambas cartas. Prueba con personas pendiente. |
 
 ## Perfil de carga
 
@@ -63,3 +63,12 @@ Medición del 28/11/2026 con la API Express, PostgreSQL 18.7 en Docker y Node 26
 | EQ04 | Carta sin caché (`CARTA_TTL_MS=0`) en el mismo entorno | p95 12,81 ms; máximo 157 ms; 0 % de errores; 0 iteraciones descartadas; memoria máxima 88,1 MiB; CPU media 18,2 % frente a 14,1 % con caché. |
 | EQ04 | Plan de la lectura de productos con `EXPLAIN (ANALYZE, BUFFERS)` y el rol de aplicación | Recorre `productos_negocio_id_seccion_id_orden_idx`; RLS queda como filtro de una sola vez y solo se ordena por `id` dentro de cada orden; 0,107 ms y 11 búferes en memoria. |
 | EQ04 | Primera consulta tras crear el contenedor | 0,58 s. Sin calentamiento y con 20 usuarios virtuales preasignados, k6 descartó 4 iteraciones. |
+
+Medición móvil del 28/11/2026 con la compilación de producción de Next.js 16.4.6, API Express, Node.js 26.13.1 y PostgreSQL 18.7 en Docker sobre macOS 27.2 (ARM64). Código probado en `2e752a0` y configuración del ensayo en `8aa47fe`. Lighthouse 13.6.0 usó Chromium 159 instalado por Playwright, emulación móvil y limitación aplicada de red y CPU (4×). Se ejecutaron tres corridas por carta después de los recorridos del navegador y se comparó la mediana con los umbrales versionados.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2600 / 2086 / 2080 | 2086 ms | 100/100 |
+| Café Alameda | 1822 / 1775 / 1805 | 1805 ms | 100/100 |
+
+En el ensayo diagnóstico con la simulación de Lighthouse y Chrome 158, las medianas de LCP fueron 3062 ms para Dulce Portal y 2908 ms para Café Alameda. Los ensayos de integración continua usan la limitación aplicada durante la navegación para medir la presentación de la carta en el navegador.
