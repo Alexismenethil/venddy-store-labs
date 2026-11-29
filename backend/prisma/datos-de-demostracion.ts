@@ -1,3 +1,4 @@
+import type { TipoDeNegocio } from '../src/compartido/dominio/tipo-de-negocio';
 import type { PreferenciasDeTema } from '../src/modulos/catalogo';
 
 export interface ProductoDeDemostracion {
@@ -14,7 +15,8 @@ export interface ProductoDeDemostracion {
 export interface NegocioDeDemostracion {
   subdominio: string;
   nombre: string;
-  tema: Required<Omit<PreferenciasDeTema, 'colores'>>;
+  tipo: TipoDeNegocio;
+  tema: PreferenciasDeTema;
   sabores: { clave: string; nombre: string }[];
   toppings: { clave: string; nombre: string; precio: number }[];
   secciones: { clave: string; nombre: string; productos: ProductoDeDemostracion[] }[];
@@ -26,12 +28,8 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
   {
     subdominio: 'dulce-portal',
     nombre: 'Dulce Portal',
-    tema: {
-      paleta: 'terracota',
-      tipografia: 'editorial',
-      formaDeFoto: 'arco',
-      estiloDeFondo: 'papel',
-    },
+    tipo: 'cafeteria',
+    tema: { paleta: 'oceano' },
     sabores: [
       { clave: 'fresa', nombre: 'Fresa' },
       { clave: 'lucuma', nombre: 'Lúcuma' },
@@ -163,6 +161,7 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
   {
     subdominio: 'cafe-alameda',
     nombre: 'Café Alameda',
+    tipo: 'cafeteria',
     tema: {
       paleta: 'carbon',
       tipografia: 'moderna',

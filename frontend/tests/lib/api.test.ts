@@ -125,3 +125,39 @@ describe('Pedido QR', () => {
     expect(fetch.mock.calls[2]?.[1]?.headers).toEqual({ Authorization: 'Bearer seguimiento' });
   });
 });
+
+describe('API del personal', () => {
+  test('usa Bearer en el panel y conserva el 401 de revocación', async () => {
+    const fetch = responder({ codigo: 'sesion-no-valida' }, 401);
+    const { consultarSesionPersonal } = await import('@/lib/api');
+    await expect(
+      consultarSesionPersonal('dulce-portal', 'sesion-demostracion'),
+    ).rejects.toMatchObject({ estado: 401 });
+    expect(fetch.mock.calls[0]?.[1]?.headers).toEqual({
+      Authorization: 'Bearer sesion-demostracion',
+    });
+    expect(String(fetch.mock.calls[0]?.[0])).not.toContain('sesion-demostracion');
+  });
+
+  test('conserva Retry-After sin poner el PIN en la URL y acepta un cierre 204', async () => {
+    const fetch = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json(
+          { codigo: 'acceso-bloqueado' },
+          { status: 429, headers: { 'retry-after': '720' } },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const { cerrarSesionPersonal, iniciarSesionPersonal } = await import('@/lib/api');
+    await expect(iniciarSesionPersonal('dulce-portal', 'ana', '123456')).rejects.toMatchObject({
+      estado: 429,
+      reintentarEn: 720,
+    });
+    expect(String(fetch.mock.calls[0]?.[0])).not.toContain('123456');
+    expect(fetch.mock.calls[0]?.[1]?.body).toEqual(
+      JSON.stringify({ personalId: 'ana', pin: '123456' }),
+    );
+    await expect(cerrarSesionPersonal('dulce-portal', 'sesion')).resolves.toBeUndefined();
+  });
+});

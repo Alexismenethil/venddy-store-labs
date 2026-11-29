@@ -3,18 +3,21 @@ import { expect, test } from '@playwright/test';
 test('Carta en su subdominio', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Dulce Portal' })).toBeVisible();
-  await expect(page.locator('[data-tema]')).toHaveAttribute('data-tema', 'terracota');
+  await expect(page.locator('[data-tema]')).toHaveAttribute('data-tema', 'oceano');
   await expect(page.getByRole('button', { name: 'Ver Crepe de fresa' })).toBeVisible();
   await expect(page).toHaveTitle(/Dulce Portal/);
 
-  await page.goto('http://cafe-alameda.localhost:3000/');
+  await page.goto(new URL(page.url()).origin.replace('dulce-portal.', 'cafe-alameda.'));
   await expect(page.getByRole('heading', { level: 1, name: 'Café Alameda' })).toBeVisible();
   await expect(page.locator('[data-tema]')).toHaveAttribute('data-tema', 'carbon');
   await expect(page.getByRole('button', { name: 'Ver Crepe de fresa' })).toHaveCount(0);
 });
 
-test('Carta no encontrada', async ({ page }) => {
-  await page.goto('http://no-registrado.localhost:3000/');
+test('Carta no encontrada', async ({ page, baseURL }) => {
+  if (!baseURL) throw new Error('Falta la URL de la carta.');
+  const url = new URL(baseURL);
+  url.hostname = 'no-registrado.localhost';
+  await page.goto(url.href);
   await expect(page.getByRole('heading', { level: 1, name: 'Carta no encontrada' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 });

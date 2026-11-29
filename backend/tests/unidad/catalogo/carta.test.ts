@@ -7,7 +7,12 @@ import {
 } from '../../../src/modulos/catalogo/dominio/carta/carta';
 import { resolverTema } from '../../../src/modulos/catalogo/dominio/tema/tema';
 
-const NEGOCIO = { id: 'n1', nombre: 'Dulce Portal', subdominio: 'dulce-portal' };
+const NEGOCIO = {
+  id: 'n1',
+  nombre: 'Dulce Portal',
+  subdominio: 'dulce-portal',
+  tipo: 'cafeteria',
+} as const;
 
 function producto(cambios: Partial<ProductoGuardado> = {}): ProductoGuardado {
   return {
@@ -124,7 +129,7 @@ describe('Tema guardado por negocio', () => {
   test('Negocio sin tema guardado', async () => {
     const carta = await consultar(datos([producto()])).ejecutar();
 
-    expect(carta.tema).toEqual(resolverTema().tema);
+    expect(carta.tema).toMatchObject({ estiloDeFondo: 'liso', formaDeFoto: 'arco' });
   });
 });
 

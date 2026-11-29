@@ -51,7 +51,7 @@ describe('Vista previa sin guardar', () => {
       .send({ paleta: 'terracota', colores: { acento: '#2563EB' } });
 
     expect(respuesta.status).toBe(200);
-    expect(respuesta.body.tema).toMatchObject({ paleta: 'terracota', estiloDeFondo: 'papel' });
+    expect(respuesta.body.tema).toMatchObject({ paleta: 'terracota', estiloDeFondo: 'liso' });
     expect(respuesta.body.tema.colores.acento).toBe('#2563EB');
     expect(respuesta.body.ajustes).toEqual(expect.any(Array));
   });

@@ -46,10 +46,29 @@ describe('Tema Venddy por defecto', () => {
       paleta: 'venddy',
       tipografia: { id: 'editorial' },
       formaDeFoto: 'arco',
-      estiloDeFondo: 'papel',
+      estiloDeFondo: 'liso',
     });
     expect(ajustes).toEqual([]);
   });
+});
+
+test('Restaurante sin preferencias', () => {
+  expect(resolverTema({}, 'restaurante').tema).toMatchObject({
+    paleta: 'venddy',
+    tipografia: { id: 'editorial' },
+    estiloDeFondo: 'liso',
+    formaDeFoto: 'redondeada',
+  });
+});
+
+test('Elección parcial del negocio', () => {
+  expect(resolverTema({ paleta: 'oceano' }, 'cafeteria').tema).toMatchObject({
+    paleta: 'oceano',
+    tipografia: { id: 'editorial' },
+    estiloDeFondo: 'liso',
+    formaDeFoto: 'arco',
+  });
+  expect(resolverTema({ formaDeFoto: 'recta' }, 'restaurante').tema.formaDeFoto).toBe('recta');
 });
 
 describe('Paletas predefinidas', () => {

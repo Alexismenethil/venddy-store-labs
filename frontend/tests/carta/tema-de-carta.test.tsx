@@ -44,7 +44,12 @@ describe('Tema aplicado por variables', () => {
     render(
       <>
         <TemaDeCarta
-          tema={{ ...tema, tipografia: { id: 'redonda', display: 'Fredoka', texto: 'Nunito' } }}
+          tema={{
+            ...tema,
+            estiloDeFondo: 'papel',
+            grano: { ...tema.grano, opacidad: 0.04 },
+            tipografia: { id: 'redonda', display: 'Fredoka', texto: 'Nunito' },
+          }}
         >
           <p>Papel</p>
         </TemaDeCarta>

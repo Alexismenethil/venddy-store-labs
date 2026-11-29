@@ -61,6 +61,8 @@ describe('RLS forzado en los datos de negocio', () => {
         'existencias',
         'reservas',
         'movimientos_de_existencia',
+        'personal',
+        'sesiones_de_personal',
       ]),
     );
     expect(

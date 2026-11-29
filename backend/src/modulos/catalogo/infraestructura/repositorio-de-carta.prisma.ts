@@ -117,23 +117,23 @@ function agrupar<T extends { productoId: string }, R>(
 }
 
 function preferenciasDe(tema: {
-  paleta: NonNullable<PreferenciasDeTema['paleta']>;
+  paleta: NonNullable<PreferenciasDeTema['paleta']> | null;
   colorFondo: string | null;
   colorMarca: string | null;
   colorAcento: string | null;
-  tipografia: NonNullable<PreferenciasDeTema['tipografia']>;
-  formaDeFoto: NonNullable<PreferenciasDeTema['formaDeFoto']>;
-  estiloDeFondo: NonNullable<PreferenciasDeTema['estiloDeFondo']>;
+  tipografia: NonNullable<PreferenciasDeTema['tipografia']> | null;
+  formaDeFoto: NonNullable<PreferenciasDeTema['formaDeFoto']> | null;
+  estiloDeFondo: NonNullable<PreferenciasDeTema['estiloDeFondo']> | null;
 }): PreferenciasDeTema {
   return {
-    paleta: tema.paleta,
+    paleta: tema.paleta ?? undefined,
     colores: {
       fondo: tema.colorFondo ?? undefined,
       marca: tema.colorMarca ?? undefined,
       acento: tema.colorAcento ?? undefined,
     },
-    tipografia: tema.tipografia,
-    formaDeFoto: tema.formaDeFoto,
-    estiloDeFondo: tema.estiloDeFondo,
+    tipografia: tema.tipografia ?? undefined,
+    formaDeFoto: tema.formaDeFoto ?? undefined,
+    estiloDeFondo: tema.estiloDeFondo ?? undefined,
   };
 }

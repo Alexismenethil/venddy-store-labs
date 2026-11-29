@@ -61,3 +61,26 @@ backend/src/modulos/
 Las comandas y los cambios de preparación se incorporan en el avance 6. El cobro y la anulación quedan para el avance 7.
 
 [Patrones](patrones-de-diseño.md) · [SOLID](principios-de-diseño.md) · [C4](../../04-modelo-c4/Nivel4-DiagramadeCodigo.md).
+
+
+## Módulo Administración
+
+`backend/src/modulos/administracion/` concentra el PIN, la sesión y la matriz de operaciones. El dominio expresa qué permite cada rol. Los casos de uso verifican y revocan sesiones dentro del contexto del negocio y los repositorios aplican RLS. La raíz de composición entrega a Pedidos la autenticación y el permiso `configurar-catalogo-y-personal` para las rutas de mesas. La capa de presentación de Pedidos se mantiene independiente de los repositorios de Administración.
+
+Todas las rutas de la tabla cuelgan de `/api/v1/negocios/{subdominio}`. Las respuestas generales de validación, límite de solicitudes y error interno están en el contrato OpenAPI.
+
+| Método y ruta | Acceso | Respuestas específicas |
+|---|---|---|
+| `GET /acceso` | Público | 200, 404 |
+| `POST /sesiones` | PIN | 201, 401, 404, 429 |
+| `GET /sesion` | Sesión vigente | 200, 401 |
+| `DELETE /sesion` | Sesión vigente | 204, 401 |
+| `GET /personal` | Administrador | 200, 401, 403 |
+| `POST /personal` | Administrador | 201, 401, 403, 409, 422 |
+| `PATCH /personal/{id}` | Administrador | 200, 401, 403, 404, 409 |
+| `PUT /personal/{id}/pin` | Administrador | 204, 401, 403, 404, 422 |
+| `DELETE /personal/{id}/sesiones` | Administrador | 204, 401, 403, 404 |
+| `GET /mesas` | Administrador | 200, 401, 403 |
+| `POST /mesas` | Administrador | 201, 401, 403, 409 |
+| `PATCH /mesas/{id}` | Administrador | 200, 401, 403, 404, 409 |
+| `POST /mesas/{id}/token` | Administrador | 200, 401, 403, 404 |

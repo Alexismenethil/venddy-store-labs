@@ -62,7 +62,7 @@ describe('Guía visual navegable', () => {
       colores: paleta('carbon').colores,
       tipografia: 'redonda',
       formaDeFoto: 'arco',
-      estiloDeFondo: 'papel',
+      estiloDeFondo: 'liso',
     });
   });
 

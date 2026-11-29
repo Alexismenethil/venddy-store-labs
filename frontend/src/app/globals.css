@@ -313,3 +313,41 @@ p {
     scroll-behavior: auto;
   }
 }
+
+@media print {
+  html:has(.qr-de-mesa[open]),
+  body:has(.qr-de-mesa[open]) {
+    background: #fff;
+  }
+
+  body:has(:where(.qr-de-mesa[open])) * {
+    visibility: hidden;
+  }
+
+  dialog.qr-de-mesa[open] {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    max-height: none;
+    border: 0;
+  }
+
+  dialog.qr-de-mesa[open]::backdrop {
+    background: transparent;
+  }
+
+  .qr-de-mesa .tarjeta-qr,
+  .qr-de-mesa .tarjeta-qr * {
+    visibility: visible;
+    print-color-adjust: exact;
+  }
+
+  .qr-de-mesa .tarjeta-qr {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 84mm;
+    color: #000;
+    background: #fff;
+  }
+}

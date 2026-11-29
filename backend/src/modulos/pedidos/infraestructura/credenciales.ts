@@ -1,11 +1,5 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import type { FirmaDeSeguimiento, Resumidor } from '../aplicacion/puertos';
-
-export class ResumidorSha256 implements Resumidor {
-  resumir(texto: string): string {
-    return createHash('sha256').update(texto).digest('hex');
-  }
-}
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { FirmaDeSeguimiento } from '../aplicacion/puertos';
 
 export class FirmaDeSeguimientoHmac implements FirmaDeSeguimiento {
   constructor(private readonly secreto: string) {}

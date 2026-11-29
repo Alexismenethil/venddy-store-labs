@@ -26,6 +26,16 @@ describe('Contrato publicado', () => {
       '/api/v1/negocios/{subdominio}/mesa',
       '/api/v1/negocios/{subdominio}/pedidos',
       '/api/v1/negocios/{subdominio}/pedidos/{id}',
+      '/api/v1/negocios/{subdominio}/acceso',
+      '/api/v1/negocios/{subdominio}/sesiones',
+      '/api/v1/negocios/{subdominio}/sesion',
+      '/api/v1/negocios/{subdominio}/personal',
+      '/api/v1/negocios/{subdominio}/personal/{id}',
+      '/api/v1/negocios/{subdominio}/personal/{id}/pin',
+      '/api/v1/negocios/{subdominio}/personal/{id}/sesiones',
+      '/api/v1/negocios/{subdominio}/mesas',
+      '/api/v1/negocios/{subdominio}/mesas/{id}',
+      '/api/v1/negocios/{subdominio}/mesas/{id}/token',
     ]);
   });
 });

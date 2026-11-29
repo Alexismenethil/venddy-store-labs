@@ -1,3 +1,4 @@
+import type { Resumidor } from '../../../compartido/aplicacion/credenciales';
 import type { UnidadDeTrabajo } from '../../../compartido/aplicacion/unidad-de-trabajo';
 import { ErrorDeDominio } from '../../../compartido/dominio/errores';
 import type { ConsultaDeOferta } from '../../catalogo';
@@ -10,7 +11,6 @@ import type {
   NotificadorDePedidos,
   RepositorioDeMesas,
   RepositorioDePedidos,
-  Resumidor,
 } from './puertos';
 import { negocioNoEncontrado } from './verificar-mesa.caso-uso';
 

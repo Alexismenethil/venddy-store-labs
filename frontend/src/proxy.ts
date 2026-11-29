@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { extraerSubdominio } from '@/lib/subdominio';
 
 export function proxy(solicitud: NextRequest) {
-  if (solicitud.nextUrl.pathname !== '/') return NextResponse.next();
+  const ruta = solicitud.nextUrl.pathname;
+  if (ruta !== '/' && ruta !== '/personal') return NextResponse.next();
 
   const subdominio = extraerSubdominio(
     solicitud.headers.get('host') ?? '',
@@ -11,8 +12,8 @@ export function proxy(solicitud: NextRequest) {
   if (!subdominio) return NextResponse.next();
 
   const destino = solicitud.nextUrl.clone();
-  destino.pathname = `/carta/${subdominio}`;
+  destino.pathname = ruta === '/personal' ? `/personal/${subdominio}` : `/carta/${subdominio}`;
   return NextResponse.rewrite(destino);
 }
 
-export const config = { matcher: '/' };
+export const config = { matcher: ['/', '/personal'] };

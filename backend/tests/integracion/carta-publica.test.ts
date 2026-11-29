@@ -130,6 +130,19 @@ describe('Negocio identificado por su subdominio', () => {
 });
 
 describe('Tema guardado por negocio', () => {
+  test('Carta de un restaurante', async () => {
+    const subdominio = subdominioDePrueba('restaurante');
+    const id = await crearNegocio(propietario, { subdominio, tipo: 'restaurante' });
+    negocios.push(id);
+    const respuesta = await consultarCarta(subdominio);
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.tema).toMatchObject({
+      formaDeFoto: 'redondeada',
+      estiloDeFondo: 'liso',
+      tipografia: { id: 'editorial' },
+    });
+  });
+
   test('lee de PostgreSQL el tema guardado y su color propio', async () => {
     const respuesta = await consultarCarta(subdominios.conTema);
 

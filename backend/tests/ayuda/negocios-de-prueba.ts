@@ -30,11 +30,21 @@ export async function enContexto<T>(
 
 export async function crearNegocio(
   pool: Pool,
-  datos: { subdominio: string; nombre?: string; estado?: 'activo' | 'suspendido' },
+  datos: {
+    subdominio: string;
+    nombre?: string;
+    estado?: 'activo' | 'suspendido';
+    tipo?: 'cafeteria' | 'restaurante';
+  },
 ): Promise<string> {
   const { rows } = await pool.query<{ id: string }>(
-    'insert into negocios (subdominio, nombre, estado) values ($1, $2, $3) returning id',
-    [datos.subdominio, datos.nombre ?? `Negocio ${datos.subdominio}`, datos.estado ?? 'activo'],
+    'insert into negocios (subdominio, nombre, estado, tipo) values ($1, $2, $3, $4) returning id',
+    [
+      datos.subdominio,
+      datos.nombre ?? `Negocio ${datos.subdominio}`,
+      datos.estado ?? 'activo',
+      datos.tipo ?? 'cafeteria',
+    ],
   );
   return rows[0]?.id ?? '';
 }

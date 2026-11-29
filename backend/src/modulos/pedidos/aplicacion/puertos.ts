@@ -47,10 +47,6 @@ export interface RepositorioDePedidos {
   ): Promise<void>;
 }
 
-export interface Resumidor {
-  resumir(texto: string): string;
-}
-
 export interface FirmaDeSeguimiento {
   firmar(negocioId: string, pedidoId: string): string;
   verificar(negocioId: string, pedidoId: string, clave: string): boolean;

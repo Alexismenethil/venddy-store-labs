@@ -4,6 +4,7 @@ import { type ClientePrisma, crearClientePrisma } from '../src/compartido/infrae
 import type { Prisma } from '../src/generated/prisma/client';
 import { NEGOCIOS_DE_DEMOSTRACION, type NegocioDeDemostracion } from './datos-de-demostracion';
 import { MESAS_DE_DEMOSTRACION } from './mesas-de-demostracion';
+import { sembrarPersonal } from './personal-de-demostracion';
 
 export const SUBDOMINIOS_DE_DEMOSTRACION = NEGOCIOS_DE_DEMOSTRACION.map(
   ({ subdominio }) => subdominio,
@@ -51,6 +52,7 @@ async function sembrarNegocio(
   const datos = {
     subdominio: negocio.subdominio,
     nombre: negocio.nombre,
+    tipo: negocio.tipo,
     estado: 'activo' as const,
   };
 
@@ -65,7 +67,16 @@ async function sembrarNegocio(
   await transaccion.topping.deleteMany({ where: { negocioId } });
   await transaccion.temaDeCarta.deleteMany({ where: { negocioId } });
 
-  await transaccion.temaDeCarta.create({ data: { negocioId, ...negocio.tema } });
+  const { colores, ...tema } = negocio.tema;
+  await transaccion.temaDeCarta.create({
+    data: {
+      negocioId,
+      ...tema,
+      colorFondo: colores?.fondo,
+      colorMarca: colores?.marca,
+      colorAcento: colores?.acento,
+    },
+  });
   await transaccion.sabor.createMany({
     data: negocio.sabores.map(({ clave, nombre }, orden) => ({
       id: id(`sabor:${clave}`),
@@ -141,6 +152,7 @@ async function sembrarNegocio(
     ),
   });
 
+  await sembrarPersonal(transaccion, negocioId, id);
   await transaccion.mesa.createMany({
     data: (MESAS_DE_DEMOSTRACION[negocio.subdominio] ?? []).map(({ numero, token }) => ({
       id: id(`mesa:${numero}`),

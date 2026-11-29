@@ -1,8 +1,8 @@
 import { type Request, Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import type { Resumidor } from '../../../compartido/aplicacion/credenciales';
 import { crearProblema, ProblemaHttp } from '../../../compartido/presentacion/problema';
 import type { ConsultarPedidoCasoUso } from '../aplicacion/consultar-pedido.caso-uso';
-import type { Resumidor } from '../aplicacion/puertos';
 import type { RegistrarPedidoCasoUso } from '../aplicacion/registrar-pedido.caso-uso';
 import type { VerificarMesaCasoUso } from '../aplicacion/verificar-mesa.caso-uso';
 import { mesaNoValida } from '../dominio/mesa';

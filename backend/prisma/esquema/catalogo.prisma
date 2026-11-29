@@ -35,16 +35,16 @@ enum EstiloDeFondo {
 }
 
 model TemaDeCarta {
-  negocioId     String         @id @map("negocio_id") @db.Uuid
-  paleta        IdDePaleta     @default(venddy)
-  colorFondo    String?        @map("color_fondo") @db.Char(7)
-  colorMarca    String?        @map("color_marca") @db.Char(7)
-  colorAcento   String?        @map("color_acento") @db.Char(7)
-  tipografia    IdDeTipografia @default(editorial)
-  formaDeFoto   FormaDeFoto    @default(arco) @map("forma_de_foto")
-  estiloDeFondo EstiloDeFondo  @default(papel) @map("estilo_de_fondo")
-  fotoDeFondo   String?        @map("foto_de_fondo")
-  actualizadoEn DateTime       @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  negocioId     String          @id @map("negocio_id") @db.Uuid
+  paleta        IdDePaleta?
+  colorFondo    String?         @map("color_fondo") @db.Char(7)
+  colorMarca    String?         @map("color_marca") @db.Char(7)
+  colorAcento   String?         @map("color_acento") @db.Char(7)
+  tipografia    IdDeTipografia?
+  formaDeFoto   FormaDeFoto?    @map("forma_de_foto")
+  estiloDeFondo EstiloDeFondo?  @map("estilo_de_fondo")
+  fotoDeFondo   String?         @map("foto_de_fondo")
+  actualizadoEn DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
 

@@ -13,6 +13,7 @@ import {
 import { registroDeSolicitudes } from './compartido/presentacion/registro-de-solicitudes';
 import { type ConsultaDeSalud, rutasDeSalud } from './compartido/presentacion/salud.rutas';
 import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/seguridad';
+import { crearModuloAdministracion } from './modulos/administracion/administracion.modulo';
 import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
 import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
 import type { NotificadorDePedidos } from './modulos/pedidos';
@@ -57,6 +58,10 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     cartaTtlMs: configuracion.cartaTtlMs,
   });
   app.use(catalogo.rutas);
+  const administracion = crearModuloAdministracion(prisma, (subdominio) =>
+    plataforma.buscarNegocio.ejecutar(subdominio),
+  );
+  app.use(administracion.rutas);
   const inventario = crearModuloInventario();
   const pedidos = crearModuloPedidos({
     prisma,
@@ -67,6 +72,13 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     secretoDeSeguimiento: configuracion.secretoDeSeguimiento,
     pedidosPorMinutoPorMesa: configuracion.pedidosPorMinutoPorMesa,
     notificador: dependencias.notificadorDePedidos,
+    proteccionDeMesas: {
+      reglas: [
+        administracion.autenticar,
+        administracion.exigirPermiso('configurar-catalogo-y-personal'),
+      ],
+      negocioAutenticado: administracion.negocioAutenticado,
+    },
   });
   app.use(pedidos.rutas);
 

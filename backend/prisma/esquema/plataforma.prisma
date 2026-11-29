@@ -5,11 +5,19 @@ enum EstadoDeNegocio {
   @@map("estado_de_negocio")
 }
 
+enum TipoDeNegocio {
+  cafeteria
+  restaurante
+
+  @@map("tipo_de_negocio")
+}
+
 model Negocio {
   id            String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   subdominio    String          @unique @db.VarChar(63)
   nombre        String          @db.VarChar(80)
   estado        EstadoDeNegocio @default(activo)
+  tipo          TipoDeNegocio   @default(cafeteria)
   creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -21,6 +29,8 @@ model Negocio {
   contador    ContadorDePedidos?
   claves      ClaveDeIdempotencia[]
   existencias Existencia[]
+
+  personal Personal[]
 
   @@map("negocios")
 }

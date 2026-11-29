@@ -3,8 +3,20 @@ import type { Negocio } from '../../../src/modulos/plataforma/dominio/negocio';
 import { esSubdominioValido } from '../../../src/modulos/plataforma/dominio/subdominio';
 
 const NEGOCIOS: Negocio[] = [
-  { id: 'n1', nombre: 'Dulce Portal', subdominio: 'dulce-portal', estado: 'activo' },
-  { id: 'n2', nombre: 'Cerrado', subdominio: 'cerrado-temporal', estado: 'suspendido' },
+  {
+    id: 'n1',
+    nombre: 'Dulce Portal',
+    subdominio: 'dulce-portal',
+    estado: 'activo',
+    tipo: 'cafeteria',
+  },
+  {
+    id: 'n2',
+    nombre: 'Cerrado',
+    subdominio: 'cerrado-temporal',
+    estado: 'suspendido',
+    tipo: 'cafeteria',
+  },
 ];
 
 function repositorio() {
@@ -43,6 +55,7 @@ describe('Búsqueda por subdominio', () => {
       id: 'n1',
       nombre: 'Dulce Portal',
       subdominio: 'dulce-portal',
+      tipo: 'cafeteria',
     });
     await expect(buscar.ejecutar('cerrado-temporal')).resolves.toBeNull();
     await expect(buscar.ejecutar('no-registrado')).resolves.toBeNull();

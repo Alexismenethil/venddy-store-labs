@@ -29,10 +29,10 @@
           "texto": "Montserrat"
         },
         "formaDeFoto": "arco",
-        "estiloDeFondo": "papel",
+        "estiloDeFondo": "liso",
         "grano": {
           "color": "#000000",
-          "opacidad": 0.04
+          "opacidad": 0
         },
         "velo": 0
       }
@@ -66,10 +66,10 @@
           "texto": "Montserrat"
         },
         "formaDeFoto": "arco",
-        "estiloDeFondo": "papel",
+        "estiloDeFondo": "liso",
         "grano": {
           "color": "#000000",
-          "opacidad": 0.04
+          "opacidad": 0
         },
         "velo": 0
       }
@@ -103,10 +103,10 @@
           "texto": "Montserrat"
         },
         "formaDeFoto": "arco",
-        "estiloDeFondo": "papel",
+        "estiloDeFondo": "liso",
         "grano": {
           "color": "#000000",
-          "opacidad": 0.04
+          "opacidad": 0
         },
         "velo": 0
       }
@@ -140,10 +140,10 @@
           "texto": "Montserrat"
         },
         "formaDeFoto": "arco",
-        "estiloDeFondo": "papel",
+        "estiloDeFondo": "liso",
         "grano": {
           "color": "#000000",
-          "opacidad": 0.04
+          "opacidad": 0
         },
         "velo": 0
       }
@@ -177,10 +177,10 @@
           "texto": "Montserrat"
         },
         "formaDeFoto": "arco",
-        "estiloDeFondo": "papel",
+        "estiloDeFondo": "liso",
         "grano": {
           "color": "#000000",
-          "opacidad": 0.04
+          "opacidad": 0
         },
         "velo": 0
       }
@@ -214,10 +214,10 @@
           "texto": "Montserrat"
         },
         "formaDeFoto": "arco",
-        "estiloDeFondo": "papel",
+        "estiloDeFondo": "liso",
         "grano": {
           "color": "#FFFFFF",
-          "opacidad": 0.04
+          "opacidad": 0
         },
         "velo": 0
       }

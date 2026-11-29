@@ -1,3 +1,4 @@
+import type { TipoDeNegocio } from '../../../../compartido/dominio/tipo-de-negocio';
 import { type PreferenciasDeTema, resolverTema, type TemaResuelto } from '../tema/tema';
 
 export interface TamanoGuardado {
@@ -62,12 +63,12 @@ export interface CartaPublica {
 }
 
 export function armarCarta(
-  negocio: { nombre: string; subdominio: string },
+  negocio: { nombre: string; subdominio: string; tipo: TipoDeNegocio },
   datos: DatosDeCarta,
 ): CartaPublica {
   return {
     negocio: { nombre: negocio.nombre, subdominio: negocio.subdominio },
-    tema: resolverTema(datos.tema ?? {}).tema,
+    tema: resolverTema(datos.tema ?? {}, negocio.tipo).tema,
     fotoDeFondo: datos.fotoDeFondo,
     secciones: datos.secciones
       .map(({ id, nombre, productos }) => ({ id, nombre, productos: productos.map(armarProducto) }))

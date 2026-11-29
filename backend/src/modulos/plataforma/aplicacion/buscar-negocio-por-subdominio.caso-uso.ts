@@ -10,6 +10,11 @@ export class BuscarNegocioPorSubdominioCasoUso {
     if (!esSubdominioValido(subdominio)) return null;
     const negocio = await this.negocios.buscarPorSubdominio(subdominio);
     if (negocio?.estado !== 'activo') return null;
-    return { id: negocio.id, nombre: negocio.nombre, subdominio: negocio.subdominio };
+    return {
+      id: negocio.id,
+      nombre: negocio.nombre,
+      subdominio: negocio.subdominio,
+      tipo: negocio.tipo,
+    };
   }
 }

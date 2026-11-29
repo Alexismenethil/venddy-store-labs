@@ -1,3 +1,4 @@
+import type { TipoDeNegocio } from '../../../../compartido/dominio/tipo-de-negocio';
 import {
   ajustarContraste,
   aOklch,
@@ -73,9 +74,12 @@ const MINIMO_DE_TEXTO = 4.5;
 const MINIMO_DE_ACENTO = 3;
 const OPACIDAD_DEL_GRANO = 0.04;
 
-export function resolverTema(preferencias: PreferenciasDeTema = {}): ResultadoDelTema {
+export function resolverTema(
+  preferencias: PreferenciasDeTema = {},
+  tipo: TipoDeNegocio = 'cafeteria',
+): ResultadoDelTema {
   const paleta = preferencias.paleta ?? 'venddy';
-  const estiloDeFondo = preferencias.estiloDeFondo ?? 'papel';
+  const estiloDeFondo = preferencias.estiloDeFondo ?? 'liso';
   const tipografia = preferencias.tipografia ?? 'editorial';
   const elegidos = { ...PALETAS[paleta].colores, ...definidos(preferencias.colores) };
   const [fondoElegido, marca, acentoElegido] = [
@@ -99,7 +103,7 @@ export function resolverTema(preferencias: PreferenciasDeTema = {}): ResultadoDe
       paleta,
       colores,
       tipografia: { id: tipografia, ...TIPOGRAFIAS[tipografia] },
-      formaDeFoto: preferencias.formaDeFoto ?? 'arco',
+      formaDeFoto: preferencias.formaDeFoto ?? (tipo === 'restaurante' ? 'redondeada' : 'arco'),
       estiloDeFondo,
       grano: {
         color: colorDelGrano(fondo),

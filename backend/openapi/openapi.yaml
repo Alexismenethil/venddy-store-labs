@@ -20,6 +20,8 @@ tags:
     description: Carta pública de cada negocio, identificado por su subdominio.
   - name: Pedidos
     description: Mesa QR, registro y seguimiento del pedido del comensal.
+  - name: Personal
+    description: Ingreso del personal, permisos y gestión de mesas.
 
 paths:
   /salud/en-vivo:
@@ -274,8 +276,396 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/acceso:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Personal]
+      operationId: listarAcceso
+      summary: Listar personas activas para el ingreso
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccesoDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/sesiones:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags: [Personal]
+      operationId: iniciarSesion
+      summary: Ingresar con el PIN del personal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeSesion"
+      responses:
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesionIniciada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/CredencialesNoValidas"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/AccesoBloqueado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/sesion:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Personal]
+      operationId: consultarSesion
+      summary: Consultar la sesión actual
+      security: [{ sesionDePersonal: [] }]
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesionDePersonal"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags: [Personal]
+      operationId: cerrarSesion
+      summary: Cerrar la sesión propia
+      security: [{ sesionDePersonal: [] }]
+      responses:
+        "204":
+          description: Operación completada.
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/personal:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Personal]
+      operationId: listarPersonal
+      summary: Listar personal del negocio
+      security: [{ sesionDePersonal: [] }]
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      tags: [Personal]
+      operationId: crearPersona
+      summary: Dar de alta a una persona
+      security: [{ sesionDePersonal: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDePersona"
+      responses:
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonaDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "409":
+          $ref: "#/components/responses/NombreEnUso"
+        "422":
+          $ref: "#/components/responses/PinDemasiadoSimple"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/personal/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Personal]
+      operationId: cambiarPersona
+      summary: Cambiar rol, nombre o activación
+      security: [{ sesionDePersonal: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDePersona"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonaDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/PersonaNoEncontrada"
+        "409":
+          $ref: "#/components/responses/ConflictoDePersonal"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/personal/{id}/pin:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      tags: [Personal]
+      operationId: restablecerPin
+      summary: Cambiar el PIN y cerrar sus sesiones
+      security: [{ sesionDePersonal: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDePin"
+      responses:
+        "204":
+          description: Operación completada.
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/PersonaNoEncontrada"
+        "422":
+          $ref: "#/components/responses/PinDemasiadoSimple"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/personal/{id}/sesiones:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [Personal]
+      operationId: revocarSesiones
+      summary: Cerrar las sesiones de una persona
+      security: [{ sesionDePersonal: [] }]
+      responses:
+        "204":
+          description: Operación completada.
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/PersonaNoEncontrada"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/mesas:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Personal]
+      operationId: listarMesas
+      summary: Listar mesas del negocio
+      security: [{ sesionDePersonal: [] }]
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MesasDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      tags: [Personal]
+      operationId: crearMesa
+      summary: Crear una mesa y devolver su token una vez
+      security: [{ sesionDePersonal: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeMesa"
+      responses:
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MesaConToken"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "409":
+          $ref: "#/components/responses/NombreEnUso"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/mesas/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Personal]
+      operationId: cambiarMesa
+      summary: Cambiar el nombre o la activación de la mesa
+      security: [{ sesionDePersonal: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeMesa"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MesaDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/MesaNoEncontrada"
+        "409":
+          $ref: "#/components/responses/NombreEnUso"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/mesas/{id}/token:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Personal]
+      operationId: regenerarTokenMesa
+      summary: Regenerar el código de una mesa
+      security: [{ sesionDePersonal: [] }]
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MesaConToken"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/MesaNoEncontrada"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
+    sesionDePersonal:
+      type: http
+      scheme: bearer
+      description: Token revocable del personal del negocio.
     tokenDeMesa:
       type: http
       scheme: bearer
@@ -300,6 +690,196 @@ components:
         maxLength: 128
 
   schemas:
+    IdDePersonal:
+      type: string
+      format: uuid
+
+    RolDePersonal:
+      type: string
+      enum: [administrador, caja, preparacion]
+
+    NombreDePersonaOMesa:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: "\\S"
+
+    PinDelPersonal:
+      type: string
+      pattern: "^[0-9]{6}$"
+
+    TokenOpaco:
+      type: string
+      pattern: "^[A-Za-z0-9_-]{43}$"
+
+    PersonaParaIngreso:
+      type: object
+      additionalProperties: false
+      required: [id, nombre]
+      properties:
+        id:
+          $ref: "#/components/schemas/IdDePersonal"
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+
+    AccesoDelNegocio:
+      type: object
+      additionalProperties: false
+      required: [personal]
+      properties:
+        personal:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonaParaIngreso"
+
+    SolicitudDeSesion:
+      type: object
+      additionalProperties: false
+      required: [personalId, pin]
+      properties:
+        personalId:
+          $ref: "#/components/schemas/IdDePersonal"
+        pin:
+          $ref: "#/components/schemas/PinDelPersonal"
+
+    PersonaEnSesion:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, rol]
+      properties:
+        id:
+          $ref: "#/components/schemas/IdDePersonal"
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        rol:
+          $ref: "#/components/schemas/RolDePersonal"
+
+    SesionDePersonal:
+      type: object
+      additionalProperties: false
+      required: [persona, venceEn]
+      properties:
+        persona:
+          $ref: "#/components/schemas/PersonaEnSesion"
+        venceEn: { type: string, format: date-time }
+
+    SesionIniciada:
+      type: object
+      additionalProperties: false
+      required: [token, persona, venceEn]
+      properties:
+        token:
+          $ref: "#/components/schemas/TokenOpaco"
+        persona:
+          $ref: "#/components/schemas/PersonaEnSesion"
+        venceEn: { type: string, format: date-time }
+
+    PersonaDelNegocio:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, rol, activo, bloqueadoHasta]
+      properties:
+        id:
+          $ref: "#/components/schemas/IdDePersonal"
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        rol:
+          $ref: "#/components/schemas/RolDePersonal"
+        activo: { type: boolean }
+        bloqueadoHasta: { type: [string, "null"], format: date-time }
+
+    PersonalDelNegocio:
+      type: object
+      additionalProperties: false
+      required: [personal]
+      properties:
+        personal:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonaDelNegocio"
+
+    SolicitudDePersona:
+      type: object
+      additionalProperties: false
+      required: [nombre, rol, pin]
+      properties:
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        rol:
+          $ref: "#/components/schemas/RolDePersonal"
+        pin:
+          $ref: "#/components/schemas/PinDelPersonal"
+
+    CambioDePersona:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        rol:
+          $ref: "#/components/schemas/RolDePersonal"
+        activo: { type: boolean }
+
+    SolicitudDePin:
+      type: object
+      additionalProperties: false
+      required: [pin]
+      properties:
+        pin:
+          $ref: "#/components/schemas/PinDelPersonal"
+
+    SolicitudDeMesa:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+
+    MesaDelNegocio:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, activa]
+      properties:
+        id:
+          $ref: "#/components/schemas/IdDePersonal"
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        activa: { type: boolean }
+
+    MesasDelNegocio:
+      type: object
+      additionalProperties: false
+      required: [mesas]
+      properties:
+        mesas:
+          type: array
+          items:
+            $ref: "#/components/schemas/MesaDelNegocio"
+
+    MesaConToken:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, activa, token]
+      properties:
+        id:
+          $ref: "#/components/schemas/IdDePersonal"
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        activa: { type: boolean }
+        token:
+          $ref: "#/components/schemas/TokenOpaco"
+
+    CambioDeMesa:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombre:
+          $ref: "#/components/schemas/NombreDePersonaOMesa"
+        activa: { type: boolean }
+
     MesaDelComensal:
       type: object
       additionalProperties: false
@@ -826,6 +1406,72 @@ components:
           $ref: "#/components/schemas/TemaResuelto"
 
   responses:
+    CredencialesNoValidas:
+      description: Credenciales no válidas (credenciales-no-validas).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    SesionNoValida:
+      description: Sesión ausente, vencida o revocada (sesion-no-valida).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    AccesoBloqueado:
+      description: Cuenta temporalmente bloqueada o límite de ingresos por IP.
+      headers:
+        retry-after:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    PermisoDenegado:
+      description: Operación fuera del rol del personal (permiso-denegado).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    NombreEnUso:
+      description: Nombre repetido (nombre-en-uso).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    ConflictoDePersonal:
+      description: Nombre repetido o último administrador (nombre-en-uso, ultimo-administrador).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    PinDemasiadoSimple:
+      description: PIN simple (pin-demasiado-simple).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    PersonaNoEncontrada:
+      description: Persona no encontrada en el negocio.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    MesaNoEncontrada:
+      description: Mesa no encontrada en el negocio.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
     MesaNoValida:
       description: Token sin mesa activa (mesa-no-valida).
       content:

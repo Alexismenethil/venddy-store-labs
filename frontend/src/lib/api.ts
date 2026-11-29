@@ -1,8 +1,11 @@
 import type { components, operations } from './tipos-api';
 
 type Esquemas = components['schemas'];
-type Respuesta<Operacion extends keyof operations> =
-  operations[Operacion]['responses'][200]['content']['application/json'];
+type Respuesta<Operacion extends keyof operations> = operations[Operacion]['responses'] extends {
+  200: { content: { 'application/json': infer Cuerpo } };
+}
+  ? Cuerpo
+  : never;
 
 export type CartaPublica = Esquemas['CartaPublica'];
 export type SeccionDeCarta = Esquemas['SeccionDeCarta'];
@@ -24,6 +27,17 @@ export type PedidoDelComensal = Esquemas['PedidoDelComensal'];
 export type ConfirmacionDePedido = Esquemas['ConfirmacionDePedido'];
 export type MesaDelComensal = Esquemas['MesaDelComensal'];
 
+export type PersonaParaIngreso = Esquemas['PersonaParaIngreso'];
+export type SesionDePersonal = Esquemas['SesionDePersonal'];
+export type SesionIniciada = Esquemas['SesionIniciada'];
+export type PersonaDelNegocio = Esquemas['PersonaDelNegocio'];
+export type RolDePersonal = Esquemas['RolDePersonal'];
+export type SolicitudDePersona = Esquemas['SolicitudDePersona'];
+export type CambioDePersona = Esquemas['CambioDePersona'];
+export type MesaDelNegocio = Esquemas['MesaDelNegocio'];
+export type MesaConToken = Esquemas['MesaConToken'];
+export type CambioDeMesa = Esquemas['CambioDeMesa'];
+
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
 const API_PUBLICA = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 const PLAZO_MS = 5000;
@@ -33,6 +47,7 @@ export class ErrorDeLaApi extends Error {
   constructor(
     readonly estado: number,
     readonly problema?: Esquemas['Problema'],
+    readonly reintentarEn?: number,
   ) {
     super(problema?.title ?? `La API respondió ${estado}.`);
   }
@@ -98,6 +113,142 @@ export function consultarPedido(
   });
 }
 
+function opcionesDePersonal(method: string, token?: string, datos?: object): RequestInit {
+  return {
+    method,
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(datos ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(datos ? { body: JSON.stringify(datos) } : {}),
+  };
+}
+
+export async function listarAcceso(subdominio: string): Promise<PersonaParaIngreso[]> {
+  const { personal } = await solicitar<Esquemas['AccesoDelNegocio']>(
+    `${rutaDeNegocio(subdominio)}/acceso`,
+  );
+  return personal;
+}
+
+export function iniciarSesionPersonal(
+  subdominio: string,
+  personalId: string,
+  pin: string,
+): Promise<SesionIniciada> {
+  return solicitar(
+    `${rutaDeNegocio(subdominio)}/sesiones`,
+    opcionesDePersonal('POST', undefined, { personalId, pin }),
+  );
+}
+
+export function consultarSesionPersonal(
+  subdominio: string,
+  token: string,
+): Promise<SesionDePersonal> {
+  return solicitar(`${rutaDeNegocio(subdominio)}/sesion`, opcionesDePersonal('GET', token));
+}
+
+export function cerrarSesionPersonal(subdominio: string, token: string): Promise<void> {
+  return solicitar(`${rutaDeNegocio(subdominio)}/sesion`, opcionesDePersonal('DELETE', token));
+}
+
+export async function listarPersonal(
+  subdominio: string,
+  token: string,
+): Promise<PersonaDelNegocio[]> {
+  const { personal } = await solicitar<Esquemas['PersonalDelNegocio']>(
+    `${rutaDeNegocio(subdominio)}/personal`,
+    opcionesDePersonal('GET', token),
+  );
+  return personal;
+}
+
+export function crearPersona(
+  subdominio: string,
+  token: string,
+  datos: SolicitudDePersona,
+): Promise<PersonaDelNegocio> {
+  return solicitar(
+    `${rutaDeNegocio(subdominio)}/personal`,
+    opcionesDePersonal('POST', token, datos),
+  );
+}
+
+function rutaDePersona(subdominio: string, id: string) {
+  return `${rutaDeNegocio(subdominio)}/personal/${encodeURIComponent(id)}`;
+}
+
+export function cambiarPersona(
+  subdominio: string,
+  token: string,
+  id: string,
+  datos: CambioDePersona,
+): Promise<PersonaDelNegocio> {
+  return solicitar(rutaDePersona(subdominio, id), opcionesDePersonal('PATCH', token, datos));
+}
+
+export function restablecerPin(
+  subdominio: string,
+  token: string,
+  id: string,
+  pin: string,
+): Promise<void> {
+  return solicitar(
+    `${rutaDePersona(subdominio, id)}/pin`,
+    opcionesDePersonal('PUT', token, { pin }),
+  );
+}
+
+export function revocarSesiones(subdominio: string, token: string, id: string): Promise<void> {
+  return solicitar(
+    `${rutaDePersona(subdominio, id)}/sesiones`,
+    opcionesDePersonal('DELETE', token),
+  );
+}
+
+export async function listarMesas(subdominio: string, token: string): Promise<MesaDelNegocio[]> {
+  const { mesas } = await solicitar<Esquemas['MesasDelNegocio']>(
+    `${rutaDeNegocio(subdominio)}/mesas`,
+    opcionesDePersonal('GET', token),
+  );
+  return mesas;
+}
+
+export function crearMesa(
+  subdominio: string,
+  token: string,
+  nombre: string,
+): Promise<MesaConToken> {
+  return solicitar(
+    `${rutaDeNegocio(subdominio)}/mesas`,
+    opcionesDePersonal('POST', token, { nombre }),
+  );
+}
+
+export function cambiarMesa(
+  subdominio: string,
+  token: string,
+  id: string,
+  datos: CambioDeMesa,
+): Promise<MesaDelNegocio> {
+  return solicitar(
+    `${rutaDeNegocio(subdominio)}/mesas/${encodeURIComponent(id)}`,
+    opcionesDePersonal('PATCH', token, datos),
+  );
+}
+
+export function regenerarCodigoMesa(
+  subdominio: string,
+  token: string,
+  id: string,
+): Promise<MesaConToken> {
+  return solicitar(
+    `${rutaDeNegocio(subdominio)}/mesas/${encodeURIComponent(id)}/token`,
+    opcionesDePersonal('POST', token),
+  );
+}
+
 async function solicitar<T>(
   ruta: string,
   opciones: RequestInit = {},
@@ -112,7 +263,12 @@ async function solicitar<T>(
     },
   );
   if (!respuesta.ok) {
-    throw new ErrorDeLaApi(respuesta.status, await respuesta.json().catch(() => undefined));
+    const reintentar = Number(respuesta.headers.get('retry-after'));
+    throw new ErrorDeLaApi(
+      respuesta.status,
+      await respuesta.json().catch(() => undefined),
+      reintentar > 0 ? reintentar : undefined,
+    );
   }
-  return (await respuesta.json()) as T;
+  return (respuesta.status === 204 ? undefined : await respuesta.json()) as T;
 }

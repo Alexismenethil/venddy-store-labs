@@ -48,6 +48,7 @@ function escenario(opciones: { ttlMs?: number; maximo?: number } = {}) {
       id: subdominio,
       nombre: subdominio,
       subdominio,
+      tipo: 'cafeteria' as const,
     })),
   };
   return {
