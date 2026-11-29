@@ -142,7 +142,7 @@ Alternativa descartada: Cypress, porque cada subdominio es otro origen y exige `
 ### 9. Lighthouse
 
 `@lhci/cli` lee `frontend/lighthouserc.json`:
-- **Recolección:** `/` de `dulce-portal.localhost` y `cafe-alameda.localhost`, en móvil, 3 corridas por URL.
+- **Recolección:** `/` de `dulce-portal.localhost` y `cafe-alameda.localhost`, en móvil, 3 corridas por URL. Lighthouse aplica el perfil de red móvil y la reducción de CPU directamente durante la carga con `throttlingMethod: devtools`.
 - **Umbrales:** `largest-contentful-paint` con `maxNumericValue` 2500 y `categories:accessibility` con `minScore` 0,9. Ambos se comprueban como error con `aggregationMethod: 'median'` para cada URL.
 - **Resultados:** `upload.target` es `filesystem`, en `.lighthouseci/`, que git ignora. No se usa el almacenamiento público temporal.
 
@@ -156,7 +156,7 @@ Alternativa descartada: PageSpeed Insights o métricas de usuarios reales, porqu
 2. En el backend: `npm ci`, `esquema:aplicar`, `semilla` y `build`, e inicia la API en segundo plano. Los comandos de esquema y semilla usan `DATABASE_URL_PROPIETARIO` de la base del job. La API usa la conexión de aplicación.
 3. En el frontend: `npm ci` y `build`, e inicia `next start` con `API_URL` del job y `DOMINIO_RAIZ=localhost`.
 4. Espera `/salud/listo` y la web.
-5. Instala Chromium de Playwright y ejecuta los recorridos. Lighthouse usa un ejecutable de Chrome o Chromium disponible en el job, indicado con `CHROME_PATH`.
+5. Instala Chromium de Playwright y ejecuta los recorridos. Lighthouse usa el ejecutable de Chromium instalado por Playwright, indicado con `CHROME_PATH`.
 6. Si fallan, publica el informe de Playwright.
 
 `imagen` pasa a depender de `especificaciones`, `backend`, `frontend` y `recorridos`.
@@ -169,7 +169,7 @@ Alternativas descartadas:
 
 - [La API limita por IP, y con la carta renderizada en el servidor todas las visitas llegan desde la IP de la web] → En local y en el CI el volumen queda lejos de 600 por minuto. Antes de publicar (Sprint 3), la web se identificará ante la API con una clave de servicio y reenviará la IP del comensal; la API limitará por esa IP solo con la clave válida.
 - [Primera optimización de imagen lenta en una compilación nueva] → Lighthouse corre 3 veces por URL y usa la mediana; los recorridos visitan antes las cartas.
-- [Variación del LCP en el CI] → Lighthouse simula red y CPU móviles. Si fluctúa, la medición registrada se toma en local con el mismo comando.
+- [Variación del LCP en el CI] → Lighthouse aplica los límites móviles de red y CPU durante la navegación. Si fluctúa, la medición registrada se toma en local con el mismo comando.
 - [jsdom sin `<dialog>`] → Jest prueba el contenido; Playwright prueba foco, Escape y atrás en Chromium.
 - [Atrás podría mover el desplazamiento] → «Atrás cierra la hoja» compara la posición; si cambia, la hoja guarda y restaura `scrollY`.
 - [`*.localhost` fuera de Chromium] → Los recorridos y Lighthouse usan Chromium; en producción el subdominio lo resuelve el DNS comodín del Sprint 3.

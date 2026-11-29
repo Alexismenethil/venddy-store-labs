@@ -3,7 +3,11 @@
     "collect": {
       "url": ["http://dulce-portal.localhost:3000/", "http://cafe-alameda.localhost:3000/"],
       "numberOfRuns": 3,
-      "settings": { "onlyCategories": ["performance", "accessibility"] }
+      "settings": {
+        "formFactor": "mobile",
+        "throttlingMethod": "devtools",
+        "onlyCategories": ["performance", "accessibility"]
+      }
     },
     "assert": {
       "assertions": {
