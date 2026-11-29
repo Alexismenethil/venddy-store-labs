@@ -27,10 +27,10 @@ Cada sección SHALL mostrar dos productos por fila en pantallas angostas y tres 
 - **THEN** la rejilla declara dos columnas por defecto y tres desde 1024 px
 
 ### Requirement: Tarjeta de producto
-Cada tarjeta SHALL mostrar la foto con la forma del tema, el nombre con la tipografía display y el precio en soles con dos decimales.
+Cada tarjeta SHALL mostrar la foto con la forma del tema y el nombre con la tipografía display. Si el producto está disponible, muestra el precio en soles con dos decimales y antepone «Desde» al menor precio cuando hay varios tamaños disponibles. Si el producto está agotado o no tiene tamaños disponibles, MUST mostrar «Agotado» y omitir el precio.
 
 #### Scenario: Precio en soles
-- **GIVEN** un producto de 1250 céntimos
+- **GIVEN** un producto con un solo tamaño disponible de 1250 céntimos
 - **WHEN** se renderiza su tarjeta
 - **THEN** el precio dice `S/ 12.50`
 
@@ -38,6 +38,21 @@ Cada tarjeta SHALL mostrar la foto con la forma del tema, el nombre con la tipog
 - **GIVEN** las formas `arco`, `redondeada` y `recta`
 - **WHEN** se renderiza la foto de un producto con cada una
 - **THEN** la foto aplica la forma correspondiente
+
+#### Scenario: Precio desde varios tamaños
+- **GIVEN** un producto con tamaños disponibles de 900 y 1300 céntimos
+- **WHEN** se renderiza su tarjeta
+- **THEN** el precio dice `Desde S/ 9.00`
+
+#### Scenario: Tarjeta sin tamaños disponibles
+- **GIVEN** un producto sin tamaños disponibles
+- **WHEN** se renderiza su tarjeta
+- **THEN** la tarjeta muestra «Agotado» y ningún precio
+
+#### Scenario: Producto agotado con tamaños disponibles
+- **GIVEN** un producto marcado como no disponible por la API que conserva tamaños disponibles
+- **WHEN** se renderiza su tarjeta
+- **THEN** la tarjeta muestra «Agotado» y ningún precio
 
 ### Requirement: Producto sin foto
 Un producto sin foto SHALL mostrar un respaldo con la inicial de su nombre sobre un tono de la marca, y MUST NOT mostrar una imagen rota.

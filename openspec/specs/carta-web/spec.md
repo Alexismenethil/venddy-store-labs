@@ -1,0 +1,76 @@
+# carta-web Specification
+
+## Purpose
+
+Mostrar al comensal, en el subdominio del negocio y sin instalar nada, la carta vigente con su identidad, navegable con el dedo, el teclado o un lector de pantalla y rápida con datos móviles.
+
+## Requirements
+
+### Requirement: Carta en el subdominio del negocio
+La web SHALL mostrar en `<subdominio>.<dominio raíz>` la carta del negocio que tiene ese subdominio, con su tema y su nombre como título principal. Si la API no reconoce el negocio, la web MUST mostrar «Carta no encontrada» y pedir a los buscadores que no indexen la página. Los subdominios reservados de la plataforma MUST NOT tratarse como negocios.
+
+#### Scenario: Carta en su subdominio
+- **GIVEN** el negocio de demostración `dulce-portal`
+- **WHEN** se abre `http://dulce-portal.localhost:3000`
+- **THEN** la página muestra la carta de Dulce Portal con su nombre como título principal y su tema aplicado
+
+#### Scenario: Carta no encontrada
+- **WHEN** se abre `http://no-registrado.localhost:3000`
+- **THEN** la web muestra «Carta no encontrada» y la página lleva `noindex` para los buscadores
+
+#### Scenario: Subdominio reservado
+- **WHEN** se abre `http://www.localhost:3000`
+- **THEN** la web muestra la portada de la plataforma y no solicita ninguna carta
+
+### Requirement: Navegación por secciones
+La carta SHALL ofrecer una navegación fija con un enlace a cada sección, en su orden. El enlace de la sección visible MUST quedar marcado como actual.
+
+#### Scenario: Enlace a cada sección
+- **GIVEN** la carta de un negocio con las secciones «Crepes dulces», «Helados», «Salados» y «Bebidas»
+- **WHEN** se renderiza la navegación
+- **THEN** hay un enlace por sección, en ese orden, que lleva a su sección
+
+#### Scenario: Sección actual marcada
+- **GIVEN** la carta abierta en el teléfono
+- **WHEN** el comensal se desplaza hasta la sección «Bebidas»
+- **THEN** el enlace de «Bebidas» queda marcado como actual
+
+### Requirement: Hoja de producto
+Al elegir un producto, la carta SHALL abrir una hoja modal con su foto, descripción y disponibilidad, sus tamaños con precio y cantidad máxima de sabores, sus sabores y sus toppings con «Incluido» o su precio.
+
+#### Scenario: Hoja con variantes
+- **GIVEN** una copa con tres tamaños, cinco sabores, un topping incluido y otro de 200 céntimos
+- **WHEN** se elige la copa
+- **THEN** la hoja muestra los tres tamaños con su precio y cantidad de sabores, los cinco sabores, «Incluido» en el primer topping y `S/ 2.00` en el segundo
+
+### Requirement: Hoja enlazable y accesible
+La hoja SHALL reflejarse en la URL. Escape, el botón de cerrar y atrás del navegador MUST cerrarla y devolver el foco a la tarjeta que la abrió. Abrir la URL de un producto MUST mostrar su hoja abierta.
+
+#### Scenario: Cerrar la hoja con Escape
+- **GIVEN** la hoja abierta desde la tarjeta de un producto
+- **WHEN** se pulsa Escape
+- **THEN** la hoja se cierra y el foco vuelve a esa tarjeta
+
+#### Scenario: Atrás cierra la hoja
+- **GIVEN** la hoja abierta desde la carta
+- **WHEN** se usa atrás del navegador
+- **THEN** la hoja se cierra y la carta sigue en el mismo lugar
+
+#### Scenario: Hoja desde un enlace
+- **WHEN** se abre la carta con `?producto=` y el identificador de un producto
+- **THEN** la hoja de ese producto aparece abierta
+
+### Requirement: Carta sin conexión con la API
+Si la API no responde, la página SHALL mostrar un aviso comprensible con una acción para reintentar y MUST NOT mostrar detalles técnicos. Mientras la carta carga, la página muestra un esqueleto con la composición de la carta.
+
+#### Scenario: API sin respuesta
+- **GIVEN** la API detenida
+- **WHEN** se abre la carta de un negocio
+- **THEN** la página explica que la carta no pudo cargarse y ofrece reintentar, sin mostrar detalles técnicos
+
+### Requirement: Carta rápida y accesible
+En Lighthouse móvil sobre la compilación de producción, la carta MUST tener un LCP de 2,5 s o menos y una accesibilidad de 90 o más, con umbrales versionados en el repositorio.
+
+#### Scenario: Umbrales de Lighthouse
+- **WHEN** se revisa la configuración de Lighthouse de la carta
+- **THEN** exige en móvil un LCP de 2500 ms o menos y una accesibilidad de 0,9 o más
