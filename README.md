@@ -22,6 +22,7 @@ Docente de laboratorio: Ing. Lizbeth Jaico Quispe.
 | `openspec/` | Especificaciones SDD: `specs/` describe lo que hace el sistema; `changes/` registra cada avance. |
 | `backend/` | API Express 5. `src/compartido/` y `src/modulos/<modulo>/` se dividen en `dominio`, `aplicacion`, `infraestructura` y `presentacion`. |
 | `backend/openapi/` | Contrato OpenAPI 3.1.1, publicado en `/api-docs`. |
+| `backend/prisma/` | Esquema de Prisma por módulo, cambios de esquema con el SQL de RLS y semilla de demostración. |
 | `frontend/` | Web Next.js 16 con React 19 y Tailwind CSS 4. `src/componentes/` tiene la carta y el tema; `src/app/guia-visual/` muestra la guía visual. Los tipos de la API se generan del contrato. |
 | `docker/`, `compose.yaml` | PostgreSQL 18 local con rol propietario y rol de aplicación; API con 0,5 CPU y 512 MB. |
 | `.github/workflows/` | CI: OpenSpec estricto; en backend y frontend, tipos, Biome y Jest (cobertura en el backend, compilación en el frontend); después, imagen Docker. |
@@ -36,10 +37,14 @@ docker compose up -d --wait db
 cd backend
 npm ci
 test -f .env || cp .env.example .env
+npm run esquema:aplicar
+npm run semilla
 npm run dev
 ```
 
 API en `http://localhost:4000`; contrato interactivo en `http://localhost:4000/api-docs`.
+
+`esquema:aplicar` aplica los cambios de esquema con el rol propietario (`DATABASE_URL_PROPIETARIO`). La API opera con el rol de aplicación (`DATABASE_URL`). Si ya tenías un `backend/.env`, copia la variable del propietario desde `backend/.env.example` y ajústala a tu base local. La semilla crea dos negocios ficticios y se puede repetir. Sus cartas están en `http://localhost:4000/api/v1/negocios/dulce-portal/carta` y `http://localhost:4000/api/v1/negocios/cafe-alameda/carta`.
 
 En otra terminal, la web:
 
@@ -51,7 +56,7 @@ npm run dev
 
 Web en `http://localhost:3000` y guía visual en `http://localhost:3000/guia-visual`. La web consulta la API en `API_URL`, `http://localhost:4000` por defecto (`frontend/.env.example`).
 
-Para levantar la API y PostgreSQL en contenedores, ejecuta `docker compose up --build -d` desde la raíz. La web se ejecuta con el comando de `frontend/` indicado arriba.
+Para ejecutar la API en Docker, primero levanta PostgreSQL y prepara el esquema y la semilla como se indica arriba. Desde la raíz, ejecuta `docker compose up --build -d`. La web se ejecuta desde `frontend/`.
 
 ## Verificación
 
