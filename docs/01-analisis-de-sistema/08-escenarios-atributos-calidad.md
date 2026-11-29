@@ -23,7 +23,7 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 | Escenario | Verificación | Estado |
 |---|---|---|
 | EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en PostgreSQL (carta) |
-| EQ02 | Pruebas por rol y operación. | Por validar |
+| EQ02 | Pruebas por rol y operación. | Medido para ingreso, personal y mesas. |
 | EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en PostgreSQL |
 | EQ04 | k6 con un umbral por operación; Lighthouse móvil. | Medidos la lectura de carta, su LCP y la confirmación de pedidos. |
 | EQ05 | Prueba de dependencias, `git diff --stat` y conteo de líneas. | Medido en el demo |
@@ -89,3 +89,24 @@ Ensayo del 28/11/2026 con k6 2.4.0 en macOS ARM64. La API de la misma revisión 
 | EQ03 | 1000 solicitudes con la misma clave en la ráfaga | Un pedido, una reserva, un movimiento de −1, cero claves pendientes y cero existencias negativas. |
 | EQ03 | Dos mesas disputan la última unidad en tres ejecuciones consecutivas | Cada ejecución obtuvo un 201 y un 422 por stock insuficiente. La existencia quedó en cero. |
 | EQ04 | Confirmación de 33 pedidos y 2400 consultas de seguimiento | p95 de confirmar de 34,71 ms frente al límite de 1000 ms. Cero errores y cero iteraciones descartadas. |
+
+
+### Avance 5 · Acceso del personal
+
+Verificación del 29/11/2026 en el commit `7a001a8`, con Node.js 26.13.1, Jest y PostgreSQL 18.7 en Docker sobre macOS ARM64. La API de las pruebas aplicó las migraciones en una base local y consultó el rol y la sesión mediante el rol de aplicación.
+
+| Escenario | Medición | Resultado |
+|---|---|---|
+| EQ02 | Tres roles por seis operaciones del análisis | 18 de 18 decisiones coinciden con la matriz. |
+| EQ02 | Rutas protegidas de personal y mesas | Administración autorizada. Caja recibió 403 en mesas. El cambio de rol se aplicó a la siguiente solicitud. |
+| EQ02 | Cien consultas concurrentes después de confirmar la revocación | 100 respuestas 401 y cero operaciones aceptadas con el token revocado. |
+| EQ02 | Dos administradoras cambian el rol de la otra al mismo tiempo | En tres ejecuciones consecutivas hubo un 200, un 409 y una administradora activa. |
+
+En Chromium se comprobó que la vista de impresión muestra solo la tarjeta de la mesa. La imagen del QR impreso se decodificó y coincidió con el enlace que abrió la mesa en la carta pública.
+
+La compilación de producción de la misma revisión se midió con Lighthouse 13.6.0 y Chromium 159. Se aplicó la limitación de red y CPU en el navegador con emulación móvil y se compararon las medianas de tres corridas por carta contra los límites versionados.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2107 / 2111 / 2111 | 2111 ms | 100/100 |
+| Café Alameda | 1966 / 1985 / 1954 | 1966 ms | 100/100 |
