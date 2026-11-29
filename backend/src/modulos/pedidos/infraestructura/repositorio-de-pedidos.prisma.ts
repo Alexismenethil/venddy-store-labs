@@ -1,0 +1,102 @@
+import type { Transaccion } from '../../../compartido/aplicacion/unidad-de-trabajo';
+import { clienteDe } from '../../../compartido/infraestructura/unidad-de-trabajo.prisma';
+import type { Prisma } from '../../../generated/prisma/client';
+import type { PedidoGuardado, RepositorioDePedidos } from '../aplicacion/puertos';
+import type { Mesa } from '../dominio/mesa';
+import type { LineaDePedido, Pedido } from '../dominio/pedido';
+
+const CON_LINEAS = { lineas: { orderBy: { indice: 'asc' } } } as const;
+type FilaDePedido = Prisma.PedidoGetPayload<{ include: typeof CON_LINEAS }>;
+
+function convertir(fila: FilaDePedido): PedidoGuardado {
+  return {
+    id: fila.id,
+    numero: fila.numero,
+    estado: fila.estado,
+    mesa: fila.mesaNombre,
+    totalCentimos: Number(fila.totalCentimos),
+    recibidoEn: fila.recibidoEn.toISOString(),
+    lineas: fila.lineas.map(
+      ({
+        negocioId: _negocio,
+        pedidoId: _pedido,
+        precioUnitarioCentimos,
+        subtotalCentimos,
+        sabores,
+        toppings,
+        ...linea
+      }) => ({
+        ...linea,
+        precioUnitarioCentimos: Number(precioUnitarioCentimos),
+        subtotalCentimos: Number(subtotalCentimos),
+        sabores: sabores as unknown as LineaDePedido['sabores'],
+        toppings: toppings as unknown as LineaDePedido['toppings'],
+      }),
+    ),
+  };
+}
+
+export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
+  async guardar(transaccion: Transaccion, negocioId: string, mesa: Mesa, pedido: Pedido) {
+    const prisma = clienteDe(transaccion);
+    const [contador] = await prisma.$queryRaw<{ ultimo: number }[]>`
+      INSERT INTO contadores_de_pedidos (negocio_id, ultimo) VALUES (${negocioId}::uuid, 1)
+      ON CONFLICT (negocio_id) DO UPDATE SET ultimo = contadores_de_pedidos.ultimo + 1
+      RETURNING ultimo`;
+    if (!contador) throw new Error('No se generó el número del pedido.');
+
+    const id = await prisma.pedido.create({
+      data: {
+        negocioId,
+        mesaId: mesa.id,
+        mesaNombre: mesa.nombre,
+        numero: contador.ultimo,
+        totalCentimos: BigInt(pedido.totalCentimos),
+        lineas: {
+          createMany: {
+            data: pedido.lineas.map(({ precioUnitarioCentimos, subtotalCentimos, ...linea }) => ({
+              ...linea,
+              sabores: linea.sabores.map((opcion) => ({ ...opcion })),
+              toppings: linea.toppings.map((opcion) => ({ ...opcion })),
+              precioUnitarioCentimos: BigInt(precioUnitarioCentimos),
+              subtotalCentimos: BigInt(subtotalCentimos),
+            })),
+          },
+        },
+      },
+      include: CON_LINEAS,
+    });
+    return convertir(id);
+  }
+
+  async buscar(transaccion: Transaccion, pedidoId: string) {
+    const fila = await clienteDe(transaccion).pedido.findFirst({
+      where: { id: pedidoId },
+      include: CON_LINEAS,
+    });
+    return fila ? convertir(fila) : null;
+  }
+
+  async reclamar(transaccion: Transaccion, negocioId: string, clave: string, huella: string) {
+    const prisma = clienteDe(transaccion);
+    await prisma.$executeRaw`
+      DELETE FROM claves_de_idempotencia
+      WHERE negocio_id = ${negocioId}::uuid AND clave = ${clave}::uuid AND vence_en <= clock_timestamp()`;
+    const insercion = await prisma.$executeRaw`
+      INSERT INTO claves_de_idempotencia (negocio_id, clave, huella, vence_en)
+      VALUES (${negocioId}::uuid, ${clave}::uuid, ${huella}, clock_timestamp() + interval '24 hours')
+      ON CONFLICT (negocio_id, clave) DO NOTHING`;
+    if (insercion === 1) return null;
+    return prisma.claveDeIdempotencia.findUniqueOrThrow({
+      where: { negocioId_clave: { negocioId, clave } },
+      select: { huella: true, pedidoId: true },
+    });
+  }
+
+  async completar(transaccion: Transaccion, negocioId: string, clave: string, pedidoId: string) {
+    await clienteDe(transaccion).claveDeIdempotencia.update({
+      where: { negocioId_clave: { negocioId, clave } },
+      data: { pedidoId },
+    });
+  }
+}

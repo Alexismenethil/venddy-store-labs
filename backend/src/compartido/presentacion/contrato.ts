@@ -28,6 +28,7 @@ export function rutasDeDocumentacion(documento: DocumentoOpenApi): Router {
 export function validadorDelContrato(documento: DocumentoOpenApi, validarRespuestas: boolean) {
   return OpenApiValidator.middleware({
     apiSpec: structuredClone(documento),
+    validateSecurity: false,
     validateRequests: { allowUnknownQueryParameters: false },
     validateResponses: validarRespuestas,
     ignorePaths: /^\/api-docs(\/|$)/,

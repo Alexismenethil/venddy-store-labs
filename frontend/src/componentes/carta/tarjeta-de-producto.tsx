@@ -1,4 +1,5 @@
 import { type MouseEvent, useId } from 'react';
+import { IconoMas } from '@/componentes/ui/iconos';
 import type { ProductoDeCarta } from '@/lib/api';
 import { unirClases } from '@/lib/clases';
 import { FotoDeProducto } from './foto-de-producto';
@@ -25,8 +26,9 @@ export function TarjetaDeProducto({ producto, destacada = false, prioritaria, al
     <article
       aria-labelledby={agotado ? `${id}-nombre ${id}-estado` : `${id}-nombre`}
       className={unirClases(
-        'relative flex h-full flex-col gap-3',
-        destacada && 'sm:grid sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-center sm:gap-8',
+        'group relative flex h-full flex-col',
+        destacada &&
+          'sm:grid sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-center sm:gap-10 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-14',
       )}
     >
       <FotoDeProducto
@@ -36,45 +38,59 @@ export function TarjetaDeProducto({ producto, destacada = false, prioritaria, al
         destacada={destacada}
         prioritaria={prioritaria}
       >
-        {alElegir && (
+        {alElegir && !agotado && (
           <span
             aria-hidden="true"
-            className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full bg-acento text-2xl text-sobre-acento"
+            className="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-acento text-sobre-acento shadow-media transition-transform duration-300 ease-liquido group-hover:scale-110 group-active:scale-95"
           >
-            +
+            <IconoMas className="size-4.5" strokeWidth={2.4} />
           </span>
         )}
         {agotado && (
-          <span
-            id={`${id}-estado`}
-            className="absolute bottom-3 left-3 rounded-full bg-tinta px-3 py-1 text-xs font-semibold uppercase tracking-wider text-fondo"
-          >
-            Agotado
+          <span className="absolute inset-0 grid place-items-center bg-fondo/55 backdrop-blur-[2px]">
+            <span
+              id={`${id}-estado`}
+              className="rotulo rounded-full bg-tinta px-3.5 py-1.5 text-fondo"
+            >
+              Agotado
+            </span>
           </span>
         )}
       </FotoDeProducto>
-      <div className="flex flex-1 flex-col">
+      <div className={unirClases('flex flex-1 flex-col', destacada ? 'mt-4 sm:mt-0' : 'mt-3.5')}>
         <h3
           id={`${id}-nombre`}
           className={unirClases(
-            'font-display text-tinta text-balance',
-            destacada ? 'text-2xl sm:text-3xl' : 'text-lg leading-snug',
+            'font-display text-tinta',
+            destacada ? 'text-tema sm:text-4xl sm:leading-[1.05]' : 'line-clamp-2 text-voz',
           )}
         >
           {producto.nombre}
         </h3>
         {destacada && producto.descripcion && (
-          <p className="mt-2 max-w-prose font-display text-lg italic leading-relaxed text-tinta-suave">
+          <p className="mt-2 line-clamp-3 max-w-[42ch] font-display text-realce italic leading-relaxed text-tinta-suave sm:mt-3 sm:text-voz sm:leading-relaxed">
             {producto.descripcion}
           </p>
         )}
         {!agotado && desdeCentimos !== null && (
-          <p className="mt-auto flex items-baseline gap-2 pt-3 text-marca-texto">
-            <span aria-hidden="true" className="h-px flex-1 bg-linea" />
+          <p
+            className={unirClases(
+              'flex items-baseline gap-1.5',
+              destacada ? 'mt-5 max-w-88' : 'mt-auto pt-2.5',
+            )}
+          >
+            {tamanosDisponibles > 1 && (
+              <>
+                <span className="rotulo shrink-0 text-tinta-suave">Desde</span>{' '}
+              </>
+            )}
+            <span aria-hidden="true" className="h-px min-w-3 flex-1 -translate-y-1 bg-hilo" />{' '}
             <Precio
               centimos={desdeCentimos}
-              className={destacada ? 'text-2xl' : 'text-lg'}
-              desde={tamanosDisponibles > 1}
+              className={unirClases(
+                'shrink-0 font-semibold leading-none text-tinta',
+                destacada ? 'text-cifra' : 'text-realce',
+              )}
             />
           </p>
         )}
@@ -86,7 +102,7 @@ export function TarjetaDeProducto({ producto, destacada = false, prioritaria, al
           aria-label={`Ver ${producto.nombre}`}
           aria-haspopup="dialog"
           onClick={abrir}
-          className="absolute inset-0 min-h-11 min-w-11 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca"
+          className="absolute inset-0 z-10 min-h-11 min-w-11 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-acento"
         />
       )}
     </article>

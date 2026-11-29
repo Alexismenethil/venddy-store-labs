@@ -6,7 +6,12 @@ import { URL_PRUEBAS_APP, URL_PRUEBAS_PROPIETARIO } from '../ayuda/entorno-de-pr
 const iniciarCon = (NODE_ENV: string, DATABASE_URL: string) => {
   const captura = capturarBitacora();
   const intento = iniciar(
-    { NODE_ENV, DATABASE_URL, PORT: '0' },
+    {
+      NODE_ENV,
+      DATABASE_URL,
+      PORT: '0',
+      SECRETO_DE_SEGUIMIENTO: 'secreto-ficticio-para-pruebas-solamente',
+    },
     { destinoBitacora: captura.destino, salir: jest.fn() },
   );
   return { intento, lineas: captura.lineas };

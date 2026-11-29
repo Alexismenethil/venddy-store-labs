@@ -23,7 +23,8 @@ describe('Tarjeta de producto', () => {
         })}
       />,
     );
-    expect(screen.getByText('Desde S/ 9.00')).toBeVisible();
+    expect(screen.getByText('Desde')).toBeVisible();
+    expect(screen.getByText('S/ 9.00').parentElement).toHaveTextContent('Desde S/ 9.00');
   });
 
   test('Tarjeta sin tamaños disponibles', () => {

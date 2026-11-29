@@ -2,6 +2,7 @@ import pino, { type DestinationStream, type Logger, type LoggerOptions } from 'p
 
 const CAMPOS_CENSURADOS = [
   'req.headers.authorization',
+  'req.headers["idempotency-key"]',
   'req.headers.cookie',
   'res.headers["set-cookie"]',
   '*.contrasena',

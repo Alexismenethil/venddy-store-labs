@@ -12,6 +12,8 @@ const appConLimite = (limitePorMinuto: number) =>
       limitePorMinuto,
       proxiesConfiables: 0,
       cartaTtlMs: 20_000,
+      secretoDeSeguimiento: 'secreto-ficticio-para-pruebas-solamente',
+      pedidosPorMinutoPorMesa: 10,
     },
   });
 

@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { type ClientePrisma, crearClientePrisma } from '../src/compartido/infraestructura/prisma';
 import type { Prisma } from '../src/generated/prisma/client';
 import { NEGOCIOS_DE_DEMOSTRACION, type NegocioDeDemostracion } from './datos-de-demostracion';
+import { MESAS_DE_DEMOSTRACION } from './mesas-de-demostracion';
 
 export const SUBDOMINIOS_DE_DEMOSTRACION = NEGOCIOS_DE_DEMOSTRACION.map(
   ({ subdominio }) => subdominio,
@@ -138,6 +139,31 @@ async function sembrarNegocio(
         incluido: incluido ?? false,
       })),
     ),
+  });
+
+  await transaccion.mesa.createMany({
+    data: (MESAS_DE_DEMOSTRACION[negocio.subdominio] ?? []).map(({ numero, token }) => ({
+      id: id(`mesa:${numero}`),
+      negocioId,
+      nombre: `Mesa ${numero}`,
+      tokenResumen: createHash('sha256').update(token).digest('hex'),
+    })),
+    skipDuplicates: true,
+  });
+
+  const existencias =
+    negocio.subdominio === 'dulce-portal'
+      ? [
+          { productoId: productoId('torta-de-chocolate'), cantidad: 12 },
+          { toppingId: id('topping:fresas'), cantidad: 100 },
+        ]
+      : [
+          { productoId: productoId('capuchino'), cantidad: 100 },
+          { toppingId: id('topping:shot'), cantidad: 100 },
+        ];
+  await transaccion.existencia.createMany({
+    data: existencias.map((existencia) => ({ negocioId, ...existencia })),
+    skipDuplicates: true,
   });
 }
 

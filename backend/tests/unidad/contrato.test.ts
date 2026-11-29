@@ -23,6 +23,9 @@ describe('Contrato publicado', () => {
       '/api/v1/temas/paletas',
       '/api/v1/temas/vista-previa',
       '/api/v1/negocios/{subdominio}/carta',
+      '/api/v1/negocios/{subdominio}/mesa',
+      '/api/v1/negocios/{subdominio}/pedidos',
+      '/api/v1/negocios/{subdominio}/pedidos/{id}',
     ]);
   });
 });

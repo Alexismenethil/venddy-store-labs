@@ -14,10 +14,19 @@ import { registroDeSolicitudes } from './compartido/presentacion/registro-de-sol
 import { type ConsultaDeSalud, rutasDeSalud } from './compartido/presentacion/salud.rutas';
 import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/seguridad';
 import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
+import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
+import type { NotificadorDePedidos } from './modulos/pedidos';
+import { crearModuloPedidos } from './modulos/pedidos/pedidos.modulo';
 import { crearModuloPlataforma } from './modulos/plataforma/plataforma.modulo';
 
 export interface DependenciasDeApp {
-  configuracion: OpcionesDeSeguridad & { proxiesConfiables: number; cartaTtlMs: number };
+  configuracion: OpcionesDeSeguridad & {
+    proxiesConfiables: number;
+    cartaTtlMs: number;
+    secretoDeSeguimiento: string;
+    pedidosPorMinutoPorMesa: number;
+  };
+  notificadorDePedidos?: NotificadorDePedidos;
   bitacora: Logger;
   prisma: ClientePrisma;
   contrato: DocumentoOpenApi;
@@ -48,6 +57,18 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     cartaTtlMs: configuracion.cartaTtlMs,
   });
   app.use(catalogo.rutas);
+  const inventario = crearModuloInventario();
+  const pedidos = crearModuloPedidos({
+    prisma,
+    bitacora,
+    negocios: plataforma.buscarNegocio,
+    oferta: catalogo.oferta,
+    existencias: inventario.existencias,
+    secretoDeSeguimiento: configuracion.secretoDeSeguimiento,
+    pedidosPorMinutoPorMesa: configuracion.pedidosPorMinutoPorMesa,
+    notificador: dependencias.notificadorDePedidos,
+  });
+  app.use(pedidos.rutas);
 
   app.use(rutaNoEncontrada);
   app.use(manejadorDeErrores());

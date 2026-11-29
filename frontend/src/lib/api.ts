@@ -17,8 +17,17 @@ export type IdDeTipografia = Esquemas['IdDeTipografia'];
 export type FormaDeFoto = Esquemas['FormaDeFoto'];
 export type EstiloDeFondo = Esquemas['EstiloDeFondo'];
 
+export type SolicitudDePedido = Esquemas['SolicitudDePedido'];
+export type LineaSolicitada = Esquemas['LineaSolicitada'];
+export type LineaRechazada = Esquemas['LineaRechazada'];
+export type PedidoDelComensal = Esquemas['PedidoDelComensal'];
+export type ConfirmacionDePedido = Esquemas['ConfirmacionDePedido'];
+export type MesaDelComensal = Esquemas['MesaDelComensal'];
+
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+const API_PUBLICA = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 const PLAZO_MS = 5000;
+const PLAZO_DE_CONFIRMACION_MS = 10_000;
 
 export class ErrorDeLaApi extends Error {
   constructor(
@@ -48,12 +57,60 @@ export function previsualizarTema(preferencias: PreferenciasDeTema): Promise<Res
   });
 }
 
-async function solicitar<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
-  const respuesta = await fetch(new URL(ruta, API_URL), {
-    ...opciones,
-    cache: 'no-store',
-    signal: AbortSignal.timeout(PLAZO_MS),
+function rutaDeNegocio(subdominio: string): string {
+  return `/api/v1/negocios/${encodeURIComponent(subdominio)}`;
+}
+
+export function verificarMesa(subdominio: string, token: string): Promise<MesaDelComensal> {
+  return solicitar(`${rutaDeNegocio(subdominio)}/mesa`, {
+    headers: { Authorization: `Bearer ${token}` },
   });
+}
+
+export function registrarPedido(
+  subdominio: string,
+  token: string,
+  clave: string,
+  cuerpo: SolicitudDePedido,
+): Promise<ConfirmacionDePedido> {
+  return solicitar(
+    `${rutaDeNegocio(subdominio)}/pedidos`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Idempotency-Key': clave,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(cuerpo),
+    },
+    PLAZO_DE_CONFIRMACION_MS,
+  );
+}
+
+export function consultarPedido(
+  subdominio: string,
+  id: string,
+  seguimiento: string,
+): Promise<PedidoDelComensal> {
+  return solicitar(`${rutaDeNegocio(subdominio)}/pedidos/${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${seguimiento}` },
+  });
+}
+
+async function solicitar<T>(
+  ruta: string,
+  opciones: RequestInit = {},
+  plazoMs = PLAZO_MS,
+): Promise<T> {
+  const respuesta = await fetch(
+    new URL(ruta, typeof window === 'undefined' ? API_URL : API_PUBLICA),
+    {
+      ...opciones,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(plazoMs),
+    },
+  );
   if (!respuesta.ok) {
     throw new ErrorDeLaApi(respuesta.status, await respuesta.json().catch(() => undefined));
   }

@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { Pool } from 'pg';
+import { MESAS_DE_DEMOSTRACION } from '../../prisma/mesas-de-demostracion';
 import { idFijo, SUBDOMINIOS_DE_DEMOSTRACION, sembrar } from '../../prisma/semilla';
 import {
   type ClientePrisma,
@@ -48,6 +50,22 @@ describe('Semilla de demostración', () => {
 
     expect(primera.length).toBeGreaterThan(SUBDOMINIOS_DE_DEMOSTRACION.length);
     expect(await identidades()).toEqual(primera);
+  });
+
+  test('Token guardado como resumen', async () => {
+    await sembrar(prisma);
+    const { rows } = await pool.query<{ subdominio: string; token_resumen: string }>(
+      'select n.subdominio, m.token_resumen from mesas m join negocios n on n.id = m.negocio_id where n.subdominio = any($1)',
+      [SUBDOMINIOS_DE_DEMOSTRACION],
+    );
+    const esperados = Object.entries(MESAS_DE_DEMOSTRACION).flatMap(([subdominio, mesas]) =>
+      mesas.map(({ token }) => ({
+        subdominio,
+        token_resumen: createHash('sha256').update(token).digest('hex'),
+      })),
+    );
+    expect(rows).toEqual(expect.arrayContaining(esperados));
+    expect(rows).toHaveLength(esperados.length);
   });
 
   test('rechaza un subdominio que ya pertenece a otro negocio', async () => {

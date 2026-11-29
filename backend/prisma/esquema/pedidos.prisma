@@ -1,0 +1,90 @@
+enum EstadoDePedido {
+  recibido
+  en_preparacion
+  listo
+  entregado
+  anulado
+
+  @@map("estado_de_pedido")
+}
+
+model Mesa {
+  id           String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId    String  @map("negocio_id") @db.Uuid
+  nombre       String  @db.VarChar(60)
+  tokenResumen String  @map("token_resumen") @db.Char(64)
+  activa       Boolean @default(true)
+
+  negocio Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  pedidos Pedido[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, tokenResumen])
+  @@map("mesas")
+}
+
+model Pedido {
+  id            String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId     String         @map("negocio_id") @db.Uuid
+  mesaId        String         @map("mesa_id") @db.Uuid
+  mesaNombre    String         @map("mesa_nombre") @db.VarChar(60)
+  numero        Int
+  estado        EstadoDePedido @default(recibido)
+  totalCentimos BigInt         @map("total_centimos")
+  recibidoEn    DateTime       @default(now()) @map("recibido_en") @db.Timestamptz(3)
+
+  mesa     Mesa                  @relation(fields: [negocioId, mesaId], references: [negocioId, id], onDelete: Cascade)
+  lineas   LineaDePedido[]
+  claves   ClaveDeIdempotencia[]
+  reservas Reserva[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, numero])
+  @@index([negocioId, mesaId])
+  @@map("pedidos")
+}
+
+model ContadorDePedidos {
+  negocioId String @id @map("negocio_id") @db.Uuid
+  ultimo    Int
+
+  negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@map("contadores_de_pedidos")
+}
+
+model LineaDePedido {
+  negocioId              String @map("negocio_id") @db.Uuid
+  pedidoId               String @map("pedido_id") @db.Uuid
+  indice                 Int
+  productoId             String @map("producto_id") @db.Uuid
+  producto               String @db.VarChar(80)
+  tamanoId               String @map("tamano_id") @db.Uuid
+  tamano                 String @db.VarChar(40)
+  precioUnitarioCentimos BigInt @map("precio_unitario_centimos")
+  cantidad               Int
+  nota                   String @default("") @db.VarChar(140)
+  subtotalCentimos       BigInt @map("subtotal_centimos")
+  sabores                Json   @db.JsonB
+  toppings               Json   @db.JsonB
+
+  pedido Pedido @relation(fields: [negocioId, pedidoId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, pedidoId, indice])
+  @@map("lineas_de_pedido")
+}
+
+model ClaveDeIdempotencia {
+  negocioId String   @map("negocio_id") @db.Uuid
+  clave     String   @db.Uuid
+  huella    String   @db.Char(64)
+  pedidoId  String?  @map("pedido_id") @db.Uuid
+  venceEn   DateTime @map("vence_en") @db.Timestamptz(3)
+
+  negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  pedido  Pedido? @relation(fields: [negocioId, pedidoId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, clave])
+  @@index([negocioId, pedidoId])
+  @@map("claves_de_idempotencia")
+}

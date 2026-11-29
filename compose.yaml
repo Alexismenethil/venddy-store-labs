@@ -28,6 +28,8 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://venddy_app:venddy_app_local_2026@db:5432/venddy
       ORIGEN_WEB: http://localhost:3000
+      SECRETO_DE_SEGUIMIENTO: venddy-seguimiento-local-solo-demostracion
+      PEDIDOS_POR_MINUTO_POR_MESA: 10
     ports:
       - "127.0.0.1:4000:4000"
     depends_on:

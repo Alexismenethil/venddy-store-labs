@@ -18,6 +18,8 @@ tags:
     description: Identidad visual de la carta de cada negocio, con contraste garantizado.
   - name: Carta
     description: Carta pública de cada negocio, identificado por su subdominio.
+  - name: Pedidos
+    description: Mesa QR, registro y seguimiento del pedido del comensal.
 
 paths:
   /salud/en-vivo:
@@ -166,7 +168,130 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/mesa:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Pedidos]
+      operationId: verificarMesa
+      summary: Comprobar la mesa del código QR
+      security: [{ tokenDeMesa: [] }]
+      responses:
+        "200":
+          description: Mesa activa.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MesaDelComensal"
+        "401":
+          $ref: "#/components/responses/MesaNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/pedidos:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags: [Pedidos]
+      operationId: registrarPedido
+      summary: Confirmar y reservar un pedido
+      security: [{ tokenDeMesa: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: UUID único por negocio, vigente 24 horas.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDePedido"
+      responses:
+        "200":
+          description: Réplica de un pedido confirmado con la misma clave y el mismo contenido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmacionDePedido"
+        "201":
+          description: Pedido registrado y reservado.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmacionDePedido"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/MesaNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "409":
+          $ref: "#/components/responses/ClaveReutilizada"
+        "422":
+          $ref: "#/components/responses/PedidoRechazado"
+        "429":
+          $ref: "#/components/responses/LimiteDePedidos"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/pedidos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Pedidos]
+      operationId: consultarPedido
+      summary: Obtener el estado de un pedido con su clave de seguimiento
+      security: [{ claveDeSeguimiento: [] }]
+      responses:
+        "200":
+          description: Pedido del comensal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoDelComensal"
+        "404":
+          $ref: "#/components/responses/PedidoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
+  securitySchemes:
+    tokenDeMesa:
+      type: http
+      scheme: bearer
+      description: Token opaco de la mesa.
+    claveDeSeguimiento:
+      type: http
+      scheme: bearer
+      description: Clave entregada al confirmar el pedido.
+  parameters:
+    NegocioDePedido:
+      name: subdominio
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Subdominio"
+
   headers:
     IdSolicitud:
       description: Identificador de la solicitud; permite rastrearla en la bitácora.
@@ -175,6 +300,139 @@ components:
         maxLength: 128
 
   schemas:
+    MesaDelComensal:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre: { type: string }
+
+    SolicitudDePedido:
+      type: object
+      additionalProperties: false
+      required: [lineas]
+      properties:
+        lineas:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/LineaSolicitada"
+
+    LineaSolicitada:
+      type: object
+      additionalProperties: false
+      required: [productoId, tamanoId, cantidad, saborIds, toppingIds, nota]
+      properties:
+        productoId: { type: string, format: uuid }
+        tamanoId: { type: string, format: uuid }
+        cantidad: { type: integer, minimum: 1, maximum: 20 }
+        saborIds:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uuid }
+        toppingIds:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uuid }
+        nota: { type: string, maxLength: 140 }
+
+    LineaRechazada:
+      type: object
+      additionalProperties: false
+      required: [indice, motivo]
+      properties:
+        indice: { type: integer, minimum: 0 }
+        motivo:
+          type: string
+          enum:
+            [
+              producto-no-disponible,
+              tamano-no-disponible,
+              sabores-fuera-de-rango,
+              opcion-no-disponible,
+              stock-insuficiente,
+            ]
+
+    OpcionDePedido:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+
+    ToppingDelPedido:
+      allOf:
+        - $ref: "#/components/schemas/OpcionDePedido"
+        - type: object
+          required: [precioCentimos, incluido]
+          properties:
+            precioCentimos: { type: integer, minimum: 0 }
+            incluido: { type: boolean }
+
+    LineaDelPedido:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          indice,
+          productoId,
+          producto,
+          tamanoId,
+          tamano,
+          cantidad,
+          nota,
+          precioUnitarioCentimos,
+          subtotalCentimos,
+          sabores,
+          toppings,
+        ]
+      properties:
+        indice: { type: integer, minimum: 0 }
+        productoId: { type: string, format: uuid }
+        producto: { type: string }
+        tamanoId: { type: string, format: uuid }
+        tamano: { type: string }
+        cantidad: { type: integer, minimum: 1, maximum: 20 }
+        nota: { type: string }
+        precioUnitarioCentimos: { type: integer, minimum: 0 }
+        subtotalCentimos: { type: integer, minimum: 0 }
+        sabores:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpcionDePedido"
+        toppings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToppingDelPedido"
+
+    PedidoDelComensal:
+      type: object
+      required: [id, numero, estado, mesa, totalCentimos, recibidoEn, lineas]
+      properties:
+        id: { type: string, format: uuid }
+        numero: { type: integer, minimum: 1 }
+        estado:
+          type: string
+          enum: [recibido, en_preparacion, listo, entregado, anulado]
+        mesa: { type: string }
+        totalCentimos: { type: integer, minimum: 0 }
+        recibidoEn: { type: string, format: date-time }
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineaDelPedido"
+
+    ConfirmacionDePedido:
+      allOf:
+        - $ref: "#/components/schemas/PedidoDelComensal"
+        - type: object
+          required: [seguimiento]
+          properties:
+            seguimiento:
+              type: string
+              pattern: "^[A-Za-z0-9_-]{43}$"
+
     EnVivo:
       type: object
       additionalProperties: false
@@ -234,6 +492,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/DetalleDeCampo"
+
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineaRechazada"
 
     DetalleDeCampo:
       type: object
@@ -563,6 +826,46 @@ components:
           $ref: "#/components/schemas/TemaResuelto"
 
   responses:
+    MesaNoValida:
+      description: Token sin mesa activa (mesa-no-valida).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    ClaveReutilizada:
+      description: Clave de idempotencia ya usada con otro contenido (clave-de-idempotencia-reutilizada).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    PedidoRechazado:
+      description: Una o más líneas no se pueden atender (pedido-rechazado).
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Problema"
+              - required: [lineas]
+
+    LimiteDePedidos:
+      description: Límite de pedidos por mesa o límite general de solicitudes.
+      headers:
+        retry-after:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    PedidoNoEncontrado:
+      description: Pedido inexistente o clave de seguimiento inválida (pedido-no-encontrado).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
     SolicitudInvalida:
       description: La solicitud no cumple el contrato.
       content:

@@ -83,3 +83,45 @@ describe('Carta pública', () => {
     expect(AbortSignal.timeout).toHaveBeenCalledWith(5000);
   });
 });
+
+describe('Pedido QR', () => {
+  test('envía el token y la clave solo en cabeceras', async () => {
+    const fetch = responder({ id: 'pedido-confirmado' }, 201);
+    const { registrarPedido } = await import('@/lib/api');
+    await registrarPedido('dulce-portal', 'token-ficticio', 'clave-ficticia', { lineas: [] });
+    const [url, opciones] = fetch.mock.calls[0] ?? [];
+    expect(new URL(String(url)).pathname).toBe('/api/v1/negocios/dulce-portal/pedidos');
+    expect(String(url)).not.toMatch(/token-ficticio|clave-ficticia/);
+    expect(opciones).toMatchObject({
+      headers: {
+        Authorization: 'Bearer token-ficticio',
+        'Idempotency-Key': 'clave-ficticia',
+        'content-type': 'application/json',
+      },
+    });
+    expect(opciones?.body).toBe('{"lineas":[]}');
+  });
+
+  test.each([409, 422])('mantiene el problema %i devuelto por el envío', async (estado) => {
+    responder({ lineas: [{ indice: 0, motivo: 'stock-insuficiente' }] }, estado);
+    const { registrarPedido } = await import('@/lib/api');
+    await expect(
+      registrarPedido('dulce-portal', 'token', 'clave', { lineas: [] }),
+    ).rejects.toMatchObject({
+      estado,
+      problema: { lineas: [{ indice: 0, motivo: 'stock-insuficiente' }] },
+    });
+  });
+
+  test('confirma con un plazo de diez segundos y usa Bearer en las consultas', async () => {
+    const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
+    const plazo = jest.spyOn(AbortSignal, 'timeout');
+    const { registrarPedido, verificarMesa, consultarPedido } = await import('@/lib/api');
+    await registrarPedido('dulce-portal', 'mesa', 'clave', { lineas: [] });
+    await verificarMesa('dulce-portal', 'mesa');
+    await consultarPedido('dulce-portal', 'pedido', 'seguimiento');
+    expect(plazo.mock.calls).toEqual([[10000], [5000], [5000]]);
+    expect(fetch.mock.calls[1]?.[1]?.headers).toEqual({ Authorization: 'Bearer mesa' });
+    expect(fetch.mock.calls[2]?.[1]?.headers).toEqual({ Authorization: 'Bearer seguimiento' });
+  });
+});

@@ -77,10 +77,11 @@ model Producto {
   visible     Boolean @default(true)
   disponible  Boolean @default(true)
 
-  seccion  Seccion           @relation(fields: [negocioId, seccionId], references: [negocioId, id], onDelete: Cascade)
-  tamanos  Tamano[]
-  sabores  ProductoSabor[]
-  toppings ProductoTopping[]
+  seccion    Seccion           @relation(fields: [negocioId, seccionId], references: [negocioId, id], onDelete: Cascade)
+  tamanos    Tamano[]
+  sabores    ProductoSabor[]
+  toppings   ProductoTopping[]
+  existencia Existencia?
 
   @@unique([negocioId, id])
   @@index([negocioId, seccionId, orden])
@@ -126,8 +127,9 @@ model Topping {
   orden          Int     @default(0)
   disponible     Boolean @default(true)
 
-  negocio   Negocio           @relation(fields: [negocioId], references: [id], onDelete: Cascade)
-  productos ProductoTopping[]
+  negocio    Negocio           @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  productos  ProductoTopping[]
+  existencia Existencia?
 
   @@unique([negocioId, id])
   @@map("toppings")

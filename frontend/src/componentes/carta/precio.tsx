@@ -16,7 +16,9 @@ export function Precio({
   desde?: boolean;
 }) {
   return (
-    <span className={unirClases('whitespace-nowrap font-display tabular-nums', className)}>
+    <span
+      className={unirClases('whitespace-nowrap font-display lining-nums tabular-nums', className)}
+    >
       {(desde ? 'Desde ' : '') + formatearSoles(centimos)}
     </span>
   );

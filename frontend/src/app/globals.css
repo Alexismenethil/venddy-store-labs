@@ -2,6 +2,37 @@
 
 @theme {
   --color-*: initial;
+  --color-noche: #000;
+  --color-luz: #fff;
+
+  --text-sello: 0.625rem;
+  --text-sello--line-height: 1.2;
+  --text-menudo: 0.6875rem;
+  --text-menudo--line-height: 1.35;
+  --text-nota: 0.75rem;
+  --text-nota--line-height: 1.45;
+  --text-apoyo: 0.8125rem;
+  --text-apoyo--line-height: 1.5;
+  --text-lectura: 0.9375rem;
+  --text-lectura--line-height: 1.6;
+  --text-realce: 1.0625rem;
+  --text-realce--line-height: 1.4;
+  --text-voz: 1.1875rem;
+  --text-voz--line-height: 1.2;
+  --text-cifra: 1.3125rem;
+  --text-cifra--line-height: 1.15;
+  --text-tema: 1.5rem;
+  --text-tema--line-height: 1.1;
+  --text-total: 1.875rem;
+  --text-total--line-height: 1;
+
+  --spacing-margen: clamp(1.25rem, 5vw, 5rem);
+  --spacing-seccion: clamp(3.5rem, 9vw, 7.5rem);
+  --spacing-bloque: clamp(2rem, 5vw, 4rem);
+
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-liquido: cubic-bezier(0.34, 1.42, 0.5, 1);
+  --ease-hoja: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -15,9 +46,20 @@
   --color-marca-texto: var(--tema-marca-texto);
   --color-acento: var(--tema-acento);
   --color-sobre-acento: var(--tema-sobre-acento);
+  --color-hilo: color-mix(in oklab, var(--tema-acento) 45%, var(--tema-fondo));
   --font-display: var(--tema-display);
   --font-texto: var(--tema-texto);
   --radius-foto: var(--tema-radio-foto);
+  --shadow-suave:
+    0 1px 2px color-mix(in srgb, var(--sombra) 5%, transparent),
+    0 8px 24px -14px color-mix(in srgb, var(--sombra) 20%, transparent);
+  --shadow-media:
+    0 2px 4px color-mix(in srgb, var(--sombra) 6%, transparent),
+    0 16px 40px -20px color-mix(in srgb, var(--sombra) 28%, transparent);
+  --shadow-flotante:
+    inset 0 1px 0 color-mix(in srgb, var(--tema-superficie) 70%, transparent),
+    0 14px 34px -18px color-mix(in srgb, var(--sombra) 50%, transparent);
+  --shadow-hoja: 0 -26px 70px -24px color-mix(in srgb, var(--sombra) 32%, transparent);
 }
 
 :root {
@@ -36,6 +78,17 @@
   --tema-radio-foto: 9999px 9999px 0 0;
   --tema-grano: none;
   --tema-velo: 0;
+  --sombra: color-mix(in oklab, var(--tema-fondo) 22%, #000);
+}
+
+/* Las sombras toman la temperatura del papel de cada negocio. */
+[data-tema] {
+  --sombra: color-mix(in oklab, var(--tema-fondo) 22%, #000);
+}
+
+html {
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -43,6 +96,211 @@ body {
   color: var(--tema-tinta);
   font-family: var(--tema-texto);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.012em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@utility rotulo {
+  display: inline-block;
+  font-family: var(--tema-texto);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+/* Hilo con un rombo al medio: cierra la portada y separa totales. */
+@utility filete {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--tema-acento) 45%, var(--tema-fondo)) 22%,
+    color-mix(in oklab, var(--tema-acento) 45%, var(--tema-fondo)) 78%,
+    transparent
+  );
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    background: var(--tema-acento);
+  }
+}
+
+@utility cristal {
+  background: color-mix(in srgb, var(--tema-superficie) 84%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cristal {
+    background: var(--tema-superficie);
+  }
+}
+
+@utility sin-barra {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility difumina-derecha {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+
+/* Un icono chico con 44 px de zona táctil. */
+@utility toque {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
+/* El número de la sección como marca de agua: va en CSS para no ser texto. */
+@utility cifra-de-agua {
+  &::before {
+    content: attr(data-numero);
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    z-index: -1;
+    font-family: var(--tema-display);
+    font-size: 11rem;
+    font-weight: 600;
+    line-height: 1;
+    color: color-mix(in oklab, var(--tema-tinta) 4%, transparent);
+    pointer-events: none;
+  }
+
+  @media (width < 40rem) {
+    &::before {
+      content: none;
+    }
+  }
+}
+
+@utility resplandor {
+  background-image: radial-gradient(
+    ellipse 60% 70% at 50% 0%,
+    color-mix(in oklab, var(--tema-acento) 13%, transparent),
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @supports (animation-timeline: view()) {
+    .aparecer {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  .hoja {
+    transition:
+      translate 0.42s var(--ease-hoja),
+      opacity 0.25s ease;
+  }
+
+  .hoja::backdrop {
+    transition:
+      background-color 0.3s ease,
+      backdrop-filter 0.3s ease;
+  }
+
+  @starting-style {
+    .hoja[open] {
+      translate: 0 100%;
+    }
+
+    .hoja[open]::backdrop {
+      background-color: transparent;
+      backdrop-filter: blur(0);
+    }
+  }
+
+  @media (width >= 40rem) {
+    @starting-style {
+      .hoja[open] {
+        translate: 0 1.25rem;
+        opacity: 0;
+      }
+    }
+  }
+
+  .entra {
+    transition:
+      translate 0.42s var(--ease-liquido),
+      opacity 0.3s ease,
+      scale 0.3s var(--ease-liquido);
+  }
+
+  @starting-style {
+    .entra {
+      translate: 0 2rem;
+      opacity: 0;
+    }
+  }
+
+  .cambia {
+    animation: cambia 0.35s var(--ease-liquido);
+  }
+
+  .latido {
+    animation: latido 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes cambia {
+  from {
+    opacity: 0.4;
+    translate: 0 0.35rem;
+  }
+}
+
+@keyframes latido {
+  50% {
+    opacity: 0.35;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,46 @@
+model Existencia {
+  id         String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId  String  @map("negocio_id") @db.Uuid
+  productoId String? @map("producto_id") @db.Uuid
+  toppingId  String? @map("topping_id") @db.Uuid
+  cantidad   Int
+
+  producto    Producto?                @relation(fields: [negocioId, productoId], references: [negocioId, id], onDelete: NoAction)
+  topping     Topping?                 @relation(fields: [negocioId, toppingId], references: [negocioId, id], onDelete: NoAction)
+  negocio     Negocio                  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  movimientos MovimientoDeExistencia[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, productoId])
+  @@unique([negocioId, toppingId])
+  @@map("existencias")
+}
+
+model Reserva {
+  id        String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId String @map("negocio_id") @db.Uuid
+  pedidoId  String @map("pedido_id") @db.Uuid
+
+  pedido      Pedido                   @relation(fields: [negocioId, pedidoId], references: [negocioId, id], onDelete: Cascade)
+  movimientos MovimientoDeExistencia[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, pedidoId])
+  @@map("reservas")
+}
+
+model MovimientoDeExistencia {
+  id           String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId    String @map("negocio_id") @db.Uuid
+  reservaId    String @map("reserva_id") @db.Uuid
+  existenciaId String @map("existencia_id") @db.Uuid
+  cantidad     Int
+  motivo       String @default("reserva") @db.VarChar(24)
+
+  reserva    Reserva    @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Cascade)
+  existencia Existencia @relation(fields: [negocioId, existenciaId], references: [negocioId, id], onDelete: NoAction)
+
+  @@unique([negocioId, reservaId, existenciaId])
+  @@index([negocioId, existenciaId])
+  @@map("movimientos_de_existencia")
+}

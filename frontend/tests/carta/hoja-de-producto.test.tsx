@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HojaDeProducto } from '@/componentes/carta/hoja-de-producto';
 import { producto, tamano } from '../ayuda/productos';
 
@@ -45,8 +46,43 @@ test('Hoja con variantes', () => {
     'S/ 2.00',
     'Disponible',
   ]) {
-    expect(hoja.getByText(texto)).toBeInTheDocument();
+    expect(hoja.getAllByText(texto)[0]).toBeInTheDocument();
   }
   for (const { nombre } of copa.sabores) expect(hoja.getByText(nombre)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Cerrar producto', hidden: true })).toBeInTheDocument();
+});
+
+const copaConSabores = producto({
+  nombre: 'Copa Oreo',
+  tamanos: [{ ...tamano(1300), nombre: '2 sabores', saboresMaximos: 2 }],
+  sabores: ['Fresa', 'Lúcuma', 'Vainilla'].map((nombre) => ({
+    id: nombre,
+    nombre,
+    foto: null,
+    disponible: true,
+  })),
+  toppings: [
+    { id: 'fudge', nombre: 'Fudge', precioCentimos: 200, incluido: false, disponible: true },
+  ],
+});
+
+test('Total de la hoja', async () => {
+  const usuario = userEvent.setup();
+  render(<HojaDeProducto producto={copaConSabores} alCerrar={jest.fn()} alAgregar={jest.fn()} />);
+  for (const nombre of ['Fresa', 'Lúcuma', /Fudge/]) {
+    await usuario.click(screen.getByRole('checkbox', { name: nombre, hidden: true }));
+  }
+  await usuario.click(screen.getByRole('button', { name: 'Aumentar cantidad', hidden: true }));
+  expect(screen.getByText('S/ 30.00')).toBeInTheDocument();
+});
+
+test('Sabores requeridos', async () => {
+  const usuario = userEvent.setup();
+  render(<HojaDeProducto producto={copaConSabores} alCerrar={jest.fn()} alAgregar={jest.fn()} />);
+  const boton = screen.getByRole('button', { name: 'Agregar al pedido', hidden: true });
+  expect(boton).toBeDisabled();
+  await usuario.click(screen.getByRole('checkbox', { name: 'Fresa', hidden: true }));
+  await usuario.click(screen.getByRole('checkbox', { name: 'Lúcuma', hidden: true }));
+  expect(boton).toBeEnabled();
+  expect(screen.getByRole('checkbox', { name: 'Vainilla', hidden: true })).toBeDisabled();
 });

@@ -32,6 +32,7 @@ describe('Configuración validada al iniciar', () => {
 
     expect(configuracion.entorno).toBe('development');
     expect(configuracion.puerto).toBe(4000);
+    expect(configuracion.pedidosPorMinutoPorMesa).toBe(10);
     expect(configuracion.origenWeb).toBe('http://localhost:3000');
   });
 
@@ -44,10 +45,24 @@ describe('Configuración validada al iniciar', () => {
     expect(() => leer('20001')).toThrow('CARTA_TTL_MS');
   });
 
+  test('Secreto de seguimiento en producción', () => {
+    for (const SECRETO_DE_SEGUIMIENTO of [undefined, 'secreto-incompleto']) {
+      const leer = () =>
+        leerConfiguracion({
+          NODE_ENV: 'production',
+          DATABASE_URL: URL_VALIDA,
+          SECRETO_DE_SEGUIMIENTO,
+        });
+      expect(leer).toThrow('SECRETO_DE_SEGUIMIENTO');
+      expect(leer).not.toThrow('secreto-incompleto');
+    }
+  });
+
   test('convierte los valores numéricos del entorno', () => {
     const configuracion = leerConfiguracion({
       NODE_ENV: 'production',
       DATABASE_URL: URL_VALIDA,
+      SECRETO_DE_SEGUIMIENTO: 'secreto-ficticio-para-pruebas-solamente',
       PORT: '8080',
       LIMITE_POR_MINUTO: '120',
       PROXIES_CONFIABLES: '1',

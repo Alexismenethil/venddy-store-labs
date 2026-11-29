@@ -15,7 +15,7 @@ test('Cerrar la hoja con Escape', async ({ page }) => {
   const { hoja, tarjeta } = await elegirCopa(page);
   await expect(hoja.getByRole('heading', { name: 'Tamaños' })).toBeVisible();
   await expect(hoja.getByRole('heading', { name: 'Sabores' })).toBeVisible();
-  await expect(hoja.getByRole('heading', { name: 'Toppings' })).toBeVisible();
+  await expect(hoja.getByRole('heading', { name: 'Extras' })).toBeVisible();
   await expect(hoja.getByRole('button', { name: 'Cerrar producto' })).toBeFocused();
 
   await page.keyboard.press('Escape');

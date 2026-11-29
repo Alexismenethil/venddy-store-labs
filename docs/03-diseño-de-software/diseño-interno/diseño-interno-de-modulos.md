@@ -16,44 +16,48 @@
 
 Primero se reconoce un intento existente. Para un pedido nuevo se releen precios/stock y se validan todas las líneas antes de escribir. Pedido y reserva se conservan juntos. El fallo del aviso no deshace un registro confirmado. El cobro es otro caso de uso de Caja.
 
-En la demostración, `RepositorioPedidosMemoria` coordina con `RepositorioProductosMemoria` sin suspender la operación entre validar y escribir. Esa atomicidad es local a una instancia JavaScript. Un adaptador PostgreSQL deberá garantizar transacción, restricciones y concurrencia reales.
+En PostgreSQL, la unidad de trabajo fija el contexto de negocio y comparte una única transacción entre Pedidos, Catálogo e Inventario. Las restricciones y los bloqueos de fila protegen la reserva y el número correlativo ante solicitudes simultáneas.
 
 El pedido pasa por recibido, en preparación, listo y entregado; en la demostración solo se cancela desde recibido y no devuelve stock. La anulación completa es RF-14.
 
-## Módulo en el backend
+## Módulos en el backend
 
 ```text
-src/modules/pedidos/
-├── dominio/           Pedido, estados y contratos
-├── aplicacion/        Registrar y anular pedido; cambiar preparación
-├── infraestructura/   Repositorio Prisma y aviso Socket.IO
-├── presentacion/      Controlador y rutas /api/v1/pedidos
-├── pedidos.module.ts  Raíz de composición del módulo
-└── index.ts           API pública para otros módulos
+backend/src/modulos/
+├── catalogo/          Oferta vigente de los productos de la carta
+├── inventario/
+│   ├── aplicacion/    Contrato de reserva de existencias
+│   ├── infraestructura/  Descuento, reserva y movimientos en Prisma
+│   └── index.ts       Contrato que usa Pedidos
+└── pedidos/
+    ├── dominio/       Mesa, pedido, líneas e importes
+    ├── aplicacion/    Verificar mesa, registrar y consultar pedido
+    ├── infraestructura/  Repositorios Prisma, firma HMAC y aviso en bitácora
+    ├── presentacion/  Rutas QR y límite por mesa
+    ├── pedidos.modulo.ts
+    └── index.ts
 ```
 
-[Dependencias permitidas](../../02-arquitectura-software/enfoque-aquitectonico.md). Los otros módulos usan solo `index.ts`.
+[Dependencias permitidas](../../02-arquitectura-software/enfoque-aquitectonico.md).
 
-| Paso | Capa | `POST /api/v1/pedidos` |
+| Paso | Capa | Registro del pedido por QR |
 |---|---|---|
-| 1 | Presentación | Resuelve el negocio; valida entrada, token de mesa y clave de idempotencia. |
-| 2 | Aplicación | `RegistrarPedidoCasoUso` abre la unidad de trabajo. |
-| 3 | Infraestructura | Busca la clave: mismo contenido devuelve el pedido anterior; otro contenido se rechaza. |
-| 4 | Aplicación | Pide precios a Catálogo y reserva stock en Inventario por sus contratos. |
-| 5 | Dominio | `Pedido` valida líneas y calcula el total en céntimos. |
-| 6 | Infraestructura | Guarda pedido, líneas, clave y tickets; confirma la transacción. |
-| 7 | Aplicación | Avisa a cocina después de confirmar; un fallo no deshace el pedido. |
-| 8 | Presentación | Responde `201`, o `200` si era un reintento. |
+| 1 | Presentación | Valida el cuerpo y la clave de idempotencia, resume el token y aplica el límite por mesa. |
+| 2 | Aplicación | Resuelve el negocio y abre su unidad de trabajo. Comprueba la mesa y reclama la clave. |
+| 3 | Aplicación | Devuelve el intento confirmado si coincide con el contenido. Una huella distinta produce 409. |
+| 4 | Dominio | Valida las líneas con la oferta vigente de Catálogo y calcula el importe en céntimos. |
+| 5 | Infraestructura | Inventario descuenta con una condición de stock suficiente y ordena las escrituras por existencia. |
+| 6 | Infraestructura | Guarda número, pedido, líneas, clave, reserva y movimientos en la misma transacción. |
+| 7 | Aplicación | Emite el aviso al confirmar. Un fallo del canal se registra en la bitácora y conserva el pedido. |
+| 8 | Presentación | Responde 201 para un registro nuevo y 200 para un reintento confirmado. Ambas respuestas incluyen la clave de seguimiento. |
 
-| Ruta crítica | Actor | Respuestas |
+| Ruta | Actor | Respuestas de negocio |
 |---|---|---|
 | `GET /api/v1/negocios/{subdominio}/carta` | Público | 200, 304, 404 |
-| `POST /api/v1/pedidos` | Comensal con token de mesa | 201, 200, 409, 422, 429 |
-| `GET /api/v1/pedidos/:id` | Comensal del pedido | 200, 404 |
-| `PATCH /api/v1/pedidos/:id/estado` | Preparación | 200, 403, 409 |
-| `POST /api/v1/pedidos/:id/cobro` | Caja | 201, 403, 409 |
-| `POST /api/v1/pedidos/:id/anulacion` | Caja | 200, 403, 409 |
+| `GET /api/v1/negocios/{subdominio}/mesa` | Comensal con token de mesa | 200, 401, 404 |
+| `POST /api/v1/negocios/{subdominio}/pedidos` | Comensal con token de mesa y clave de idempotencia | 200, 201, 400, 401, 404, 409, 422, 429 |
+| `GET /api/v1/negocios/{subdominio}/pedidos/{id}` | Comensal con clave de seguimiento | 200, 404 |
 
-409: clave usada con otro contenido o estado no permitido. 422: datos rechazados o sin stock. 429: límite de pedidos.
+Las comandas y los cambios de preparación se incorporan en el avance 6. El cobro y la anulación quedan para el avance 7.
 
 [Patrones](patrones-de-diseño.md) · [SOLID](principios-de-diseño.md) · [C4](../../04-modelo-c4/Nivel4-DiagramadeCodigo.md).

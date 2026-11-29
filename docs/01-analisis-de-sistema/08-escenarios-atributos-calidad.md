@@ -24,8 +24,8 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 |---|---|---|
 | EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en PostgreSQL (carta) |
 | EQ02 | Pruebas por rol y operación. | Por validar |
-| EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en memoria |
-| EQ04 | k6 con un umbral por operación; Lighthouse móvil. | Medido para la carta; resto por validar |
+| EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en PostgreSQL |
+| EQ04 | k6 con un umbral por operación; Lighthouse móvil. | Medidos la lectura de carta, su LCP y la confirmación de pedidos. |
 | EQ05 | Prueba de dependencias, `git diff --stat` y conteo de líneas. | Medido en el demo |
 | EQ06 | Mismas pruebas en el entorno objetivo antes de publicar. | Por validar |
 | EQ07 | Monitor externo cada 5 min; simulacro de caída. | Por validar |
@@ -72,3 +72,20 @@ Medición móvil del 28/11/2026 con la compilación de producción de Next.js 16
 | Café Alameda | 1822 / 1775 / 1805 | 1805 ms | 100/100 |
 
 En el ensayo diagnóstico con la simulación de Lighthouse y Chrome 158, las medianas de LCP fueron 3062 ms para Dulce Portal y 2908 ms para Café Alameda. Los ensayos de integración continua usan la limitación aplicada durante la navegación para medir la presentación de la carta en el navegador.
+
+### Avance 4 · Pedido por QR
+
+Verificación móvil del 28/11/2026 con la compilación de producción de Next.js 16.4.6, Node.js 26.13.1 y PostgreSQL 18.7. Lighthouse 13.6.0 y Chromium 159 aplicaron la misma limitación móvil de red y CPU que en el avance 3. Se ejecutaron tres corridas por carta. La revisión local parte del commit `70ee030` y su huella SHA-256 empieza en `b5795323eead3161`.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2191 / 2117 / 2140 | 2140 ms | 100/100 |
+| Café Alameda | 2043 / 1975 / 1635 | 1975 ms | 100/100 |
+
+Ensayo del 28/11/2026 con k6 2.4.0 en macOS ARM64. La API de la misma revisión se compiló en Docker con Node.js 26.13.1 y corrió con 0,5 CPU y 512 MiB, usando PostgreSQL 18.7 con la semilla en una base de pruebas nueva. Imagen `a314ce126f38`. Para alcanzar el perfil se usaron 4000 solicitudes por mesa y 12 000 por IP por minuto, con nivel de bitácora `warn`. El ensayo aplicó 16 confirmaciones por minuto y 20 seguimientos por segundo durante dos minutos, seguidos por la ráfaga de reintentos.
+
+| Escenario | Medición | Resultado |
+|---|---|---|
+| EQ03 | 1000 solicitudes con la misma clave en la ráfaga | Un pedido, una reserva, un movimiento de −1, cero claves pendientes y cero existencias negativas. |
+| EQ03 | Dos mesas disputan la última unidad en tres ejecuciones consecutivas | Cada ejecución obtuvo un 201 y un 422 por stock insuficiente. La existencia quedó en cero. |
+| EQ04 | Confirmación de 33 pedidos y 2400 consultas de seguimiento | p95 de confirmar de 34,71 ms frente al límite de 1000 ms. Cero errores y cero iteraciones descartadas. |

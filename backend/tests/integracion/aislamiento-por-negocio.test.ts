@@ -48,7 +48,20 @@ describe('RLS forzado en los datos de negocio', () => {
       order by c.relname`);
 
     expect(rows.map(({ tabla }) => tabla)).toEqual(
-      expect.arrayContaining(['productos', 'secciones', 'tamanos', 'temas_de_carta']),
+      expect.arrayContaining([
+        'productos',
+        'secciones',
+        'tamanos',
+        'temas_de_carta',
+        'mesas',
+        'pedidos',
+        'contadores_de_pedidos',
+        'lineas_de_pedido',
+        'claves_de_idempotencia',
+        'existencias',
+        'reservas',
+        'movimientos_de_existencia',
+      ]),
     );
     expect(
       rows.filter((fila) => !fila.habilitada || !fila.forzada || fila.politicas === 0),

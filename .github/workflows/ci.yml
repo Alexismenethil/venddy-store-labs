@@ -94,6 +94,9 @@ jobs:
       NEXT_TELEMETRY_DISABLED: 1
       API_URL: http://127.0.0.1:4000
       DOMINIO_RAIZ: localhost
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      SECRETO_DE_SEGUIMIENTO: venddy-seguimiento-local-solo-demostracion
+      PEDIDOS_POR_MINUTO_POR_MESA: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

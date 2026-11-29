@@ -106,10 +106,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/mesa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Comprobar la mesa del código QR */
+        get: operations["verificarMesa"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirmar y reservar un pedido */
+        post: operations["registrarPedido"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Obtener el estado de un pedido con su clave de seguimiento */
+        get: operations["consultarPedido"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MesaDelComensal: {
+            nombre: string;
+        };
+        SolicitudDePedido: {
+            lineas: components["schemas"]["LineaSolicitada"][];
+        };
+        LineaSolicitada: {
+            /** Format: uuid */
+            productoId: string;
+            /** Format: uuid */
+            tamanoId: string;
+            cantidad: number;
+            saborIds: string[];
+            toppingIds: string[];
+            nota: string;
+        };
+        LineaRechazada: {
+            indice: number;
+            /** @enum {string} */
+            motivo: "producto-no-disponible" | "tamano-no-disponible" | "sabores-fuera-de-rango" | "opcion-no-disponible" | "stock-insuficiente";
+        };
+        OpcionDePedido: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+        };
+        ToppingDelPedido: components["schemas"]["OpcionDePedido"] & {
+            precioCentimos: number;
+            incluido: boolean;
+        };
+        LineaDelPedido: {
+            indice: number;
+            /** Format: uuid */
+            productoId: string;
+            producto: string;
+            /** Format: uuid */
+            tamanoId: string;
+            tamano: string;
+            cantidad: number;
+            nota: string;
+            precioUnitarioCentimos: number;
+            subtotalCentimos: number;
+            sabores: components["schemas"]["OpcionDePedido"][];
+            toppings: components["schemas"]["ToppingDelPedido"][];
+        };
+        PedidoDelComensal: {
+            /** Format: uuid */
+            id: string;
+            numero: number;
+            /** @enum {string} */
+            estado: "recibido" | "en_preparacion" | "listo" | "entregado" | "anulado";
+            mesa: string;
+            totalCentimos: number;
+            /** Format: date-time */
+            recibidoEn: string;
+            lineas: components["schemas"]["LineaDelPedido"][];
+        };
+        ConfirmacionDePedido: components["schemas"]["PedidoDelComensal"] & {
+            seguimiento: string;
+        };
         EnVivo: {
             /** @constant */
             estado: "en-vivo";
@@ -139,6 +257,7 @@ export interface components {
             codigo: string;
             idSolicitud: string;
             errores?: components["schemas"]["DetalleDeCampo"][];
+            lineas?: components["schemas"]["LineaRechazada"][];
         };
         DetalleDeCampo: {
             /** @example /query/desconocido */
@@ -275,6 +394,52 @@ export interface components {
         };
     };
     responses: {
+        /** @description Token sin mesa activa (mesa-no-valida). */
+        MesaNoValida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Clave de idempotencia ya usada con otro contenido (clave-de-idempotencia-reutilizada). */
+        ClaveReutilizada: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Una o más líneas no se pueden atender (pedido-rechazado). */
+        PedidoRechazado: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"] & unknown;
+            };
+        };
+        /** @description Límite de pedidos por mesa o límite general de solicitudes. */
+        LimiteDePedidos: {
+            headers: {
+                "retry-after"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Pedido inexistente o clave de seguimiento inválida (pedido-no-encontrado). */
+        PedidoNoEncontrado: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
         /** @description La solicitud no cumple el contrato. */
         SolicitudInvalida: {
             headers: {
@@ -323,7 +488,9 @@ export interface components {
             };
         };
     };
-    parameters: never;
+    parameters: {
+        NegocioDePedido: components["schemas"]["Subdominio"];
+    };
     requestBodies: never;
     headers: {
         /** @description Identificador de la solicitud; permite rastrearla en la bitácora. */
@@ -468,6 +635,104 @@ export interface operations {
             };
             400: components["responses"]["SolicitudInvalida"];
             404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    verificarMesa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mesa activa. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MesaDelComensal"];
+                };
+            };
+            401: components["responses"]["MesaNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    registrarPedido: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID único por negocio, vigente 24 horas. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDePedido"];
+            };
+        };
+        responses: {
+            /** @description Réplica de un pedido confirmado con la misma clave y el mismo contenido. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmacionDePedido"];
+                };
+            };
+            /** @description Pedido registrado y reservado. */
+            201: {
+                headers: {
+                    Location: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmacionDePedido"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["MesaNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            409: components["responses"]["ClaveReutilizada"];
+            422: components["responses"]["PedidoRechazado"];
+            429: components["responses"]["LimiteDePedidos"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarPedido: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedido del comensal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDelComensal"];
+                };
+            };
+            404: components["responses"]["PedidoNoEncontrado"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };
