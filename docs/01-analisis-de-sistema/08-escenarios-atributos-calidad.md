@@ -22,10 +22,10 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 
 | Escenario | Verificación | Estado |
 |---|---|---|
-| EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Por validar |
+| EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en PostgreSQL (carta) |
 | EQ02 | Pruebas por rol y operación. | Por validar |
 | EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en memoria |
-| EQ04 | k6 con un umbral por operación; Lighthouse móvil. | Por validar |
+| EQ04 | k6 con un umbral por operación; Lighthouse móvil. | Medido para la carta; resto por validar |
 | EQ05 | Prueba de dependencias, `git diff --stat` y conteo de líneas. | Medido en el demo |
 | EQ06 | Mismas pruebas en el entorno objetivo antes de publicar. | Por validar |
 | EQ07 | Monitor externo cada 5 min; simulacro de caída. | Por validar |
@@ -52,3 +52,14 @@ Demo Angular en memoria, Node 22, base `714655f`, 31/10/2026. No mide PostgreSQL
 | EQ05 | Imports del núcleo | 0 externos; 6 de 6 imports prohibidos detectados. |
 | EQ05 | Cambiar `NotificadorConsola` por `NotificadorTiempoReal` | 1 archivo (`app.config.ts`); 0 del núcleo; build aprobado. |
 | EQ05 | Archivo más grande | 207 líneas; el demo no tiene rutas. |
+
+Medición del 28/11/2026 con la API Express, PostgreSQL 18.7 en Docker y Node 26.13.1. El ensayo se hizo antes de registrar el código y la semilla del commit `bad9005`. El entorno usó `compose.yaml` y `backend/tests/carga/compose.ensayo.yaml`, con un volumen nuevo, la API a 0,5 CPU y 512 MB y `LIMITE_POR_MINUTO=2400`. k6 2.4.0 corrió en el anfitrión con `backend/tests/carga/carta.k6.js`, después de una consulta de calentamiento por negocio.
+
+| Escenario | Medición | Resultado |
+|---|---|---|
+| EQ01 | Catálogo de PostgreSQL: tablas con `negocio_id` | 8 de 8 con RLS habilitado y forzado y una política. |
+| EQ01 | Rol de aplicación sin contexto y con el contexto de otro negocio | 0 filas visibles; el cambio cruzado afecta 0 filas; la creación cruzada se rechaza. |
+| EQ04 | Carta con caché de 20 s: 32 consultas/s durante 2 min (3841 consultas) | p95 11,48 ms; máximo 68 ms; 0 % de errores; 0 iteraciones descartadas; memoria máxima 86,5 MiB. |
+| EQ04 | Carta sin caché (`CARTA_TTL_MS=0`) en el mismo entorno | p95 12,81 ms; máximo 157 ms; 0 % de errores; 0 iteraciones descartadas; memoria máxima 88,1 MiB; CPU media 18,2 % frente a 14,1 % con caché. |
+| EQ04 | Plan de la lectura de productos con `EXPLAIN (ANALYZE, BUFFERS)` y el rol de aplicación | Recorre `productos_negocio_id_seccion_id_orden_idx`; RLS queda como filtro de una sola vez y solo se ordena por `id` dentro de cada orden; 0,107 ms y 11 búferes en memoria. |
+| EQ04 | Primera consulta tras crear el contenedor | 0,58 s. Sin calentamiento y con 20 usuarios virtuales preasignados, k6 descartó 4 iteraciones. |

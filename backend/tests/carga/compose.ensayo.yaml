@@ -1,0 +1,5 @@
+services:
+  api:
+    environment:
+      LIMITE_POR_MINUTO: "2400"
+      CARTA_TTL_MS: ${CARTA_TTL_MS:-20000}
