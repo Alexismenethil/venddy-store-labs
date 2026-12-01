@@ -25,12 +25,12 @@ Dar al personal un ingreso con PIN y un panel en la web de su negocio, con el mi
 - **THEN** muestra el ingreso y borra la sesión guardada
 
 ### Requirement: Panel según el rol
-El panel SHALL mostrar solo las secciones permitidas por el rol: Cocina, Mesas, Personal y Estaciones para el administrador, y Cocina para preparación, que entra directo a ella. Caja MUST NOT ver ninguna de estas secciones.
+El panel SHALL mostrar solo las secciones permitidas por el rol: Cocina, Caja, Mesas, Personal y Estaciones para el administrador; Cocina para preparación y Caja para caja, que entran directo a su vista. Ningún rol MUST ver una sección que su permiso no cubre.
 
 #### Scenario: Panel según el rol
 - **GIVEN** Luis con rol `caja` y Ana con rol `administrador`
 - **WHEN** cada uno entra al panel
-- **THEN** Ana ve Cocina, Mesas, Personal y Estaciones, y Luis no ve ninguna de ellas
+- **THEN** Ana ve Cocina, Caja, Mesas, Personal y Estaciones, y Luis entra directo a la vista Caja sin ver las demás
 
 #### Scenario: Preparación entra a la cocina
 - **GIVEN** María con rol `preparacion`
