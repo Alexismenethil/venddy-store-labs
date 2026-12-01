@@ -102,3 +102,15 @@ export const IconoDevolver = (props: Props) => (
     <path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 6 6v3" />
   </Trazo>
 );
+
+export const IconoCaja = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M4 5h16v5H4zM3 10h18v10H3zM9 15h6M7 3h10" />
+  </Trazo>
+);
+
+export const IconoNota = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6m-6 4h3" />
+  </Trazo>
+);

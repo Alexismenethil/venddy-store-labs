@@ -197,3 +197,36 @@ test('Cocina usa Bearer y conserva los nombres de las rutas', async () => {
     ['/cocina/pedidos/uno/entrega', 'POST', 'Bearer sesion', 'no-store'],
   ]);
 });
+
+test('El reintento de caja conserva Idempotency-Key en la cabecera', async () => {
+  const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
+  const { cobrarCuenta, consultarCuentas } = await import('@/lib/api-de-caja');
+  const solicitud = {
+    pedidoIds: ['uno'],
+    totalCentimos: 1200,
+    pagos: [{ medio: 'yape' as const, montoCentimos: 1200 }],
+  };
+  await consultarCuentas('dulce-portal', 'sesion-ficticia');
+  await cobrarCuenta('dulce-portal', 'sesion-ficticia', 'clave-ficticia', solicitud);
+  await cobrarCuenta('dulce-portal', 'sesion-ficticia', 'clave-ficticia', solicitud);
+  expect(
+    fetch.mock.calls.slice(1).map(([url, init]) => {
+      const cabeceras = new Headers(init?.headers);
+      return [
+        new URL(String(url)).pathname,
+        cabeceras.get('authorization'),
+        cabeceras.get('idempotency-key'),
+        init?.cache,
+        init?.body,
+      ];
+    }),
+  ).toEqual(
+    Array.from({ length: 2 }, () => [
+      '/api/v1/negocios/dulce-portal/caja/cobros',
+      'Bearer sesion-ficticia',
+      'clave-ficticia',
+      'no-store',
+      JSON.stringify(solicitud),
+    ]),
+  );
+});

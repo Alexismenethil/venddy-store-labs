@@ -163,3 +163,18 @@ test('Estación nueva sin reconectar', async () => {
   expect(await aviso).toMatchObject({ comandaId: pedido.cocina });
   expect(jorge.id).toBe(conexion);
 });
+
+test('Aviso al anular un pedido', async () => {
+  const maria = await conectar(await local.token(local.maria));
+  const pedido = await local.pedido(false);
+  const aviso = evento(maria, 'comanda:actualizada');
+  const res = await local
+    .autorizar('post', `/pedidos/${pedido.id}/anulacion`, await local.token(local.luis))
+    .send({ motivo: 'El cliente se retiró' });
+  expect(res.status).toBe(200);
+  expect(await aviso).toMatchObject({
+    comandaId: pedido.cocina,
+    pedidoId: pedido.id,
+    estado: 'anulada',
+  });
+});

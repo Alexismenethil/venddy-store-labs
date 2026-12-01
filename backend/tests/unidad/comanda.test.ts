@@ -28,3 +28,11 @@ test('elige la estación activa de menor orden', () => {
     ])?.id,
   ).toBe('primera');
 });
+
+test('ignora las comandas anuladas al recalcular', () => {
+  const anulada = { estado: 'anulada', vistaEn: new Date() } as const;
+  expect(estadoDelPedido([anulada, { estado: 'lista', vistaEn: null }], 'en_preparacion')).toBe(
+    'listo',
+  );
+  expect(estadoDelPedido([anulada], 'en_preparacion')).toBe('anulado');
+});

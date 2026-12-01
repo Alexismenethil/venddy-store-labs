@@ -168,3 +168,13 @@ test('Estado al reconectar', async () => {
   await act(async () => window.dispatchEvent(new Event('online')));
   expect(consultarPedido).toHaveBeenCalledWith(SUBDOMINIO, recibido.id, recibido.seguimiento);
 });
+
+test('Pedido anulado en Mis pedidos', async () => {
+  localStorage.setItem(`venddy:mis-pedidos:${SUBDOMINIO}`, JSON.stringify([recibido]));
+  jest.mocked(consultarPedido).mockResolvedValue({ ...recibido, estado: 'anulado' });
+  montar();
+  fireEvent.click(await screen.findByRole('button', { name: 'Mis pedidos' }));
+  const vista = await screen.findByRole('region', { name: 'Mis pedidos' });
+  expect(await within(vista).findByText('Anulado')).toBeVisible();
+  expect(within(vista).queryByRole('progressbar')).not.toBeInTheDocument();
+});

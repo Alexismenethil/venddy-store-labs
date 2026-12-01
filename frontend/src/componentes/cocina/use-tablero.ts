@@ -13,7 +13,7 @@ import {
   marcarComandasVistas,
   type TableroDeCocina,
 } from '@/lib/api';
-import { abrirCanalDeCocina } from '@/lib/canal-de-cocina';
+import { type AvisoDelCanalDeCocina, abrirCanalDeCocina } from '@/lib/canal-de-cocina';
 import { anticipar, type OperacionDeCocina } from './estado-del-tablero';
 
 const INTERVALO = 25_000;
@@ -26,6 +26,7 @@ interface Lectura {
 export function useTablero() {
   const { estado, ejecutar, restaurar, subdominio } = useSesionDelPersonal();
   const token = estado.fase === 'panel' ? estado.token : null;
+  const [anulacion, avisarAnulacion] = useState<AvisoDelCanalDeCocina | null>(null);
   const [lectura, setLectura] = useState<Lectura | null>(null);
   const [pendientes, setPendientes] = useState<OperacionDeCocina[]>([]);
   const [canal, setCanal] = useState<EstadoDelCanal>('reconectando');
@@ -58,6 +59,7 @@ export function useTablero() {
     void leer();
     let demora: ReturnType<typeof setTimeout> | undefined;
     let anuncio: ReturnType<typeof setTimeout> | undefined;
+    let retirarAviso: ReturnType<typeof setTimeout> | undefined;
     const reconectando = () => {
       setCanal('reconectando');
       clearTimeout(demora);
@@ -73,7 +75,12 @@ export function useTablero() {
         void leer();
       },
       desconectado: reconectando,
-      aviso: () => {
+      aviso: (cambio) => {
+        if (cambio?.estado === 'anulada') {
+          avisarAnulacion(cambio);
+          clearTimeout(retirarAviso);
+          retirarAviso = setTimeout(() => avisarAnulacion(null), 12_000);
+        }
         if (anuncio !== undefined) return;
         anuncio = setTimeout(() => {
           anuncio = undefined;
@@ -97,6 +104,7 @@ export function useTablero() {
       desconectar();
       clearTimeout(demora);
       clearTimeout(anuncio);
+      clearTimeout(retirarAviso);
       clearInterval(respaldo);
       clearInterval(reloj);
       document.removeEventListener('visibilitychange', visible);
@@ -168,6 +176,7 @@ export function useTablero() {
     : 0;
   return {
     tablero,
+    anulacion,
     ahora,
     canal,
     problemaDeLectura,

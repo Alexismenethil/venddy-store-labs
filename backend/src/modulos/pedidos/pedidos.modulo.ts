@@ -12,18 +12,25 @@ import type { ReservaDeExistencias } from '../inventario';
 import { AdministrarEstaciones } from './aplicacion/administrar-estaciones.caso-uso';
 import { AdministrarMesas } from './aplicacion/administrar-mesas.caso-uso';
 import { ConsultarPedidoCasoUso } from './aplicacion/consultar-pedido.caso-uso';
+import { CorregirPedido } from './aplicacion/corregir-pedido.caso-uso';
 import { OperarCocina } from './aplicacion/operar-cocina.caso-uso';
 import type { BuscadorDeNegocio, NotificadorDePedidos } from './aplicacion/puertos';
 import { RegistrarPedidoCasoUso } from './aplicacion/registrar-pedido.caso-uso';
 import { VerificarMesaCasoUso } from './aplicacion/verificar-mesa.caso-uso';
+import { ContratosDeCajaPrisma } from './infraestructura/contratos-de-caja.prisma';
 import { FirmaDeSeguimientoHmac } from './infraestructura/credenciales';
 import { NotificadorEnBitacora } from './infraestructura/notificador-en-bitacora';
 import { NotificadorSocketIo } from './infraestructura/notificador-socket-io';
 import { RepositorioDeComandasPrisma } from './infraestructura/repositorio-de-comandas.prisma';
+import { RepositorioDeCorreccionesPrisma } from './infraestructura/repositorio-de-correcciones.prisma';
 import { RepositorioDeEstacionesPrisma } from './infraestructura/repositorio-de-estaciones.prisma';
 import { RepositorioDeMesasPrisma } from './infraestructura/repositorio-de-mesas.prisma';
 import { RepositorioDePedidosPrisma } from './infraestructura/repositorio-de-pedidos.prisma';
 import { type ProteccionDeCocina, rutasDeCocina } from './presentacion/cocina.rutas';
+import {
+  type ProteccionDeCorrecciones,
+  rutasDeCorrecciones,
+} from './presentacion/correcciones.rutas';
 import { rutasDeEstaciones } from './presentacion/estaciones.rutas';
 import { type ProteccionDeMesas, rutasDeMesas } from './presentacion/mesas-del-negocio.rutas';
 import { rutasDePedidos } from './presentacion/pedidos.rutas';
@@ -34,6 +41,7 @@ interface Dependencias {
   oferta: ConsultaDeOferta;
   secciones: ConsultaDeSecciones;
   proteccionDeCocina?: ProteccionDeCocina;
+  proteccionDeCorrecciones?: ProteccionDeCorrecciones;
   existencias: ReservaDeExistencias;
   bitacora: Logger;
   secretoDeSeguimiento: string;
@@ -64,13 +72,8 @@ export function crearModuloPedidos(deps: Dependencias) {
     deps.notificador ??
     (deps.canalDeTiempoReal ? new NotificadorSocketIo(deps.canalDeTiempoReal, registro) : registro);
   const avisarFallo = (pedidoId: string) => bitacora.warn({ pedidoId }, 'aviso-de-pedido-fallido');
-  const cocina = new OperarCocina(
-    trabajo,
-    estaciones,
-    new RepositorioDeComandasPrisma(),
-    notificador,
-    avisarFallo,
-  );
+  const comandas = new RepositorioDeComandasPrisma();
+  const cocina = new OperarCocina(trabajo, estaciones, comandas, notificador, avisarFallo);
   const registrarPedido = new RegistrarPedidoCasoUso({
     negocios,
     trabajo,
@@ -108,5 +111,27 @@ export function crearModuloPedidos(deps: Dependencias) {
       ),
     );
   if (deps.proteccionDeCocina) rutas.use(rutasDeCocina(cocina, deps.proteccionDeCocina));
-  return { registrarPedido, rutas, cocina };
+  if (deps.proteccionDeCorrecciones)
+    rutas.use(
+      rutasDeCorrecciones(
+        new CorregirPedido({
+          trabajo,
+          comandas,
+          pedidos,
+          correcciones: new RepositorioDeCorreccionesPrisma(),
+          inventario: existencias,
+          notificador,
+          avisarFallo,
+        }),
+        deps.proteccionDeCorrecciones,
+      ),
+    );
+  const contratosDeCaja = new ContratosDeCajaPrisma();
+  return {
+    registrarPedido,
+    rutas,
+    cocina,
+    cuentasPorCobrar: contratosDeCaja,
+    cierreDePedidos: contratosDeCaja,
+  };
 }

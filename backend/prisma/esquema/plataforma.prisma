@@ -33,5 +33,9 @@ model Negocio {
   personal   Personal[]
   estaciones Estacion[]
 
+  turnos          TurnoDeCaja[]
+  clavesDeCobro   ClaveDeCobro[]
+  contadorDeNotas ContadorDeNotas?
+
   @@map("negocios")
 }

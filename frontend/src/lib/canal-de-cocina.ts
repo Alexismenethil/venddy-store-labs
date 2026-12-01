@@ -1,10 +1,16 @@
 import { io } from 'socket.io-client';
 import { API_PUBLICA } from './cliente-http';
 
+export interface AvisoDelCanalDeCocina {
+  comandaId: string;
+  numero: number;
+  estado: 'pendiente' | 'lista' | 'anulada';
+}
+
 interface AccionesDelCanal {
   conectado: () => void;
   desconectado: () => void;
-  aviso: () => void;
+  aviso: (cambio?: AvisoDelCanalDeCocina) => void;
   revisarSesion: () => void;
 }
 

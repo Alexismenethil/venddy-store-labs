@@ -16,7 +16,19 @@ export type DescuentoDeExistencias =
   | { faltantes: number[] }
   | { movimientos: MovimientoDeReserva[] };
 
+export interface LineaPorDevolver extends LineaPorReservar {
+  origenId: string;
+}
+
 export interface ReservaDeExistencias {
+  devolver(
+    tx: Transaccion,
+    negocioId: string,
+    pedidoId: string,
+    personalId: string,
+    lineas: readonly LineaPorDevolver[],
+  ): Promise<void>;
+
   descontar(transaccion: Transaccion, lineas: LineaPorReservar[]): Promise<DescuentoDeExistencias>;
   registrar(
     transaccion: Transaccion,

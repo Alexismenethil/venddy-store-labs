@@ -32,6 +32,7 @@ export function CocinaDelNegocio({
   const { subdominio, salir } = useSesionDelPersonal();
   const {
     tablero,
+    anulacion,
     ahora,
     canal,
     problemaDeLectura,
@@ -267,6 +268,14 @@ export function CocinaDelNegocio({
           </span>
         ))}
       </div>
+      {anulacion && conocidos.current?.has(anulacion.comandaId) && (
+        <p
+          role="alert"
+          className="fixed inset-x-4 bottom-24 z-20 mx-auto max-w-md rounded-2xl bg-[#fddadc] px-5 py-3 text-apoyo font-bold text-[#8b1b2d] shadow-hoja"
+        >
+          Pedido N.º {anulacion.numero} anulado. No lo prepares.
+        </p>
+      )}
       {ultimo && (
         <AvisoParaDeshacer
           key={ultimo.id}

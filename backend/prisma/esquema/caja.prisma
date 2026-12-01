@@ -1,0 +1,109 @@
+enum MedioDePago {
+  efectivo
+  yape
+  plin
+  tarjeta
+  transferencia
+
+  @@map("medio_de_pago")
+}
+
+enum TipoDeMovimientoDeCaja {
+  ingreso
+  retiro
+
+  @@map("tipo_de_movimiento_de_caja")
+}
+
+model TurnoDeCaja {
+  id                 String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId          String             @map("negocio_id") @db.Uuid
+  aperturaPorId      String             @map("apertura_por_id") @db.Uuid
+  abiertoEn          DateTime           @default(now()) @map("abierto_en") @db.Timestamptz(3)
+  fondoCentimos      BigInt             @map("fondo_centimos")
+  cierrePorId        String?            @map("cierre_por_id") @db.Uuid
+  cerradoEn          DateTime?          @map("cerrado_en") @db.Timestamptz(3)
+  esperadoCentimos   BigInt?            @map("esperado_centimos")
+  contadoCentimos    BigInt?            @map("contado_centimos")
+  diferenciaCentimos BigInt?            @map("diferencia_centimos")
+  observacion        String?            @db.VarChar(140)
+  totalesPorMedio    Json?              @map("totales_por_medio") @db.JsonB
+  negocio            Negocio            @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  movimientos        MovimientoDeCaja[]
+  cobros             Cobro[]
+
+  @@unique([negocioId, id])
+  @@index([negocioId, cerradoEn])
+  @@map("turnos_de_caja")
+}
+
+model MovimientoDeCaja {
+  id            String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId     String                 @map("negocio_id") @db.Uuid
+  turnoId       String                 @map("turno_id") @db.Uuid
+  tipo          TipoDeMovimientoDeCaja
+  montoCentimos BigInt                 @map("monto_centimos")
+  concepto      String                 @db.VarChar(140)
+  personalId    String                 @map("personal_id") @db.Uuid
+  creadoEn      DateTime               @default(now()) @map("creado_en") @db.Timestamptz(3)
+  turno         TurnoDeCaja            @relation(fields: [negocioId, turnoId], references: [negocioId, id], onDelete: Cascade)
+
+  @@index([negocioId, turnoId])
+  @@map("movimientos_de_caja")
+}
+
+model Cobro {
+  id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId      String         @map("negocio_id") @db.Uuid
+  turnoId        String         @map("turno_id") @db.Uuid
+  numero         Int
+  mesa           String         @db.VarChar(60)
+  cajeroId       String         @map("cajero_id") @db.Uuid
+  cajero         String         @db.VarChar(60)
+  totalCentimos  BigInt         @map("total_centimos")
+  vueltoCentimos BigInt         @map("vuelto_centimos")
+  creadoEn       DateTime       @default(now()) @map("creado_en") @db.Timestamptz(3)
+  turno          TurnoDeCaja    @relation(fields: [negocioId, turnoId], references: [negocioId, id], onDelete: Cascade)
+  pagos          PagoDeCobro[]
+  pedidos        Pedido[]
+  claves         ClaveDeCobro[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, numero])
+  @@index([negocioId, turnoId, creadoEn])
+  @@map("cobros")
+}
+
+model PagoDeCobro {
+  negocioId        String      @map("negocio_id") @db.Uuid
+  cobroId          String      @map("cobro_id") @db.Uuid
+  medio            MedioDePago
+  montoCentimos    BigInt      @map("monto_centimos")
+  recibidoCentimos BigInt?     @map("recibido_centimos")
+  cobro            Cobro       @relation(fields: [negocioId, cobroId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, cobroId, medio])
+  @@map("pagos_de_cobro")
+}
+
+model ClaveDeCobro {
+  negocioId String   @map("negocio_id") @db.Uuid
+  clave     String   @db.Uuid
+  huella    String   @db.Char(64)
+  cobroId   String?  @map("cobro_id") @db.Uuid
+  venceEn   DateTime @map("vence_en") @db.Timestamptz(3)
+  negocio   Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  cobro     Cobro?   @relation(fields: [negocioId, cobroId], references: [negocioId, id], onDelete: Cascade)
+
+  @@id([negocioId, clave])
+  @@index([negocioId, cobroId])
+  @@map("claves_de_cobro")
+}
+
+model ContadorDeNotas {
+  negocioId String  @id @map("negocio_id") @db.Uuid
+  ultimo    Int
+  negocio   Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@map("contadores_de_notas")
+}

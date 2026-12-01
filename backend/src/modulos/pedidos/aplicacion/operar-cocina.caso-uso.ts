@@ -71,7 +71,11 @@ export class OperarCocina {
     });
   }
 
-  async cambiar({ negocioId, persona }: AccesoDeCocina, id: string, destino: EstadoDeComanda) {
+  async cambiar(
+    { negocioId, persona }: AccesoDeCocina,
+    id: string,
+    destino: Exclude<EstadoDeComanda, 'anulada'>,
+  ) {
     const { resultado, avisos } = await this.trabajo.ejecutar(negocioId, async (tx) => {
       const estaciones = await this.estaciones.visibles(tx, persona);
       const [encontrada] = await this.comandas.encontrar(
@@ -87,6 +91,7 @@ export class OperarCocina {
       const comandas = await this.comandas.delPedido(tx, pedido.id);
       const actual = comandas.find((comanda) => comanda.id === id);
       if (!actual) throw comandaAusente();
+      if (actual.estado === 'anulada') throw pedidoCerrado();
       if (actual.estado === destino)
         return { resultado: cambioConfirmado(actual, pedido.estado), avisos: [] };
 
@@ -114,7 +119,10 @@ export class OperarCocina {
       const [pedido] = await this.comandas.bloquearPedidos(tx, [id]);
       const comandas = pedido ? await this.comandas.delPedido(tx, id) : [];
       const visibles = new Set(estaciones.map((estacion) => estacion.id));
-      if (!pedido || !comandas.some(({ estacionId }) => visibles.has(estacionId)))
+      if (
+        !pedido ||
+        !comandas.some(({ estacionId, estado }) => estado !== 'anulada' && visibles.has(estacionId))
+      )
         throw new ErrorDeDominio(
           'no-encontrado',
           'pedido-no-encontrado',

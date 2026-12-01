@@ -141,7 +141,15 @@ export function MisPedidos({ pedidos }: { pedidos: PedidoSeguido[] }) {
                 </p>
               </div>
               {paso >= 0 && (
-                <div aria-hidden="true" className="mt-3.5 grid grid-cols-4 gap-1.5">
+                <div
+                  role="progressbar"
+                  aria-label="Preparación del pedido"
+                  aria-valuemin={1}
+                  aria-valuemax={PASOS.length}
+                  aria-valuenow={paso + 1}
+                  aria-valuetext={ETIQUETAS[estado]}
+                  className="mt-3.5 grid grid-cols-4 gap-1.5"
+                >
                   {PASOS.map((otro, indice) => (
                     <span
                       key={otro}

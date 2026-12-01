@@ -15,6 +15,11 @@ import {
   type SesionDePersonal,
 } from '@/lib/api';
 
+jest.mock('@/lib/api-de-caja', () => ({
+  consultarTurno: async () => null,
+  consultarCuentas: async () => ({ cuentas: [] }),
+}));
+
 jest.mock('@/lib/canal-de-cocina', () => ({ abrirCanalDeCocina: () => () => {} }));
 
 jest.mock('@/lib/api', () => ({
@@ -98,12 +103,14 @@ test('Panel según el rol', async () => {
   expect(screen.getByRole('button', { name: 'Personal' })).toBeVisible();
   expect(screen.getByRole('button', { name: /^Cocina$/ })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Estaciones' })).toBeVisible();
+  expect(screen.getByRole('button', { name: /^Caja$/ })).toBeVisible();
   unmount();
   jest
     .mocked(consultarSesionPersonal)
     .mockResolvedValue({ ...administradora, persona: { id: 'l', nombre: 'Luis', rol: 'caja' } });
   montar('token-caja');
   expect(await screen.findByRole('heading', { name: 'Caja' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Abrir turno' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Mesas' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Personal' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Cocina$/ })).not.toBeInTheDocument();

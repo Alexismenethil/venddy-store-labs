@@ -49,7 +49,7 @@ export class RepositorioDeComandasPrisma implements RepositorioDeComandas {
         FROM comandas c JOIN pedidos p ON (p.negocio_id, p.id) = (c.negocio_id, c.pedido_id)
         JOIN estaciones e ON (e.negocio_id, e.id) = (c.negocio_id, c.estacion_id)
         WHERE c.estacion_id = ANY(${estaciones}::uuid[]) AND p.estado <> 'anulado'
-          AND (c.estado = 'pendiente' OR c.lista_en > ${ahora}::timestamptz - interval '12 hours')
+          AND (c.estado = 'pendiente' OR (c.estado = 'lista' AND c.lista_en > ${ahora}::timestamptz - interval '12 hours'))
       ), faltantes AS (
         SELECT c.pedido_id, array_agg(e.nombre::text ORDER BY e.orden) AS nombres
         FROM comandas c JOIN estaciones e ON (e.negocio_id, e.id) = (c.negocio_id, c.estacion_id)
@@ -63,11 +63,11 @@ export class RepositorioDeComandasPrisma implements RepositorioDeComandas {
       FROM visibles v LEFT JOIN faltantes f USING (pedido_id) ORDER BY v.creada_en, v.id`;
     if (comandas.length === 0) return [];
     const filas = await db.$queryRaw<FilaDeLinea[]>`
-      SELECT c.id AS "comandaId", l.indice, l.cantidad, l.producto, l.tamano, l.sabores,
+      SELECT c.id AS "comandaId", l.indice, l.cantidad - l.cantidad_retirada AS cantidad, l.producto, l.tamano, l.sabores,
         l.toppings, l.nota, l.foto
       FROM comandas c JOIN lineas_de_pedido l
         ON (l.negocio_id, l.pedido_id, l.estacion_id) = (c.negocio_id, c.pedido_id, c.estacion_id)
-      WHERE c.id = ANY(${comandas.map(({ id }) => id)}::uuid[]) ORDER BY l.indice`;
+      WHERE c.id = ANY(${comandas.map(({ id }) => id)}::uuid[]) AND l.cantidad > l.cantidad_retirada ORDER BY l.indice`;
     const grupos = new Map<string, LineaDeComanda[]>();
     for (const { comandaId, sabores, toppings, ...linea } of filas) {
       const lineas = grupos.get(comandaId) ?? [];

@@ -122,7 +122,7 @@ Medición del 29/11/2026 con Node.js 26.13.1, PostgreSQL 18.7 en Docker y Chromi
 | 3 | 24 965 ms | 24 565 ms | 30 000 ms |
 | Confirmación tras el ajuste visual | 25 456 ms | 25 014 ms | 30 000 ms |
 
-La migración conservó los 81 pedidos de la copia del avance 5, creó una comanda por pedido y dejó todas las líneas con estación. La prueba de cambios simultáneos terminó tres veces seguidas con las veinte rondas en verde. En cada ronda se actualizaron las dos comandas y el pedido quedó listo.
+El cambio de esquema conservó los 81 pedidos de la copia del avance 5, creó una comanda por pedido y dejó todas las líneas con estación. La prueba de cambios simultáneos terminó tres veces seguidas con las veinte rondas en verde. En cada ronda se actualizaron las dos comandas y el pedido quedó listo.
 
 Se comprobó el tablero en Océano y Carbón a 390 y 1280 px. A 390 px el despacho se abre en una hoja. A 1280 px aparece como columna lateral. En las cuatro vistas los botones visibles de la barra y las comandas midieron al menos 44 px de alto y la página encajó en el ancho de la ventana.
 
@@ -132,3 +132,23 @@ Lighthouse 13.6.0 midió tres corridas por carta con Chromium 159, emulación m�
 |---|---|---|---|
 | Dulce Portal | 2107 / 1900 / 2089 | 2089 ms | 100/100 |
 | Café Alameda | 1997 / 1991 / 1668 | 1991 ms | 100/100 |
+
+### Avance 7 · Caja
+
+Medición del 29/11/2026 con Node.js 26.13.1, Jest y PostgreSQL 18.7 en Docker sobre macOS ARM64. La base de la revisión local es `890d7ef` y la huella SHA-256 del backend y frontend verificados empieza en `73f3d9a8e1df1311`. Los ensayos usaron la API REST y el rol `venddy_app` en una base de integración independiente. Se ejecutaron en tres corridas consecutivas, una dentro de la suite completa y dos con los escenarios de concurrencia seleccionados.
+
+| Escenario | Perfil por corrida | Resultado |
+|---|---|---|
+| EQ03 · Mil reintentos del cobro | 1000 solicitudes con la misma clave, en 20 lotes de 50 | Un 201, 999 respuestas 200 con el mismo cobro y nota, un número correlativo y cero claves pendientes. |
+| EQ03 · Cobro durante el cierre | 20 rondas con confirmación de cobro y arqueo simultáneos | Cada cobro confirmado aparece en el efectivo del arqueo. Los otros reciben 409 `turno-cerrado`. Cero cobros fuera del arqueo en las 60 rondas. |
+
+El cambio de esquema conservó los 81 pedidos y las 81 comandas de una copia del avance 6. Las pruebas de correcciones verificaron que las unidades pendientes vuelven al stock y la cantidad de una comanda lista se registra como no devuelta.
+
+Chromium verificó el cobro mixto con Yape y efectivo y la nota con su número, pagos y leyenda. La vista de impresión ocultó la interfaz y dejó la nota con un ancho de 80 mm. La muestra exportada tuvo una página. Se revisaron Océano y Carbón a 390 y 1280 px, con el detalle en hoja móvil y a la derecha en escritorio.
+
+Lighthouse 13.6.0 midió tres corridas por carta con Chromium 159, emulación móvil y la limitación de red y CPU del proyecto.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2135 / 2096 / 2087 | 2096 ms | 100/100 |
+| Café Alameda | 1676 / 1938 / 1984 | 1938 ms | 100/100 |

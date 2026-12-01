@@ -480,10 +480,302 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/caja/turno": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar el resumen del turno de caja */
+        get: operations["consultarTurno"];
+        put?: never;
+        /** Abrir el turno de caja */
+        post: operations["abrirTurno"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/caja/turno/movimientos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar un ingreso o retiro */
+        post: operations["registrarMovimientoCaja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/caja/turno/cierre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cerrar el turno con arqueo */
+        post: operations["cerrarTurno"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/caja/cuentas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Listar cuentas por mesa */
+        get: operations["consultarCuentas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/caja/cobros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Listar los cobros del turno */
+        get: operations["listarCobros"];
+        put?: never;
+        /** Cobrar los pedidos elegidos de una mesa */
+        post: operations["cobrarCuenta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/caja/cobros/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Consultar la nota de venta interna */
+        get: operations["consultarNota"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/pedidos/{id}/anulacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Anular un pedido sin cobrar */
+        post: operations["anularPedido"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/pedidos/{id}/lineas/{indice}/cantidad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+                indice: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Reducir las unidades de una línea de pedido */
+        put: operations["retirarUnidades"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TotalesDeCaja: {
+            efectivo: number;
+            yape: number;
+            plin: number;
+            tarjeta: number;
+            transferencia: number;
+        };
+        TurnoDeCaja: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            abiertoEn: string;
+            /** Format: uuid */
+            aperturaPorId: string;
+            fondoCentimos: number;
+            cobros: number;
+            totalCobradoCentimos: number;
+            ingresosCentimos: number;
+            retirosCentimos: number;
+            efectivoEsperadoCentimos: number;
+            totalesPorMedio: components["schemas"]["TotalesDeCaja"];
+        };
+        TurnoActual: {
+            turno: components["schemas"]["TurnoDeCaja"] | null;
+        };
+        AperturaDeTurno: {
+            fondoCentimos: number;
+        };
+        MovimientoDeCaja: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            turnoId: string;
+            /** Format: uuid */
+            personalId: string;
+            /** Format: date-time */
+            creadoEn: string;
+            /** @enum {string} */
+            tipo: "ingreso" | "retiro";
+            montoCentimos: number;
+            concepto: string;
+        };
+        SolicitudDeMovimientoCaja: {
+            /** @enum {string} */
+            tipo: "ingreso" | "retiro";
+            montoCentimos: number;
+            concepto: string;
+        };
+        CierreDeTurno: {
+            contadoCentimos: number;
+            observacion?: string;
+        };
+        Arqueo: {
+            /** Format: uuid */
+            turnoId: string;
+            /** Format: date-time */
+            cerradoEn: string;
+            esperadoCentimos: number;
+            contadoCentimos: number;
+            diferenciaCentimos: number;
+            observacion: string;
+            totalesPorMedio: components["schemas"]["TotalesDeCaja"];
+        };
+        CuentaPorCobrar: {
+            /** Format: uuid */
+            mesaId: string;
+            mesa: string;
+            totalCentimos: number;
+            /** Format: date-time */
+            recibidoEn: string;
+            pedidos: components["schemas"]["PedidoDelComensal"][];
+        };
+        CuentasPorCobrar: {
+            cuentas: components["schemas"]["CuentaPorCobrar"][];
+        };
+        SolicitudDeCobro: {
+            pedidoIds: string[];
+            totalCentimos: number;
+            pagos: components["schemas"]["PagoDeCobro"][];
+        };
+        PagoDeCobro: {
+            /** @enum {string} */
+            medio: "efectivo" | "yape" | "plin" | "tarjeta" | "transferencia";
+            montoCentimos: number;
+            recibidoCentimos?: number;
+        };
+        Cobro: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            turnoId: string;
+            numero: number;
+            numeroDeNota: string;
+            mesa: string;
+            cajero: string;
+            totalCentimos: number;
+            vueltoCentimos: number;
+            /** Format: date-time */
+            creadoEn: string;
+            pagos: components["schemas"]["PagoDeCobro"][];
+        };
+        NotaDeVenta: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            turnoId: string;
+            numero: number;
+            numeroDeNota: string;
+            mesa: string;
+            cajero: string;
+            totalCentimos: number;
+            vueltoCentimos: number;
+            /** Format: date-time */
+            creadoEn: string;
+            pagos: components["schemas"]["PagoDeCobro"][];
+            pedidos: components["schemas"]["PedidoEnNota"][];
+            leyenda: string;
+        };
+        PedidoEnNota: {
+            /** Format: uuid */
+            id: string;
+            numero: number;
+            lineas: components["schemas"]["LineaDelPedido"][];
+        };
+        CobrosDelTurno: {
+            cobros: components["schemas"]["Cobro"][];
+        };
+        AnulacionDePedido: {
+            motivo: string;
+        };
+        CantidadDeLinea: {
+            cantidad: number;
+            motivo: string;
+        };
         Estacion: {
             /** Format: uuid */
             id: string;
@@ -1960,6 +2252,441 @@ export interface operations {
             };
             /** @description El pedido aún no está listo o está cerrado. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarTurno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnoActual"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    abrirTurno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AperturaDeTurno"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnoDeCaja"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Ya hay un turno abierto. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    registrarMovimientoCaja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDeMovimientoCaja"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovimientoDeCaja"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description El turno está cerrado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description El efectivo es insuficiente. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cerrarTurno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CierreDeTurno"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Arqueo"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description El turno está cerrado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description La diferencia requiere una observación. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarCuentas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CuentasPorCobrar"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    listarCobros: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrosDelTurno"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cobrarCuenta: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDeCobro"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotaDeVenta"];
+                };
+            };
+            /** @description Operación completada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotaDeVenta"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Pedido no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Turno cerrado, pedido no cobrable, importe cambiado o clave reutilizada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Los pedidos o pagos no forman una cuenta válida. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarNota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotaDeVenta"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Cobro no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    anularPedido: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnulacionDePedido"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDelComensal"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Pedido no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Pedido cobrado o ya anulado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    retirarUnidades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+                indice: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CantidadDeLinea"];
+            };
+        };
+        responses: {
+            /** @description Operación completada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDelComensal"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            /** @description Pedido o línea no encontrados. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Pedido cobrado o anulado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description La cantidad no se puede aumentar. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

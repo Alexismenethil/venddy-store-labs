@@ -5,10 +5,10 @@ import type { PedidoGuardado, RepositorioDePedidos } from '../aplicacion/puertos
 import type { Mesa } from '../dominio/mesa';
 import type { LineaDePedido, Pedido } from '../dominio/pedido';
 
-const CON_LINEAS = { lineas: { orderBy: { indice: 'asc' } } } as const;
+export const CON_LINEAS = { lineas: { orderBy: { indice: 'asc' } } } as const;
 type FilaDePedido = Prisma.PedidoGetPayload<{ include: typeof CON_LINEAS }>;
 
-function convertir(fila: FilaDePedido): PedidoGuardado {
+export function convertirPedido(fila: FilaDePedido): PedidoGuardado {
   return {
     id: fila.id,
     numero: fila.numero,
@@ -16,25 +16,30 @@ function convertir(fila: FilaDePedido): PedidoGuardado {
     mesa: fila.mesaNombre,
     totalCentimos: Number(fila.totalCentimos),
     recibidoEn: fila.recibidoEn.toISOString(),
-    lineas: fila.lineas.map(
-      ({
-        negocioId: _negocio,
-        pedidoId: _pedido,
-        estacionId: _estacion,
-        foto: _foto,
-        precioUnitarioCentimos,
-        subtotalCentimos,
-        sabores,
-        toppings,
-        ...linea
-      }) => ({
-        ...linea,
-        precioUnitarioCentimos: Number(precioUnitarioCentimos),
-        subtotalCentimos: Number(subtotalCentimos),
-        sabores: sabores as unknown as LineaDePedido['sabores'],
-        toppings: toppings as unknown as LineaDePedido['toppings'],
-      }),
-    ),
+    lineas: fila.lineas
+      .filter(({ cantidad, cantidadRetirada }) => cantidad > cantidadRetirada)
+      .map(
+        ({
+          negocioId: _negocio,
+          pedidoId: _pedido,
+          estacionId: _estacion,
+          foto: _foto,
+          cantidad,
+          cantidadRetirada,
+          precioUnitarioCentimos,
+          subtotalCentimos,
+          sabores,
+          toppings,
+          ...linea
+        }) => ({
+          ...linea,
+          cantidad: cantidad - cantidadRetirada,
+          precioUnitarioCentimos: Number(precioUnitarioCentimos),
+          subtotalCentimos: Number(subtotalCentimos),
+          sabores: sabores as unknown as LineaDePedido['sabores'],
+          toppings: toppings as unknown as LineaDePedido['toppings'],
+        }),
+      ),
   };
 }
 
@@ -88,7 +93,7 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
       select: { id: true, pedidoId: true, estacionId: true, estado: true },
     });
     return {
-      pedido: convertir(fila),
+      pedido: convertirPedido(fila),
       comandas: comandas.map(({ id: comandaId, ...comanda }) => ({
         comandaId,
         ...comanda,
@@ -102,7 +107,7 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
       where: { id: pedidoId },
       include: CON_LINEAS,
     });
-    return fila ? convertir(fila) : null;
+    return fila ? convertirPedido(fila) : null;
   }
 
   async reclamar(transaccion: Transaccion, negocioId: string, clave: string, huella: string) {

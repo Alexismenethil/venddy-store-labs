@@ -67,6 +67,13 @@ describe('RLS forzado en los datos de negocio', () => {
         'secciones_en_estacion',
         'personal_en_estacion',
         'comandas',
+        'turnos_de_caja',
+        'movimientos_de_caja',
+        'cobros',
+        'pagos_de_cobro',
+        'claves_de_cobro',
+        'contadores_de_notas',
+        'retiros_de_pedido',
       ]),
     );
     expect(

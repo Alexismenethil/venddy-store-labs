@@ -40,7 +40,11 @@ model MovimientoDeExistencia {
   reserva    Reserva    @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Cascade)
   existencia Existencia @relation(fields: [negocioId, existenciaId], references: [negocioId, id], onDelete: NoAction)
 
-  @@unique([negocioId, reservaId, existenciaId])
+  origenId   String?  @map("origen_id") @db.Uuid
+  personalId String?  @map("personal_id") @db.Uuid
+  creadoEn   DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  @@unique([negocioId, origenId, existenciaId])
   @@index([negocioId, existenciaId])
   @@map("movimientos_de_existencia")
 }

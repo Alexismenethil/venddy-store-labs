@@ -18,7 +18,7 @@ Primero se reconoce un intento existente. Para un pedido nuevo se releen precios
 
 En PostgreSQL, la unidad de trabajo fija el contexto de negocio y comparte una única transacción entre Pedidos, Catálogo e Inventario. Las restricciones y los bloqueos de fila protegen la reserva y el número correlativo ante solicitudes simultáneas.
 
-El pedido pasa por recibido, en preparación, listo y entregado. La pantalla de cocina informa cuándo muestra la comanda por primera vez. El despacho registra la entrega cuando todas las estaciones terminan. La anulación completa queda para RF-14.
+El pedido pasa por recibido, en preparación, listo y entregado. La pantalla de cocina informa cuándo muestra la comanda por primera vez. El despacho registra la entrega cuando todas las estaciones terminan. Caja puede anular los pedidos sin cobrar con motivo y autor, según RF-14.
 
 ## Módulos en el backend
 
@@ -58,7 +58,7 @@ backend/src/modulos/
 | `POST /api/v1/negocios/{subdominio}/pedidos` | Comensal con token de mesa y clave de idempotencia | 200, 201, 400, 401, 404, 409, 422, 429 |
 | `GET /api/v1/negocios/{subdominio}/pedidos/{id}` | Comensal con clave de seguimiento | 200, 404 |
 
-Cada sección puede asignarse a una estación. Las que quedan sin asignación van a la estación activa con menor orden. Cada línea de pedido conserva su estación y la foto que tenía el producto al confirmarse. Cambiar una asignación afecta los pedidos nuevos. El cobro y la anulación quedan para el avance 7.
+Cada sección puede asignarse a una estación. Las que quedan sin asignación van a la estación activa con menor orden. Cada línea de pedido conserva su estación y la foto que tenía el producto al confirmarse. Cambiar una asignación afecta los pedidos nuevos.
 
 ## Coordinación de cocina
 
@@ -108,3 +108,29 @@ Todas las rutas de la tabla cuelgan de `/api/v1/negocios/{subdominio}`. Las resp
 | `POST /mesas` | Administrador | 201, 401, 403, 409 |
 | `PATCH /mesas/{id}` | Administrador | 200, 401, 403, 404, 409 |
 | `POST /mesas/{id}/token` | Administrador | 200, 401, 403, 404 |
+
+
+## Caja y ventas
+
+`backend/src/modulos/caja/` mantiene los turnos, sus movimientos, los cobros y los medios de pago. En una unidad de trabajo, Caja reclama la clave por negocio, bloquea el turno abierto, obtiene los pedidos mediante `CierreDePedidos` en orden de identificador y los marca cobrados. Registra los pagos y reserva el correlativo de la nota en la misma transacción. El arqueo conserva los totales y el efectivo calculado al cerrar. El vuelto queda en la nota y el arqueo suma solo el importe del pago en efectivo.
+
+La nota se lee combinando los datos del cobro y una proyección de las líneas cobradas. El estado posterior de cocina queda fuera de la nota. `CuentasPorCobrar` y `CierreDePedidos` son contratos de aplicación que permiten a Caja consultar y cerrar pedidos sin importar los repositorios de Pedidos.
+
+En Pedidos, `CorregirPedido` toma el mismo bloqueo que la cocina. Persiste el motivo, autor, cantidad retirada y cantidad devuelta. Inventario usa la reserva original para devolver las cantidades de las líneas de comandas pendientes. Las comandas vacías se anulan y el tablero relee las afectadas después del aviso. Cuando todas las líneas quedan vacías, el seguimiento comunica el estado anulado al comensal.
+
+Las rutas cuelgan de `/api/v1/negocios/{subdominio}`.
+
+| Método y ruta | Operación autorizada | Respuestas específicas |
+|---|---|---|
+| `GET /caja/turno` | Turno y arqueo | 200, 401, 403 |
+| `POST /caja/turno` | Turno y arqueo | 201, 401, 403, 409 |
+| `POST /caja/turno/movimientos` | Turno y arqueo | 201, 401, 403, 409, 422 |
+| `POST /caja/turno/cierre` | Turno y arqueo | 200, 401, 403, 409, 422 |
+| `GET /caja/cuentas` | Cobrar y anular | 200, 401, 403 |
+| `POST /caja/cobros` | Cobrar y anular | 200, 201, 400, 401, 403, 404, 409, 422 |
+| `GET /caja/cobros` | Cobrar y anular | 200, 401, 403 |
+| `GET /caja/cobros/{id}` | Cobrar y anular | 200, 401, 403, 404 |
+| `POST /pedidos/{id}/anulacion` | Cobrar y anular | 200, 401, 403, 404, 409 |
+| `PUT /pedidos/{id}/lineas/{indice}/cantidad` | Cobrar y anular | 200, 401, 403, 404, 409, 422 |
+
+La consulta del turno devuelve `{ turno }`; la propiedad vale `null` cuando la caja está cerrada. El cobro requiere `Idempotency-Key` con un UUID. Los avisos de corrección reutilizan `comanda:actualizada` y la sala de cada estación afectada.

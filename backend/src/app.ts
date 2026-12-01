@@ -15,6 +15,7 @@ import { registroDeSolicitudes } from './compartido/presentacion/registro-de-sol
 import { type ConsultaDeSalud, rutasDeSalud } from './compartido/presentacion/salud.rutas';
 import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/seguridad';
 import { crearModuloAdministracion } from './modulos/administracion/administracion.modulo';
+import { crearModuloCaja } from './modulos/caja/caja.modulo';
 import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
 import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
 import type { NotificadorDePedidos } from './modulos/pedidos';
@@ -83,6 +84,13 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
         return { negocioId, persona: sesion.persona };
       },
     },
+    proteccionDeCorrecciones: {
+      reglas: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],
+      acceso: (res) => {
+        const { negocioId, sesion } = administracion.accesoPersonal(res);
+        return { negocioId, persona: sesion.persona };
+      },
+    },
     proteccionDeMesas: {
       reglas: [
         administracion.autenticar,
@@ -92,6 +100,16 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     },
   });
   app.use(pedidos.rutas);
+  app.use(
+    crearModuloCaja(prisma, pedidos.cuentasPorCobrar, pedidos.cierreDePedidos, {
+      turno: [administracion.autenticar, administracion.exigirPermiso('turno-y-arqueo')],
+      cobro: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],
+      acceso: (res) => {
+        const { negocioId, sesion } = administracion.accesoPersonal(res);
+        return { negocioId, persona: sesion.persona };
+      },
+    }),
+  );
   dependencias.canalDeTiempoReal?.configurarAutorizacion(async (subdominio, token) => {
     const acceso = await administracion.autorizarOperacion(
       subdominio,

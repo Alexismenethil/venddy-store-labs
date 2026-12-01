@@ -1,4 +1,4 @@
-export type EstadoDeComanda = 'pendiente' | 'lista';
+export type EstadoDeComanda = 'pendiente' | 'lista' | 'anulada';
 export type EstadoDePedido = 'recibido' | 'en_preparacion' | 'listo' | 'entregado' | 'anulado';
 
 export interface Estacion {
@@ -24,13 +24,19 @@ export function estadoDelPedido(
   actual: EstadoDePedido,
 ): EstadoDePedido {
   if (actual === 'entregado' || actual === 'anulado') return actual;
-  if (comandas.length > 0 && comandas.every(({ estado }) => estado === 'lista')) return 'listo';
-  return comandas.some(({ estado, vistaEn }) => estado === 'lista' || vistaEn !== null)
+  const activas = comandas.filter(({ estado }) => estado !== 'anulada');
+  if (comandas.length > 0 && activas.length === 0) return 'anulado';
+  if (activas.length > 0 && activas.every(({ estado }) => estado === 'lista')) return 'listo';
+  return activas.some(({ estado, vistaEn }) => estado === 'lista' || vistaEn !== null)
     ? 'en_preparacion'
     : 'recibido';
 }
 
-export function cambiarPreparacion(destino: EstadoDeComanda, vistaEn: Date | null, ahora: Date) {
+export function cambiarPreparacion(
+  destino: Exclude<EstadoDeComanda, 'anulada'>,
+  vistaEn: Date | null,
+  ahora: Date,
+) {
   return {
     estado: destino,
     vistaEn: vistaEn ?? ahora,

@@ -161,3 +161,12 @@ test('Demora resaltada en la comanda', async () => {
   montar();
   expect(await screen.findByText('7 min')).toHaveAttribute('data-demora', 'demora');
 });
+
+test('Aviso de anulación en la cocina', async () => {
+  montar();
+  await screen.findByText('Capuchino');
+  jest.mocked(consultarTablero).mockResolvedValue(datos([]));
+  act(() => canal.aviso({ comandaId: comanda.id, numero: 3, estado: 'anulada' }));
+  expect(await screen.findByText('Pedido N.º 3 anulado. No lo prepares.')).toBeVisible();
+  await waitFor(() => expect(screen.queryByText('Capuchino')).not.toBeInTheDocument());
+});

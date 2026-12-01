@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CajaDelNegocio } from '@/componentes/caja/caja-del-negocio';
 import { inicial } from '@/componentes/carta/foto-de-producto';
 import { CocinaDelNegocio } from '@/componentes/cocina/cocina-del-negocio';
 import type { SesionDePersonal } from '@/lib/api';
@@ -12,6 +13,7 @@ import { mensajeDelPersonal, useSesionDelPersonal } from './sesion-del-personal'
 
 const SECCIONES = [
   { id: 'cocina', nombre: 'Cocina' },
+  { id: 'caja', nombre: 'Caja' },
   { id: 'mesas', nombre: 'Mesas' },
   { id: 'personal', nombre: 'Personal' },
   { id: 'estaciones', nombre: 'Estaciones' },
@@ -49,7 +51,7 @@ export function PanelDelPersonal({
           type="button"
           aria-pressed={opcion.id === vista}
           onClick={() => setVista(opcion.id)}
-          className="min-h-11 rounded-full px-3 text-apoyo font-semibold text-tinta hover:bg-fondo aria-pressed:bg-marca aria-pressed:text-sobre-marca sm:px-5"
+          className="min-h-11 rounded-full shrink-0 px-2.5 text-nota font-semibold text-tinta hover:bg-fondo sm:text-apoyo aria-pressed:bg-marca aria-pressed:text-sobre-marca sm:px-5"
         >
           {opcion.nombre}
         </button>
@@ -59,6 +61,15 @@ export function PanelDelPersonal({
   if (persona.rol === 'preparacion' || (administrador && vista === 'cocina'))
     return (
       <CocinaDelNegocio
+        nombre={nombre}
+        persona={persona.nombre}
+        navegacion={administrador ? navegacion : undefined}
+      />
+    );
+
+  if (persona.rol === 'caja' || (administrador && vista === 'caja'))
+    return (
+      <CajaDelNegocio
         nombre={nombre}
         persona={persona.nombre}
         navegacion={administrador ? navegacion : undefined}

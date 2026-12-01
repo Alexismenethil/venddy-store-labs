@@ -24,7 +24,7 @@ export function rutasDeCocina(cocina: OperarCocina, { reglas, acceso }: Protecci
       await cocina.cambiar(
         acceso(res),
         String(req.params.id).toLowerCase(),
-        req.body.estado as EstadoDeComanda,
+        req.body.estado as Exclude<EstadoDeComanda, 'anulada'>,
       ),
     );
   });

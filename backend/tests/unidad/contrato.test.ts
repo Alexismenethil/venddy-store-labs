@@ -42,6 +42,14 @@ describe('Contrato publicado', () => {
       '/api/v1/negocios/{subdominio}/cocina/vistas',
       '/api/v1/negocios/{subdominio}/cocina/comandas/{id}/estado',
       '/api/v1/negocios/{subdominio}/cocina/pedidos/{id}/entrega',
+      '/api/v1/negocios/{subdominio}/caja/turno',
+      '/api/v1/negocios/{subdominio}/caja/turno/movimientos',
+      '/api/v1/negocios/{subdominio}/caja/turno/cierre',
+      '/api/v1/negocios/{subdominio}/caja/cuentas',
+      '/api/v1/negocios/{subdominio}/caja/cobros',
+      '/api/v1/negocios/{subdominio}/caja/cobros/{id}',
+      '/api/v1/negocios/{subdominio}/pedidos/{id}/anulacion',
+      '/api/v1/negocios/{subdominio}/pedidos/{id}/lineas/{indice}/cantidad',
     ]);
   });
 });

@@ -23,6 +23,9 @@ tags:
   - name: Personal
     description: Ingreso del personal, permisos y gestión de mesas.
 
+  - name: Caja
+    description: Turnos, cuentas y notas de venta internas.
+
 paths:
   /salud/en-vivo:
     get:
@@ -929,6 +932,424 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/caja/turno:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      operationId: consultarTurno
+      tags:
+        - Caja
+      summary: Consultar el resumen del turno de caja
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TurnoActual"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      operationId: abrirTurno
+      tags:
+        - Caja
+      summary: Abrir el turno de caja
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AperturaDeTurno"
+      responses:
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TurnoDeCaja"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "409":
+          description: Ya hay un turno abierto.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/caja/turno/movimientos:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      operationId: registrarMovimientoCaja
+      tags:
+        - Caja
+      summary: Registrar un ingreso o retiro
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeMovimientoCaja"
+      responses:
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovimientoDeCaja"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "409":
+          description: El turno está cerrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "422":
+          description: El efectivo es insuficiente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/caja/turno/cierre:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      operationId: cerrarTurno
+      tags:
+        - Caja
+      summary: Cerrar el turno con arqueo
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CierreDeTurno"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Arqueo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "409":
+          description: El turno está cerrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "422":
+          description: La diferencia requiere una observación.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/caja/cuentas:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      operationId: consultarCuentas
+      tags:
+        - Caja
+      summary: Listar cuentas por mesa
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CuentasPorCobrar"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/caja/cobros:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      operationId: listarCobros
+      tags:
+        - Caja
+      summary: Listar los cobros del turno
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CobrosDelTurno"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      operationId: cobrarCuenta
+      tags:
+        - Caja
+      summary: Cobrar los pedidos elegidos de una mesa
+      security:
+        - sesionDePersonal: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: &a1
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeCobro"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotaDeVenta"
+        "201":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotaDeVenta"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Pedido no encontrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "409":
+          description: Turno cerrado, pedido no cobrable, importe cambiado o clave
+            reutilizada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "422":
+          description: Los pedidos o pagos no forman una cuenta válida.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/caja/cobros/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: *a1
+    get:
+      operationId: consultarNota
+      tags:
+        - Caja
+      summary: Consultar la nota de venta interna
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotaDeVenta"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Cobro no encontrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/pedidos/{id}/anulacion:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: *a1
+    post:
+      operationId: anularPedido
+      tags:
+        - Pedidos
+      summary: Anular un pedido sin cobrar
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnulacionDePedido"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoDelComensal"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Pedido no encontrado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "409":
+          description: Pedido cobrado o ya anulado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/pedidos/{id}/lineas/{indice}/cantidad:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema: *a1
+      - name: indice
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 29
+    put:
+      operationId: retirarUnidades
+      tags:
+        - Pedidos
+      summary: Reducir las unidades de una línea de pedido
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CantidadDeLinea"
+      responses:
+        "200":
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoDelComensal"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          description: Pedido o línea no encontrados.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "409":
+          description: Pedido cobrado o anulado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "422":
+          description: La cantidad no se puede aumentar.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
     sesionDePersonal:
@@ -959,6 +1380,312 @@ components:
         maxLength: 128
 
   schemas:
+    TotalesDeCaja:
+      type: object
+      additionalProperties: false
+      required:
+        - efectivo
+        - yape
+        - plin
+        - tarjeta
+        - transferencia
+      properties:
+        efectivo: &a1
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        yape: *a1
+        plin: *a1
+        tarjeta: *a1
+        transferencia: *a1
+    TurnoDeCaja:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - abiertoEn
+        - aperturaPorId
+        - fondoCentimos
+        - cobros
+        - totalCobradoCentimos
+        - ingresosCentimos
+        - retirosCentimos
+        - efectivoEsperadoCentimos
+        - totalesPorMedio
+      properties:
+        id: &a2
+          type: string
+          format: uuid
+        abiertoEn: &a3
+          type: string
+          format: date-time
+        aperturaPorId: *a2
+        fondoCentimos: *a1
+        cobros: *a1
+        totalCobradoCentimos: *a1
+        ingresosCentimos: *a1
+        retirosCentimos: *a1
+        efectivoEsperadoCentimos: *a1
+        totalesPorMedio:
+          $ref: "#/components/schemas/TotalesDeCaja"
+    TurnoActual:
+      type: object
+      additionalProperties: false
+      required: [turno]
+      properties:
+        turno:
+          oneOf:
+            - $ref: "#/components/schemas/TurnoDeCaja"
+            - type: "null"
+    AperturaDeTurno:
+      type: object
+      additionalProperties: false
+      required:
+        - fondoCentimos
+      properties:
+        fondoCentimos: *a1
+    MovimientoDeCaja:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - turnoId
+        - personalId
+        - creadoEn
+        - tipo
+        - montoCentimos
+        - concepto
+      properties:
+        id: *a2
+        turnoId: *a2
+        personalId: *a2
+        creadoEn: *a3
+        tipo: &a4
+          type: string
+          enum:
+            - ingreso
+            - retiro
+        montoCentimos: &a5
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        concepto: &a6
+          type: string
+          minLength: 1
+          maxLength: 140
+          pattern: \S
+    SolicitudDeMovimientoCaja:
+      type: object
+      additionalProperties: false
+      required:
+        - tipo
+        - montoCentimos
+        - concepto
+      properties:
+        tipo: *a4
+        montoCentimos: *a5
+        concepto: *a6
+    CierreDeTurno:
+      type: object
+      additionalProperties: false
+      required:
+        - contadoCentimos
+      properties:
+        contadoCentimos: *a1
+        observacion:
+          type: string
+          maxLength: 140
+    Arqueo:
+      type: object
+      additionalProperties: false
+      required:
+        - turnoId
+        - cerradoEn
+        - esperadoCentimos
+        - contadoCentimos
+        - diferenciaCentimos
+        - observacion
+        - totalesPorMedio
+      properties:
+        turnoId: *a2
+        cerradoEn: *a3
+        esperadoCentimos: *a1
+        contadoCentimos: *a1
+        diferenciaCentimos:
+          type: integer
+        observacion: &a7
+          type: string
+        totalesPorMedio:
+          $ref: "#/components/schemas/TotalesDeCaja"
+    CuentaPorCobrar:
+      type: object
+      additionalProperties: false
+      required:
+        - mesaId
+        - mesa
+        - totalCentimos
+        - recibidoEn
+        - pedidos
+      properties:
+        mesaId: *a2
+        mesa: *a7
+        totalCentimos: *a1
+        recibidoEn: *a3
+        pedidos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PedidoDelComensal"
+    CuentasPorCobrar:
+      type: object
+      additionalProperties: false
+      required:
+        - cuentas
+      properties:
+        cuentas:
+          type: array
+          items:
+            $ref: "#/components/schemas/CuentaPorCobrar"
+    SolicitudDeCobro:
+      type: object
+      additionalProperties: false
+      required:
+        - pedidoIds
+        - totalCentimos
+        - pagos
+      properties:
+        pedidoIds:
+          type: array
+          items: *a2
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+        totalCentimos: *a1
+        pagos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PagoDeCobro"
+          maxItems: 5
+    PagoDeCobro:
+      type: object
+      additionalProperties: false
+      required:
+        - medio
+        - montoCentimos
+      properties:
+        medio:
+          type: string
+          enum:
+            - efectivo
+            - yape
+            - plin
+            - tarjeta
+            - transferencia
+        montoCentimos: *a5
+        recibidoCentimos: *a1
+    Cobro:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - turnoId
+        - numero
+        - numeroDeNota
+        - mesa
+        - cajero
+        - totalCentimos
+        - vueltoCentimos
+        - creadoEn
+        - pagos
+      properties:
+        id: *a2
+        turnoId: *a2
+        numero: *a5
+        numeroDeNota: *a7
+        mesa: *a7
+        cajero: *a7
+        totalCentimos: *a1
+        vueltoCentimos: *a1
+        creadoEn: *a3
+        pagos: &a8
+          type: array
+          items:
+            $ref: "#/components/schemas/PagoDeCobro"
+    NotaDeVenta:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - turnoId
+        - numero
+        - numeroDeNota
+        - mesa
+        - cajero
+        - totalCentimos
+        - vueltoCentimos
+        - creadoEn
+        - pagos
+        - pedidos
+        - leyenda
+      properties:
+        id: *a2
+        turnoId: *a2
+        numero: *a5
+        numeroDeNota: *a7
+        mesa: *a7
+        cajero: *a7
+        totalCentimos: *a1
+        vueltoCentimos: *a1
+        creadoEn: *a3
+        pagos: *a8
+        pedidos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PedidoEnNota"
+        leyenda: *a7
+    PedidoEnNota:
+      type: object
+      additionalProperties: false
+      required: [id, numero, lineas]
+      properties:
+        id: { type: string, format: uuid }
+        numero: { type: integer, minimum: 1 }
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineaDelPedido"
+    CobrosDelTurno:
+      type: object
+      additionalProperties: false
+      required:
+        - cobros
+      properties:
+        cobros:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cobro"
+    AnulacionDePedido:
+      type: object
+      additionalProperties: false
+      required:
+        - motivo
+      properties:
+        motivo: &a9
+          type: string
+          minLength: 10
+          maxLength: 140
+    CantidadDeLinea:
+      type: object
+      additionalProperties: false
+      required:
+        - cantidad
+        - motivo
+      properties:
+        cantidad:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        motivo: *a9
+
     Estacion:
       type: object
       additionalProperties: false
