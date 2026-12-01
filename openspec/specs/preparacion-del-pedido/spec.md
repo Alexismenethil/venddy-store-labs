@@ -6,24 +6,6 @@ Dar a la cocina un tablero de sus comandas y llevar el pedido de recibido a entr
 
 ## Requirements
 
-### Requirement: Tablero de la cocina
-`GET /api/v1/negocios/{subdominio}/cocina` SHALL responder 200 con la hora del servidor, las estaciones de la sesión y sus comandas pendientes y listas de las últimas 12 horas, con número, mesa, estado del pedido, líneas y las estaciones que aún faltan. Preparación MUST ver solo las estaciones activas que tiene asignadas, y el administrador todas. Caja MUST recibir 403 con `permiso-denegado`.
-
-#### Scenario: Tablero de las estaciones asignadas
-- **GIVEN** un pedido con comandas en Cocina y Barra, y María asignada solo a Cocina
-- **WHEN** María consulta el tablero
-- **THEN** ve solo la comanda de Cocina y que falta Barra
-
-#### Scenario: Administrador con todas las estaciones
-- **GIVEN** un pedido con comandas en Cocina y Barra
-- **WHEN** Ana consulta el tablero
-- **THEN** ve las dos comandas
-
-#### Scenario: Caja sin tablero
-- **GIVEN** Luis con rol `caja`
-- **WHEN** consulta el tablero
-- **THEN** la API responde 403 con `permiso-denegado`
-
 ### Requirement: Comanda vista por la cocina
 `POST /api/v1/negocios/{subdominio}/cocina/vistas` con hasta 100 comandas SHALL guardar la hora en que una pantalla mostró cada una por primera vez y responder 204. La primera comanda vista MUST pasar su pedido de `recibido` a `en_preparacion`. Las comandas de estaciones que la sesión no ve MUST ignorarse.
 
@@ -98,3 +80,21 @@ Una comanda SHALL quedar `anulada` cuando se anula su pedido o cuando un retiro 
 - **GIVEN** un pedido anulado
 - **WHEN** María marca lista su comanda
 - **THEN** la API responde 409 con `pedido-cerrado`
+
+### Requirement: Tablero de la cocina por rol
+`GET /api/v1/negocios/{subdominio}/cocina` SHALL responder 200 con la hora del servidor, las estaciones de la sesión y sus comandas pendientes y listas de las últimas 12 horas, con número, mesa, estado del pedido, líneas y las estaciones que aún faltan. Preparación MUST ver solo las estaciones activas que tiene asignadas; el administrador y la caja, todas.
+
+#### Scenario: Tablero de las estaciones asignadas
+- **GIVEN** un pedido con comandas en Cocina y Barra, y María asignada solo a Cocina
+- **WHEN** María consulta el tablero
+- **THEN** ve solo la comanda de Cocina y que falta Barra
+
+#### Scenario: Administrador con todas las estaciones
+- **GIVEN** un pedido con comandas en Cocina y Barra
+- **WHEN** Ana consulta el tablero
+- **THEN** ve las dos comandas
+
+#### Scenario: Caja con todas las estaciones
+- **GIVEN** Luis con rol `caja` y un pedido con comandas en Cocina y Barra
+- **WHEN** consulta el tablero
+- **THEN** la API responde 200 con las dos comandas

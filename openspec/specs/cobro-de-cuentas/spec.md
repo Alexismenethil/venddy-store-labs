@@ -67,3 +67,11 @@ El cobro SHALL bloquear sus pedidos y comparar el total que envía la caja con e
 - **GIVEN** una clave y la cuenta de la Mesa 4
 - **WHEN** se cobra 1 000 veces, con 50 cobros a la vez
 - **THEN** existe un solo cobro con una sola nota, y todas las respuestas traen el mismo cobro
+
+### Requirement: Nombres en la cuenta
+Cada pedido de una cuenta por cobrar SHALL incluir el nombre del cliente y su consumo.
+
+#### Scenario: Cuenta con los nombres de sus pedidos
+- **GIVEN** la Mesa 4 con un pedido de «Valeria» para llevar y otro de «Diego» en la mesa
+- **WHEN** la caja consulta las cuentas
+- **THEN** la cuenta de la Mesa 4 trae los dos nombres con su consumo

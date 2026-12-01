@@ -49,12 +49,12 @@ La vista SHALL mostrar los medios de pago con su parte del total, los productos 
 - **THEN** la fila del turno lo marca como faltante
 
 ### Requirement: Período sin ventas
-Un período sin cobros SHALL mostrar un estado vacío que lo explique, sin gráficos en cero.
+Un período sin cobros SHALL mostrar un estado vacío que lo explique, sin gráficos en cero, y MUST mostrar la tendencia de ventas de los últimos 14 días para que la vista no quede vacía.
 
 #### Scenario: Reporte sin ventas
 - **GIVEN** un período sin cobros
 - **WHEN** se muestra el reporte
-- **THEN** la web explica que no hubo ventas y no dibuja el gráfico
+- **THEN** la web explica que no hubo ventas, no dibuja el gráfico del período y muestra la tendencia de los últimos 14 días
 
 ### Requirement: Descarga del reporte
 «Descargar CSV» SHALL descargar el archivo del período con la sesión del administrador, con el nombre `ventas-<subdominio>-<desde>-<hasta>.csv`.

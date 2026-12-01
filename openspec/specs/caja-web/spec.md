@@ -57,3 +57,11 @@ El detalle de una cuenta SHALL permitir anular un pedido y quitar unidades de un
 - **GIVEN** una línea con dos Tortas de chocolate en el detalle de la cuenta
 - **WHEN** Luis la deja en una con un motivo y confirma
 - **THEN** la web envía la cantidad nueva y muestra el total actualizado
+
+### Requirement: Quién pide en la caja
+La cuenta en la vista Caja SHALL mostrar el nombre de cada pedido y la marca «Para llevar» cuando corresponde.
+
+#### Scenario: Cuenta para llevar en la caja
+- **GIVEN** la cuenta de la Mesa 4 con un pedido de «Valeria» para llevar
+- **WHEN** Luis la abre
+- **THEN** ve «Valeria» y «Para llevar» en ese pedido

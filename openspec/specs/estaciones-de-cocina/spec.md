@@ -52,3 +52,11 @@ Organizar la preparación de cada negocio en estaciones, cada una con las seccio
 - **GIVEN** Barra, que prepara Bebidas
 - **WHEN** Ana desactiva Barra
 - **THEN** la API responde 409 con `estacion-en-uso` y Barra sigue activa
+
+### Requirement: Barra solo de bebidas en la semilla
+La semilla SHALL crear en cada negocio de ejemplo una Cocina con la comida y una Barra solo con las secciones de bebidas, con personal asignado a cada una.
+
+#### Scenario: Bebidas solo en la barra
+- **GIVEN** la semilla de `dulce-portal` y `cafe-alameda`
+- **WHEN** un pedido lleva una comida y una bebida
+- **THEN** la comida llega a la comanda de Cocina y la bebida a la de Barra
