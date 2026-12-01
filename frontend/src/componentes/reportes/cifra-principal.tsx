@@ -1,0 +1,57 @@
+import type { CSSProperties } from 'react';
+import type { ReporteDeVentas } from '@/lib/api-de-reportes';
+import { soles } from '@/lib/montos';
+import { diasDe, nombreCorto, nombreDelDia } from './fechas';
+import { Variacion } from './piezas';
+import type { Eleccion } from './use-reporte';
+
+function etiquetaDe(reporte: ReporteDeVentas, eleccion: Eleccion) {
+  if (eleccion === 'hoy') return 'Ventas de hoy';
+  if (reporte.desde === reporte.hasta) return `Ventas del ${nombreDelDia(reporte.desde)}`;
+  return `Ventas de ${diasDe(reporte)} días`;
+}
+
+export function CifraPrincipal({
+  reporte,
+  eleccion,
+}: {
+  reporte: ReporteDeVentas;
+  eleccion: Eleccion;
+}) {
+  const { resumen, referencia, anulados } = reporte;
+  const ventas = soles(resumen.ventasCentimos);
+  const contra = nombreCorto(referencia);
+  return (
+    <div className="reporte-cifra-caja min-w-0">
+      <p className="rotulo text-marca-texto">{etiquetaDe(reporte, eleccion)}</p>
+      <p
+        className="reporte-cifra mt-3 font-display"
+        style={{ '--cifras': ventas.length } as CSSProperties}
+      >
+        {ventas}
+      </p>
+      <Variacion
+        className="mt-4"
+        valor={referencia.variaciones.ventas}
+        detalle={
+          referencia.variaciones.ventas === null ? (
+            `No hubo ventas para comparar · ${contra}`
+          ) : (
+            <>
+              <span className="font-semibold text-tinta">
+                vs. {soles(referencia.ventasCentimos)}
+              </span>{' '}
+              · {contra}
+            </>
+          )
+        }
+      />
+      {anulados.pedidos > 0 && (
+        <p className="mt-3 text-nota text-tinta-suave">
+          {anulados.pedidos} {anulados.pedidos === 1 ? 'pedido anulado' : 'pedidos anulados'} por{' '}
+          {soles(anulados.totalCentimos)}, fuera de las ventas.
+        </p>
+      )}
+    </div>
+  );
+}

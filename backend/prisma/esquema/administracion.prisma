@@ -1,0 +1,40 @@
+enum RolDePersonal {
+  administrador
+  caja
+  preparacion
+
+  @@map("rol_de_personal")
+}
+
+model Personal {
+  id               String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId        String        @map("negocio_id") @db.Uuid
+  nombre           String        @db.VarChar(60)
+  rol              RolDePersonal
+  activo           Boolean       @default(true)
+  pinResumen       String        @map("pin_resumen") @db.VarChar(180)
+  intentosFallidos Int           @default(0) @map("intentos_fallidos")
+  bloqueadoHasta   DateTime?     @map("bloqueado_hasta") @db.Timestamptz(3)
+
+  negocio    Negocio              @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  sesiones   SesionDePersonal[]
+  estaciones PersonalEnEstacion[]
+
+  @@unique([negocioId, id])
+  @@map("personal")
+}
+
+model SesionDePersonal {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId    String    @map("negocio_id") @db.Uuid
+  personalId   String    @map("personal_id") @db.Uuid
+  tokenResumen String    @unique @map("token_resumen") @db.Char(64)
+  creadaEn     DateTime  @default(now()) @map("creada_en") @db.Timestamptz(3)
+  venceEn      DateTime  @map("vence_en") @db.Timestamptz(3)
+  revocadaEn   DateTime? @map("revocada_en") @db.Timestamptz(3)
+
+  persona Personal @relation(fields: [negocioId, personalId], references: [negocioId, id], onDelete: Cascade)
+
+  @@index([negocioId, personalId, revocadaEn])
+  @@map("sesiones_de_personal")
+}

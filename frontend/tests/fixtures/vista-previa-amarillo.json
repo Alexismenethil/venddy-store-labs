@@ -1,0 +1,37 @@
+{
+  "tema": {
+    "paleta": "venddy",
+    "colores": {
+      "fondo": "#FFF8E7",
+      "superficie": "#FFFFFF",
+      "tinta": "#251F0E",
+      "tintaSuave": "#706956",
+      "linea": "#DCD5C4",
+      "marca": "#F5C518",
+      "sobreMarca": "#121212",
+      "marcaTexto": "#846900",
+      "acento": "#008475",
+      "sobreAcento": "#FFFFFF"
+    },
+    "tipografia": {
+      "id": "editorial",
+      "display": "Playfair Display",
+      "texto": "Montserrat"
+    },
+    "formaDeFoto": "arco",
+    "estiloDeFondo": "papel",
+    "grano": {
+      "color": "#000000",
+      "opacidad": 0.04
+    },
+    "velo": 0
+  },
+  "ajustes": [
+    {
+      "color": "marcaTexto",
+      "original": "#F5C518",
+      "final": "#846900",
+      "motivo": "La marca como texto no alcanzaba 4,5:1."
+    }
+  ]
+}

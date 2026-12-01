@@ -17,12 +17,13 @@ Google Identity es un servicio externo de identificación opcional para fidelida
 | Operación | Comensal | Preparación | Caja | Administrador | Plataforma | Soporte |
 |---|---|---|---|---|---|---|
 | Seguir su pedido | Sí | — | — | — | — | — |
-| Cambiar preparación | — | Sí | — | Sí | — | Visita |
+| Cambiar preparación | — | Sí | Sí | Sí | — | Visita |
 | Cobrar y anular | — | — | Sí | Sí | — | — |
 | Turno y arqueo | — | — | Sí | Sí | — | — |
 | Ajustar stock | — | — | — | Sí | — | Visita |
 | Configurar catálogo y personal | — | — | — | Sí | — | Visita |
 | Consultar reportes | — | — | — | Sí | — | Visita |
+| Consultar clientes | — | — | — | Sí | — | — |
 | Gestionar negocios y planes | — | — | — | — | Sí | — |
 
-La carta y el pedido por QR son públicos. Visita: solo durante una visita de soporte autorizada.
+La carta y el pedido por QR son públicos. La caja también cambia la preparación: en un turno de una sola persona recibe, prepara y entrega. Visita: solo durante una visita de soporte autorizada.

@@ -1,0 +1,173 @@
+name: CI · Venddy Store
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  especificaciones:
+    name: Especificaciones (OpenSpec)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Validar especificaciones en modo estricto
+        run: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
+
+  backend:
+    name: Backend (tipos, Biome y Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Levantar PostgreSQL de pruebas
+        working-directory: .
+        run: docker compose up -d --wait db
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Lint y formato
+        run: npx biome ci .
+      - name: Pruebas con cobertura
+        run: npm run test:cobertura
+      - name: Resumir cobertura
+        if: always()
+        run: node ../.github/scripts/resumen-de-cobertura.mjs API coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-backend
+          path: backend/coverage/
+
+  frontend:
+    name: Frontend (tipos, Biome, Jest y compilación)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Tipos de la API al día con el contrato
+        run: |
+          npm run tipos:api
+          git diff --exit-code src/lib/tipos-api.ts
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Lint y formato
+        run: npx biome ci .
+      - name: Pruebas con cobertura
+        run: npm run test:cobertura
+      - name: Resumir cobertura
+        if: always()
+        run: node ../.github/scripts/resumen-de-cobertura.mjs Web coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage/
+      - name: Compilar
+        run: npm run build
+
+  recorridos:
+    name: Recorridos (Newman, Playwright y Lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      API_URL: http://127.0.0.1:4000
+      DOMINIO_RAIZ: localhost
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      SECRETO_DE_SEGUIMIENTO: venddy-seguimiento-local-solo-demostracion
+      PEDIDOS_POR_MINUTO_POR_MESA: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Levantar PostgreSQL
+        run: docker compose up -d --wait db
+      - name: Aplicar el esquema y preparar la API
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          npm ci
+          npm run esquema:aplicar
+          npm run semilla
+          npm run build
+      - name: Compilar la web e instalar Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Ejecutar los recorridos de la API y de la web y medir la carta
+        run: |
+          (cd backend && exec node --env-file=.env dist/servidor.js) > "$RUNNER_TEMP/venddy-api.log" 2>&1 &
+          api_pid=$!
+          (cd frontend && exec ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3000) > "$RUNNER_TEMP/venddy-web.log" 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid"' EXIT
+
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:4000/salud/listo
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 --output /dev/null http://127.0.0.1:3000/
+
+          (cd backend && npm run recorridos:api)
+          cd frontend
+          npm run e2e
+          CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")" \
+            npm run lighthouse -- --collect.settings.chromeFlags="--no-sandbox"
+      - name: Publicar diagnósticos
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnosticos-carta
+          include-hidden-files: true
+          path: |
+            backend/tests/api/resultados/
+            frontend/playwright-report/
+            frontend/.lighthouseci/
+            ${{ runner.temp }}/venddy-api.log
+            ${{ runner.temp }}/venddy-web.log
+
+  imagen:
+    name: Imagen Docker de la API
+    needs: [especificaciones, backend, frontend, recorridos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir imagen
+        run: docker build -t venddy-api:${{ github.sha }} ./backend

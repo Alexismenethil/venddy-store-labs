@@ -1,0 +1,63 @@
+schema: spec-driven
+
+context: |
+  Idioma: español. Los artefactos se escriben en español; los encabezados de OpenSpec
+  (Requirement, Scenario) y las palabras SHALL, MUST, GIVEN, WHEN, THEN y AND quedan en inglés.
+
+  Producto: Venddy Store (venddy.store), plataforma multiempresa para negocios de comida:
+  carta QR, pedidos, cocina, caja e inventario. Cada negocio se identifica por su subdominio.
+  Curso IS-488 Arquitectura de Software (UNSCH, 2026-II). Sistema real que irá a producción.
+
+  Arquitectura (Sprint 1, docs/): monolito modular con Clean Architecture (ADR-001, ADR-002).
+  Ocho módulos: catálogo y carta, pedidos y cocina, caja y ventas, inventario, administración,
+  plataforma SaaS, fidelidad y reportes. Cada módulo vive en backend/src/modulos/<modulo>/ con
+  dominio, aplicacion, infraestructura y presentacion; otro módulo solo usa su index.ts.
+  Lo común vive en backend/src/compartido/ con las mismas cuatro responsabilidades.
+  Dominio y aplicación no importan paquetes externos; presentación no accede a la base.
+
+  Stack: Node.js 26 LTS, TypeScript 6, Express 5, PostgreSQL 18 con Prisma 7, Socket.IO,
+  Next.js (frontend), Jest, Biome, OpenAPI 3.1.1 con contrato primero
+  (backend/openapi/openapi.yaml), Docker Compose y GitHub Actions.
+  Errores en formato Problem Details (RFC 9457).
+
+  Reglas del negocio: importes en céntimos enteros; precios y stock se releen en el servidor;
+  idempotencia por negocio; aislamiento por empresa con RLS; eventos después de confirmar.
+
+  Trazabilidad: RF-01..RF-14, HU01..HU14, AC01..AC11, EQ01..EQ13 y ADR-001..ADR-007 en
+  docs/01-analisis-de-sistema/. Toda meta es propuesta hasta medirla con fecha, entorno y commit.
+
+  Entorno: el Sprint 2 corre en local. Los servicios externos previstos para el despliegue
+  (Vercel, Render, Supabase PostgreSQL, Cloudflare R2, Resend, Google Identity) quedan detrás
+  de contratos con un adaptador local. Los datos de demostración son ficticios y se siembran
+  en PostgreSQL; no hay datos simulados en el código de la aplicación.
+
+  Estilo: nombres en español y kebab-case con sufijo de rol (registrar-pedido.caso-uso.ts),
+  archivos de 300 líneas o menos, sin comentarios que repitan el código. En el repositorio no
+  se nombran sistemas de referencia externos.
+
+rules:
+  proposal:
+    - Citar los RF, HU, AC, EQ, RC y ADR que motivan el cambio.
+    - Indicar qué queda fuera del alcance y en qué avance se resuelve.
+  specs:
+    - Cada requisito describe un solo comportamiento observable y usa SHALL o MUST en su texto.
+    - Cada escenario usa GIVEN, WHEN y THEN y tiene un nombre único en todo el proyecto.
+    - Cada escenario debe poder automatizarse; su prueba Jest o Playwright, o su carpeta de la colección de Newman, lleva exactamente el mismo nombre.
+    - En la API, indicar ruta, código HTTP y el código del problema cuando corresponda.
+  design:
+    - Ubicar cada pieza en su módulo y responsabilidad (dominio, aplicacion, infraestructura, presentacion).
+    - Registrar decisiones con alternativas descartadas y su motivo.
+    - Explicar transacciones, concurrencia, índices y caché cuando apliquen.
+    - Las pantallas citan la guía visual de la carta.
+  tasks:
+    - Agrupar en secciones numeradas; cada tarea se puede verificar.
+    - Incluir pruebas, actualización de openapi.yaml y evidencia de calidad cuando apliquen.
+
+operations:
+  apply:
+    guidance:
+      - Escribir primero la prueba de cada escenario y luego el código que la aprueba.
+      - Ejecutar npm run verificar en backend antes de marcar la última tarea.
+  archive:
+    guidance:
+      - Confirmar que todas las tareas están marcadas y que la validación estricta aprueba.

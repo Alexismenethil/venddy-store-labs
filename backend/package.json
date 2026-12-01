@@ -1,0 +1,71 @@
+{
+  "name": "venddy-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API REST de Venddy Store: monolito modular con Clean Architecture.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^26.13.1"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/servidor.ts",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "start": "node --enable-source-maps --env-file-if-exists=.env dist/servidor.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "formatear": "biome check --write .",
+    "test": "jest",
+    "test:unidad": "jest --selectProjects unidad arquitectura",
+    "test:integracion": "jest --selectProjects integracion",
+    "test:cobertura": "jest --coverage",
+    "verificar": "npm run typecheck && npm run lint && npm run test:cobertura && npm run build",
+    "postinstall": "prisma generate",
+    "esquema:aplicar": "prisma migrate deploy",
+    "esquema:nuevo": "prisma migrate dev --create-only",
+    "semilla": "prisma db seed",
+    "ensayo:preparar": "tsx tests/carga/preparar-ensayo.ts",
+    "ensayo": "bash tests/carga/ejecutar-ensayo.sh",
+    "ensayo:comparar": "tsx tests/carga/resumir-ensayo.ts --comparar",
+    "ensayo:reportes": "bash tests/carga/ejecutar-reportes.sh",
+    "recorridos:api": "npx --yes newman@6.2.3 run tests/api/venddy.postman_collection.json -e tests/api/local.postman_environment.json --env-var \"apiUrl=${API_URL:-http://localhost:4000}\" --reporters cli,junit --reporter-junit-export tests/api/resultados/newman.xml"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-openapi-validator": "^5.6.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "sharp": "0.35.6",
+    "socket.io": "4.8.4",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@swc/core": "^1.16.22",
+    "@swc/jest": "^0.2.39",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "@types/swagger-ui-express": "^4.1.8",
+    "jest": "^30.5.2",
+    "pino-pretty": "^13.2.0",
+    "prisma": "7.10.1",
+    "socket.io-client": "4.8.4",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "effect": "3.22.5"
+  }
+}

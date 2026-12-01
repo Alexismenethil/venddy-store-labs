@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+src/generated
+tests
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+fotos-locales

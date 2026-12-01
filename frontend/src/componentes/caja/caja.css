@@ -1,0 +1,98 @@
+html:has(.caja-marco) {
+  scrollbar-gutter: auto;
+}
+
+.caja-marco {
+  background: var(--tema-fondo);
+}
+
+.caja-barra {
+  background: linear-gradient(
+    110deg,
+    var(--tema-marca) 22%,
+    color-mix(in oklab, var(--tema-marca) 87%, var(--tema-acento))
+  );
+}
+
+.caja-listado {
+  background: color-mix(in oklab, var(--tema-superficie) 68%, var(--tema-fondo));
+  scrollbar-width: thin;
+}
+
+.caja-detalle {
+  background: radial-gradient(
+    ellipse at 90% 0,
+    color-mix(in oklab, var(--tema-marca) 8%, transparent),
+    transparent 55%
+  );
+  scrollbar-width: thin;
+}
+
+.caja-diferencia {
+  background: #fbe4aa;
+  color: #603a06;
+}
+
+.nota-de-caja {
+  width: min(100%, 80mm);
+  background: var(--tema-fondo);
+  color: var(--tema-tinta);
+  border: 1px dashed var(--tema-linea);
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  body:has(.nota-de-caja) * {
+    visibility: hidden;
+  }
+
+  body:has(.nota-de-caja) {
+    background: white;
+    margin: 0;
+  }
+
+  body:has(.nota-de-caja) dialog {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+
+  body:has(.nota-de-caja) dialog::backdrop {
+    background: none;
+    backdrop-filter: none;
+  }
+
+  body:has(.nota-de-caja) .nota-de-caja,
+  body:has(.nota-de-caja) .nota-de-caja * {
+    visibility: visible;
+  }
+
+  body:has(.nota-de-caja) .caja-marco {
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+  }
+
+  body:has(.nota-de-caja) .caja-marco > :not(dialog) {
+    display: none;
+  }
+
+  body:has(.nota-de-caja) dialog > header,
+  body:has(.nota-de-caja) .nota-de-caja + div {
+    display: none;
+  }
+
+  body:has(.nota-de-caja) .nota-de-caja {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    border: 0;
+    background: white;
+    color: black;
+  }
+}

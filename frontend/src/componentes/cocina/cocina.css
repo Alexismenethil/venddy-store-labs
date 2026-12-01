@@ -1,0 +1,211 @@
+html:has(.cocina-lienzo) {
+  scrollbar-gutter: auto;
+}
+
+.cocina-lienzo {
+  background:
+    radial-gradient(
+      ellipse at 0 0,
+      color-mix(in oklab, var(--tema-acento) 11%, transparent),
+      transparent 48%
+    ),
+    var(--tema-fondo);
+}
+
+.cocina-barra {
+  background: linear-gradient(
+    114deg,
+    var(--tema-marca) 45%,
+    color-mix(in oklab, var(--tema-marca) 84%, var(--tema-acento))
+  );
+  box-shadow: 0 6px 28px -16px var(--tema-marca);
+}
+
+.cocina-accion {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, currentColor 26%, transparent);
+  border-radius: 0.8rem;
+}
+
+.cocina-accion:hover {
+  background: color-mix(in oklab, currentColor 13%, transparent);
+}
+
+.cocina-navegacion {
+  border-bottom: 1px solid var(--tema-linea);
+  background-color: color-mix(in oklab, var(--tema-superficie) 88%, transparent);
+}
+
+.cocina-tiquets,
+.cocina-papeles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.cocina-comanda {
+  --perforado: 4px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 27rem;
+  border-radius: 0.35rem;
+  color: var(--tema-tinta);
+  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--sombra) 16%, transparent));
+}
+
+.cocina-comanda::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--tema-superficie);
+  mask:
+    radial-gradient(
+      circle at 50% 0,
+      transparent var(--perforado),
+      #000 calc(var(--perforado) + 0.5px)
+    )
+    top / 10px 8px repeat-x,
+    radial-gradient(
+      circle at 50% 100%,
+      transparent var(--perforado),
+      #000 calc(var(--perforado) + 0.5px)
+    )
+    bottom / 10px 8px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 15px) no-repeat;
+  content: "";
+}
+
+.cocina-punteado {
+  border-block: 1px dashed var(--tema-linea);
+  margin-bottom: 1rem;
+}
+
+.cocina-espera {
+  background: var(--tema-fondo);
+  color: var(--tema-tinta-suave);
+}
+.cocina-espera[data-demora="demora"] {
+  background: #fbe4aa;
+  color: #603a06;
+}
+.cocina-espera[data-demora="critica"] {
+  background: #fddadc;
+  color: #8b1b2d;
+}
+
+.cocina-llevar {
+  background: color-mix(in oklab, var(--tema-acento) 16%, var(--tema-superficie));
+  color: var(--tema-tinta);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tema-acento) 45%, transparent);
+}
+
+.cocina-comanda[data-nueva="true"] {
+  outline: 2px solid var(--tema-acento);
+  outline-offset: 3px;
+  animation: cocina-imprime 350ms var(--ease-suave) both;
+}
+
+.cocina-comanda[data-saliendo="true"] {
+  z-index: 2;
+  transform-origin: right center;
+  animation: cocina-al-despacho 380ms var(--ease-suave) both;
+  pointer-events: none;
+}
+
+.cocina-sello {
+  position: absolute;
+  top: 6rem;
+  right: 1.5rem;
+  padding: 0.3rem 0.8rem;
+  rotate: -13deg;
+  border: 2px solid currentColor;
+  border-radius: 0.35rem;
+  background: var(--tema-superficie);
+  color: var(--tema-marca-texto);
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.cocina-despacho {
+  background: color-mix(in oklab, var(--tema-tinta) 4%, var(--tema-fondo));
+  scrollbar-width: thin;
+}
+
+.cocina-despacho-cabecera {
+  color: var(--tema-tinta-suave);
+}
+.cocina-despacho-vacio {
+  border: 1px dashed var(--tema-linea);
+  border-radius: 1rem;
+}
+.cocina-cola {
+  scrollbar-width: thin;
+}
+.cocina-pulso {
+  animation: cocina-pulso 2.8s ease-out infinite;
+}
+.cocina-drenaje {
+  transform-origin: left;
+  animation: cocina-drenar 8s linear forwards;
+}
+
+.cocina-papeles span {
+  min-height: 18rem;
+  max-width: 26rem;
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--tema-superficie) 76%, var(--tema-linea));
+  animation: cocina-pulso 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes cocina-pulso {
+  50% {
+    opacity: 0.48;
+  }
+}
+@keyframes cocina-imprime {
+  from {
+    opacity: 0;
+    transform: translateY(-0.65rem);
+    clip-path: inset(0 0 45% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(-6px -6px -6px -6px);
+  }
+}
+@keyframes cocina-al-despacho {
+  32% {
+    transform: translateY(-0.3rem) scale(1.015);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(10rem) scale(0.64);
+  }
+}
+@keyframes cocina-drenar {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes cocina-fundido {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cocina-pulso,
+  .cocina-papeles span,
+  .cocina-comanda[data-nueva="true"],
+  .cocina-drenaje {
+    animation: none;
+  }
+  .cocina-comanda[data-saliendo="true"] {
+    animation: cocina-fundido 160ms ease-out both;
+  }
+}

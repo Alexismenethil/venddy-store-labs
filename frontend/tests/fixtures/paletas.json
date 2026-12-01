@@ -1,0 +1,226 @@
+{
+  "paletas": [
+    {
+      "id": "venddy",
+      "nombre": "Venddy",
+      "descripcion": "La identidad de la plataforma: azul profundo y menta.",
+      "colores": {
+        "fondo": "#F8F6F1",
+        "marca": "#123E7C",
+        "acento": "#008475"
+      },
+      "tema": {
+        "paleta": "venddy",
+        "colores": {
+          "fondo": "#F8F6F1",
+          "superficie": "#FFFDF8",
+          "tinta": "#16202E",
+          "tintaSuave": "#5E6A7B",
+          "linea": "#D4D4D2",
+          "marca": "#123E7C",
+          "sobreMarca": "#FFFFFF",
+          "marcaTexto": "#123E7C",
+          "acento": "#008475",
+          "sobreAcento": "#FFFFFF"
+        },
+        "tipografia": {
+          "id": "editorial",
+          "display": "Playfair Display",
+          "texto": "Montserrat"
+        },
+        "formaDeFoto": "arco",
+        "estiloDeFondo": "liso",
+        "grano": {
+          "color": "#000000",
+          "opacidad": 0
+        },
+        "velo": 0
+      }
+    },
+    {
+      "id": "terracota",
+      "nombre": "Terracota",
+      "descripcion": "Barro y especias para cocina criolla y parrillas.",
+      "colores": {
+        "fondo": "#FBF4EC",
+        "marca": "#9A3412",
+        "acento": "#B7791F"
+      },
+      "tema": {
+        "paleta": "terracota",
+        "colores": {
+          "fondo": "#FBF4EC",
+          "superficie": "#FFFBF7",
+          "tinta": "#2C1A15",
+          "tintaSuave": "#79625C",
+          "linea": "#DAD1CA",
+          "marca": "#9A3412",
+          "sobreMarca": "#FFFFFF",
+          "marcaTexto": "#9A3412",
+          "acento": "#B7791F",
+          "sobreAcento": "#121212"
+        },
+        "tipografia": {
+          "id": "editorial",
+          "display": "Playfair Display",
+          "texto": "Montserrat"
+        },
+        "formaDeFoto": "arco",
+        "estiloDeFondo": "liso",
+        "grano": {
+          "color": "#000000",
+          "opacidad": 0
+        },
+        "velo": 0
+      }
+    },
+    {
+      "id": "bosque",
+      "nombre": "Bosque",
+      "descripcion": "Verde hondo y dorado para cafés y heladerías.",
+      "colores": {
+        "fondo": "#F5F2E9",
+        "marca": "#1E4D3A",
+        "acento": "#A8741A"
+      },
+      "tema": {
+        "paleta": "bosque",
+        "colores": {
+          "fondo": "#F5F2E9",
+          "superficie": "#FCF9F0",
+          "tinta": "#11241B",
+          "tintaSuave": "#586D62",
+          "linea": "#D1D1C8",
+          "marca": "#1E4D3A",
+          "sobreMarca": "#FFFFFF",
+          "marcaTexto": "#1E4D3A",
+          "acento": "#A8741A",
+          "sobreAcento": "#121212"
+        },
+        "tipografia": {
+          "id": "editorial",
+          "display": "Playfair Display",
+          "texto": "Montserrat"
+        },
+        "formaDeFoto": "arco",
+        "estiloDeFondo": "liso",
+        "grano": {
+          "color": "#000000",
+          "opacidad": 0
+        },
+        "velo": 0
+      }
+    },
+    {
+      "id": "ciruela",
+      "nombre": "Ciruela",
+      "descripcion": "Vino y coral para pastelerías y postres.",
+      "colores": {
+        "fondo": "#FBF6F4",
+        "marca": "#6B2140",
+        "acento": "#C2553A"
+      },
+      "tema": {
+        "paleta": "ciruela",
+        "colores": {
+          "fondo": "#FBF6F4",
+          "superficie": "#FFFDFD",
+          "tinta": "#2B191F",
+          "tintaSuave": "#786269",
+          "linea": "#DAD3D2",
+          "marca": "#6B2140",
+          "sobreMarca": "#FFFFFF",
+          "marcaTexto": "#6B2140",
+          "acento": "#C2553A",
+          "sobreAcento": "#FFFFFF"
+        },
+        "tipografia": {
+          "id": "editorial",
+          "display": "Playfair Display",
+          "texto": "Montserrat"
+        },
+        "formaDeFoto": "arco",
+        "estiloDeFondo": "liso",
+        "grano": {
+          "color": "#000000",
+          "opacidad": 0
+        },
+        "velo": 0
+      }
+    },
+    {
+      "id": "oceano",
+      "nombre": "Océano",
+      "descripcion": "Petróleo y naranja para cevicherías.",
+      "colores": {
+        "fondo": "#F2F7F7",
+        "marca": "#0F4C5C",
+        "acento": "#C2410C"
+      },
+      "tema": {
+        "paleta": "oceano",
+        "colores": {
+          "fondo": "#F2F7F7",
+          "superficie": "#F9FEFE",
+          "tinta": "#0D2329",
+          "tintaSuave": "#566D74",
+          "linea": "#CDD5D6",
+          "marca": "#0F4C5C",
+          "sobreMarca": "#FFFFFF",
+          "marcaTexto": "#0F4C5C",
+          "acento": "#C2410C",
+          "sobreAcento": "#FFFFFF"
+        },
+        "tipografia": {
+          "id": "editorial",
+          "display": "Playfair Display",
+          "texto": "Montserrat"
+        },
+        "formaDeFoto": "arco",
+        "estiloDeFondo": "liso",
+        "grano": {
+          "color": "#000000",
+          "opacidad": 0
+        },
+        "velo": 0
+      }
+    },
+    {
+      "id": "carbon",
+      "nombre": "Carbón",
+      "descripcion": "Fondo oscuro y amarillo para la noche.",
+      "colores": {
+        "fondo": "#16161A",
+        "marca": "#F2B705",
+        "acento": "#FF6B4A"
+      },
+      "tema": {
+        "paleta": "carbon",
+        "colores": {
+          "fondo": "#16161A",
+          "superficie": "#202025",
+          "tinta": "#F8EDD8",
+          "tintaSuave": "#9D937F",
+          "linea": "#3A3838",
+          "marca": "#F2B705",
+          "sobreMarca": "#121212",
+          "marcaTexto": "#F2B705",
+          "acento": "#FF6B4A",
+          "sobreAcento": "#121212"
+        },
+        "tipografia": {
+          "id": "editorial",
+          "display": "Playfair Display",
+          "texto": "Montserrat"
+        },
+        "formaDeFoto": "arco",
+        "estiloDeFondo": "liso",
+        "grano": {
+          "color": "#FFFFFF",
+          "opacidad": 0
+        },
+        "velo": 0
+      }
+    }
+  ]
+}

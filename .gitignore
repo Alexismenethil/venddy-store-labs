@@ -17,6 +17,18 @@ dist-pruebas/
 .angular/
 out-tsc/
 coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+backend/src/generated/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Asistentes de código (configuración local)
+.claude/
+.agents/
+/frontend/AGENTS.md
 
 # Material local y exportaciones
 .build/
@@ -27,3 +39,11 @@ docs/05-sustentacion/
 sustentacion/
 *.ppt
 *.pptx
+
+# Archivos de catálogo del almacenamiento local
+/fotos-locales/
+/backend/fotos-locales/
+
+# Resultados locales de los ensayos
+/backend/tests/carga/.ensayo/
+/backend/tests/api/resultados/

@@ -1,0 +1,1321 @@
+{
+  "info": {
+    "name": "Venddy Store · Recorridos de la API",
+    "description": "Recorridos de la administración, el comensal, la cocina y la caja, y accesos rechazados. Cada carpeta lleva el nombre de su escenario en openspec/specs/recorridos-de-la-api.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Identificador de solicitud', () => pm.response.to.have.header('x-request-id'));",
+          "if (pm.response.code >= 400) {",
+          "  pm.test('Problem Details con idSolicitud', () => {",
+          "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+          "    pm.expect(pm.response.json().idSolicitud).to.be.a('string');",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Administración prepara el recorrido por la API",
+      "item": [
+        {
+          "name": "Personal del negocio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Acceso disponible', () => pm.response.to.have.status(200));",
+                  "const personal = pm.response.json().personal;",
+                  "for (const rol of ['Administracion', 'Preparacion', 'Caja']) {",
+                  "  const persona = personal.find(({ nombre }) => nombre === pm.variables.get(`nombre${rol}`));",
+                  "  pm.test(`Persona de ${rol}`, () => pm.expect(persona).to.be.an('object'));",
+                  "  pm.collectionVariables.set(`id${rol}`, persona.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/acceso"
+          }
+        },
+        {
+          "name": "Sesión de la administración",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sesión iniciada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tokenAdministracion', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/sesiones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"personalId\": \"{{idAdministracion}}\", \"pin\": \"{{pinAdministracion}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mesa nueva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mesa creada', () => pm.response.to.have.status(201));",
+                  "const mesa = pm.response.json();",
+                  "pm.test('Mesa con token', () => pm.expect(mesa.token).to.have.lengthOf(43));",
+                  "pm.collectionVariables.set('mesaId', mesa.id);",
+                  "pm.collectionVariables.set('mesaNombre', mesa.nombre);",
+                  "pm.collectionVariables.set('mesaToken', mesa.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/mesas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Mesa API {{$timestamp}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catálogo del negocio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Catálogo disponible', () => pm.response.to.have.status(200));",
+                  "const seccion = pm.response.json().secciones.find(({ nombre }) => nombre === 'Sándwiches');",
+                  "pm.test('Existe una sección de cocina', () => pm.expect(seccion).to.be.an('object'));",
+                  "pm.collectionVariables.set('seccionId', seccion.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo"
+          }
+        },
+        {
+          "name": "Producto nuevo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Producto creado', () => pm.response.to.have.status(201));",
+                  "const producto = pm.response.json();",
+                  "pm.test('Producto con un tamaño', () => pm.expect(producto.tamanos).to.have.lengthOf(1));",
+                  "pm.collectionVariables.set('productoId', producto.id);",
+                  "pm.collectionVariables.set('tamanoId', producto.tamanos[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo/productos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"seccionId\": \"{{seccionId}}\", \"nombre\": \"Sándwich API {{$timestamp}}\", \"tamanos\": [{\"nombre\": \"Unidad\", \"precioCentimos\": 800, \"saboresMaximos\": 0}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Producto agotado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Disponibilidad cambiada', () => pm.response.to.have.status(200));",
+                  "pm.test('Producto no disponible', () => pm.expect(pm.response.json().disponible).to.equal(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo/productos/{{productoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"disponible\": false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Carta con el producto agotado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Carta disponible', () => pm.response.to.have.status(200));",
+                  "const productos = pm.response.json().secciones.flatMap(({ productos }) => productos);",
+                  "const producto = productos.find(({ id }) => id === pm.variables.get('productoId'));",
+                  "pm.test('La carta muestra el producto no disponible', () => pm.expect(producto.disponible).to.equal(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/carta"
+          }
+        },
+        {
+          "name": "Producto disponible otra vez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Disponibilidad cambiada', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo/productos/{{productoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"disponible\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Stock del negocio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Stock disponible', () => pm.response.to.have.status(200));",
+                  "const [existencia] = pm.response.json().existencias;",
+                  "pm.test('Hay stock controlado', () => pm.expect(existencia).to.be.an('object'));",
+                  "pm.collectionVariables.set('existenciaId', existencia.id);",
+                  "pm.collectionVariables.set('cantidadInicial', existencia.cantidad);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/inventario"
+          }
+        },
+        {
+          "name": "Conteo con su clave",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('claveDeAjuste', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ajuste registrado', () => pm.response.to.have.status(201));",
+                  "const { movimiento, cantidad } = pm.response.json();",
+                  "pm.test('El conteo deja la cantidad que había', () => pm.expect(cantidad).to.equal(Number(pm.variables.get('cantidadInicial'))));",
+                  "pm.collectionVariables.set('movimientoId', movimiento.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveDeAjuste}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/inventario/{{existenciaId}}/ajustes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"conteo\", \"cantidad\": {{cantidadInicial}}, \"nota\": \"Recorrido de la API\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Conteo repetido con la misma clave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ajuste repetido', () => pm.response.to.have.status(200));",
+                  "pm.test('Mismo movimiento', () => pm.expect(pm.response.json().movimiento.id).to.equal(pm.variables.get('movimientoId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveDeAjuste}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/inventario/{{existenciaId}}/ajustes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"conteo\", \"cantidad\": {{cantidadInicial}}, \"nota\": \"Recorrido de la API\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comensal pide por la API",
+      "item": [
+        {
+          "name": "Carta pública",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Carta disponible', () => pm.response.to.have.status(200));",
+                  "pm.test('Carta en JSON', () => pm.response.to.be.json);",
+                  "const productos = pm.response.json().secciones.flatMap(({ productos }) => productos);",
+                  "pm.test('El producto vuelve a estar disponible', () => pm.expect(productos.find(({ id }) => id === pm.variables.get('productoId')).disponible).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/carta"
+          }
+        },
+        {
+          "name": "Mesa del comensal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mesa válida', () => pm.response.to.have.status(200));",
+                  "pm.test('Nombre de la mesa', () => pm.expect(pm.response.json().nombre).to.equal(pm.variables.get('mesaNombre')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mesaToken}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/mesa"
+          }
+        },
+        {
+          "name": "Pedido confirmado",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('clavePedido', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pedido registrado', () => pm.response.to.have.status(201));",
+                  "const pedido = pm.response.json();",
+                  "pm.test('Pedido recibido', () => pm.expect(pedido.estado).to.equal('recibido'));",
+                  "pm.collectionVariables.set('pedidoId', pedido.id);",
+                  "pm.collectionVariables.set('seguimiento', pedido.seguimiento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mesaToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{clavePedido}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cliente\": {\"nombre\": \"Valeria\"}, \"consumo\": \"mesa\", \"lineas\": [{\"productoId\": \"{{productoId}}\", \"tamanoId\": \"{{tamanoId}}\", \"cantidad\": 1, \"saborIds\": [], \"toppingIds\": [], \"nota\": \"\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pedido reenviado con su clave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pedido devuelto', () => pm.response.to.have.status(200));",
+                  "pm.test('Mismo pedido', () => pm.expect(pm.response.json().id).to.equal(pm.variables.get('pedidoId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mesaToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{clavePedido}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cliente\": {\"nombre\": \"Valeria\"}, \"consumo\": \"mesa\", \"lineas\": [{\"productoId\": \"{{productoId}}\", \"tamanoId\": \"{{tamanoId}}\", \"cantidad\": 1, \"saborIds\": [], \"toppingIds\": [], \"nota\": \"\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Seguimiento del pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seguimiento disponible', () => pm.response.to.have.status(200));",
+                  "pm.test('Pedido recibido', () => pm.expect(pm.response.json().estado).to.equal('recibido'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{seguimiento}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos/{{pedidoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cocina prepara por la API",
+      "item": [
+        {
+          "name": "Sesión de la cocina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sesión iniciada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tokenCocina', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/sesiones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"personalId\": \"{{idPreparacion}}\", \"pin\": \"{{pinPreparacion}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tablero de cocina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tablero disponible', () => pm.response.to.have.status(200));",
+                  "const comanda = pm.response.json().comandas.find(({ pedidoId }) => pedidoId === pm.variables.get('pedidoId'));",
+                  "pm.test('La comanda llegó a la cocina', () => pm.expect(comanda.estado).to.equal('pendiente'));",
+                  "pm.collectionVariables.set('comandaId', comanda.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCocina}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/cocina"
+          }
+        },
+        {
+          "name": "Comanda lista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Comanda actualizada', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCocina}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/cocina/comandas/{{comandaId}}/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\": \"lista\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pedido entregado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Entrega registrada', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCocina}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/cocina/pedidos/{{pedidoId}}/entrega"
+          }
+        },
+        {
+          "name": "Seguimiento entregado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seguimiento disponible', () => pm.response.to.have.status(200));",
+                  "pm.test('Pedido entregado', () => pm.expect(pm.response.json().estado).to.equal('entregado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{seguimiento}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos/{{pedidoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caja cobra por la API",
+      "item": [
+        {
+          "name": "Sesión de la caja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sesión iniciada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tokenCaja', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/sesiones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"personalId\": \"{{idCaja}}\", \"pin\": \"{{pinCaja}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Turno de caja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Turno consultado', () => pm.response.to.have.status(200));",
+                  "const abierto = pm.response.json().turno !== null;",
+                  "pm.collectionVariables.set('abrioTurno', abierto ? 'no' : 'si');",
+                  "if (abierto) pm.execution.setNextRequest('Cuentas por cobrar');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/turno"
+          }
+        },
+        {
+          "name": "Turno abierto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Turno abierto', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/turno",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fondoCentimos\": 0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cuentas por cobrar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cuentas disponibles', () => pm.response.to.have.status(200));",
+                  "const cuenta = pm.response.json().cuentas.find(({ mesaId }) => mesaId === pm.variables.get('mesaId'));",
+                  "pm.test('La mesa tiene su cuenta', () => pm.expect(cuenta.pedidos).to.have.lengthOf(1));",
+                  "pm.collectionVariables.set('totalDeLaMesa', cuenta.totalCentimos);",
+                  "pm.collectionVariables.set('pedidosDeLaMesa', JSON.stringify(cuenta.pedidos.map(({ id }) => id)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/cuentas"
+          }
+        },
+        {
+          "name": "Cobro en efectivo",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('claveDeCobro', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cobro registrado', () => pm.response.to.have.status(201));",
+                  "pm.test('Nota de venta', () => pm.expect(pm.response.json().numero).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveDeCobro}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/cobros",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pedidoIds\": {{pedidosDeLaMesa}}, \"totalCentimos\": {{totalDeLaMesa}}, \"pagos\": [{\"medio\": \"efectivo\", \"montoCentimos\": {{totalDeLaMesa}}, \"recibidoCentimos\": {{totalDeLaMesa}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mesa sin cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cuentas disponibles', () => pm.response.to.have.status(200));",
+                  "pm.test('La cuenta de la mesa quedó en cero', () => pm.expect(pm.response.json().cuentas.some(({ mesaId }) => mesaId === pm.variables.get('mesaId'))).to.equal(false));",
+                  "if (pm.variables.get('abrioTurno') !== 'si') pm.execution.setNextRequest('Solicitud sin sesión');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/cuentas"
+          }
+        },
+        {
+          "name": "Efectivo esperado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Turno consultado', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('efectivoEsperado', pm.response.json().turno.efectivoEsperadoCentimos);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/turno"
+          }
+        },
+        {
+          "name": "Turno cerrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Arqueo registrado', () => pm.response.to.have.status(200));",
+                  "pm.test('Arqueo sin diferencia', () => pm.expect(pm.response.json().diferenciaCentimos).to.equal(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/caja/turno/cierre",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"contadoCentimos\": {{efectivoEsperado}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accesos rechazados por la API",
+      "item": [
+        {
+          "name": "Solicitud sin sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechazo 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Problema sesion-no-valida', () => pm.expect(pm.response.json().codigo).to.equal('sesion-no-valida'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo"
+          }
+        },
+        {
+          "name": "Catálogo con la sesión de caja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechazo 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Problema permiso-denegado', () => pm.expect(pm.response.json().codigo).to.equal('permiso-denegado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo"
+          }
+        },
+        {
+          "name": "Carta del otro negocio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Carta ajena disponible', () => pm.response.to.have.status(200));",
+                  "const [producto] = pm.response.json().secciones.flatMap(({ productos }) => productos);",
+                  "pm.collectionVariables.set('productoAjenoId', producto.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominioAjeno}}/carta"
+          }
+        },
+        {
+          "name": "Producto de otro negocio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechazo 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problema producto-no-encontrado', () => pm.expect(pm.response.json().codigo).to.equal('producto-no-encontrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo/productos/{{productoAjenoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"disponible\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pedido sin líneas",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('clavePedidoInvalido', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechazo 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Problema solicitud-invalida', () => pm.expect(pm.response.json().codigo).to.equal('solicitud-invalida'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mesaToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{clavePedidoInvalido}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cliente\": {\"nombre\": \"Valeria\"}, \"consumo\": \"mesa\", \"lineas\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Producto retirado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Producto eliminado', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Mesa desactivada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mesa desactivada', () => pm.response.to.have.status(200));",
+                  "pm.test('Mesa inactiva', () => pm.expect(pm.response.json().activa).to.equal(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/mesas/{{mesaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"activa\": false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sesión de la cocina cerrada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Sesión cerrada', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCocina}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/sesion"
+          }
+        },
+        {
+          "name": "Sesión de la caja cerrada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Sesión cerrada', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCaja}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/sesion"
+          }
+        },
+        {
+          "name": "Sesión de la administración cerrada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Sesión cerrada', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/sesion"
+          }
+        },
+        {
+          "name": "Sesión cerrada rechazada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechazo 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Problema sesion-no-valida', () => pm.expect(pm.response.json().codigo).to.equal('sesion-no-valida'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdministracion}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo"
+          }
+        }
+      ]
+    }
+  ]
+}
