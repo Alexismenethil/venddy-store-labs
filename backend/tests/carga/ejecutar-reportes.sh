@@ -3,8 +3,13 @@ set -euo pipefail
 
 carga="$(cd "$(dirname "$0")" && pwd)"
 raiz="$(cd "$carga/../../.." && pwd)"
-salida="$carga/.ensayo/reportes"
-api="${API_URL:-http://localhost:4000}"
+corrida="${1:-reportes}"
+if [[ ! "$corrida" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]; then
+  echo 'Usa letras, números, guiones o guiones bajos en el nombre de la corrida.' >&2
+  exit 2
+fi
+salida="$carga/.ensayo/$corrida"
+api="${API_URL:-http://localhost:${PUERTO_API_ENSAYO:-4000}}"
 export CPUS_DEL_ENSAYO="${CPUS_DEL_ENSAYO:-0.5}"
 export MEMORIA_DEL_ENSAYO="${MEMORIA_DEL_ENSAYO:-512M}"
 compose=(docker compose -f "$raiz/compose.yaml" -f "$carga/compose.ensayo.yaml")
@@ -19,7 +24,8 @@ cd "$raiz/backend"
   echo "api: CPU $CPUS_DEL_ENSAYO, memoria $MEMORIA_DEL_ENSAYO"
 } > "$salida/entorno.txt"
 
-"${compose[@]}" up -d --build --wait api
+trap '"${compose[@]}" stop api-ensayo' EXIT
+"${compose[@]}" up -d --build --wait api-ensayo
 read -r subdominio token desde hasta < <(node -p "
   const { negocios: [negocio] } = require('$carga/.ensayo/accesos.json');
   const dia = (dias) => new Date(Date.now() - 18e6 + dias * 864e5).toISOString().slice(0, 10);
@@ -34,6 +40,5 @@ k6 run --env API_URL="$api" --env SALIDA="$salida/k6.json" "$carga/reportes.k6.j
 estado_k6=${PIPESTATUS[0]}
 set -e
 
-"${compose[@]}" stop api
 echo "k6 terminó con el código $estado_k6. El 99 indica que algún límite no se cumplió."
 exit "$estado_k6"

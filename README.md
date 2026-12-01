@@ -62,6 +62,14 @@ Para ejecutar la API en Docker, primero levanta PostgreSQL y prepara el esquema 
 
 ## Verificación
 
+Antes de sustentar, deja Docker, la API local en el puerto 4000 y la web compilada en el puerto 3000 encendidos. Instala OpenSpec, k6 y el Chromium de Playwright según el entorno. Ejecuta desde la raíz:
+
+```bash
+bash scripts/verificar-sprint-2.sh
+```
+
+El comando ejecuta OpenSpec, Jest con cobertura, Newman, Playwright, Lighthouse, la carga de hasta 2 000 usuarios con comprobación de integridad y la prueba de reportes. Conserva el resumen y el log de cada etapa en `.local/verificaciones-sprint-2/`. Reserva unos 25 minutos para una corrida completa. El estado final es distinto de cero cuando falla una etapa o queda pendiente. La API de carga usa el puerto 4400 y la base ficticia `venddy_ensayo`.
+
 | Carpeta | Comando | Comprueba |
 |---|---|---|
 | `backend/` | `npm test` | Pruebas de unidad, integración con PostgreSQL y arquitectura. |
@@ -102,3 +110,7 @@ El reporte de ventas se mide aparte: una consulta por segundo durante 2 minutos 
 ```bash
 npm run ensayo:reportes
 ```
+
+## Despliegue previsto
+
+Vercel aloja la web, Render la API Express con Socket.IO, Supabase la base PostgreSQL y Cloudflare R2 las fotos. Hobby se reserva para la demostración académica. Antes de publicar `venddy.store` hay que validar los subdominios y la compatibilidad de las migraciones de PostgreSQL 18, incluida `uuidv7()`, con el proyecto Supabase elegido. [Restricciones de despliegue](docs/01-analisis-de-sistema/05-restricciones.md).

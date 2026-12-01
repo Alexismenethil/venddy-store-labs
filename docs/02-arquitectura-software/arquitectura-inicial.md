@@ -8,9 +8,9 @@
 
 | Elemento | Función |
 |---|---|
-| Next.js / React | Carta QR y pantallas de cocina, caja y administración. |
-| API Express / Socket.IO | Autorización, casos de uso y comunicación por negocio. |
-| Prisma / PostgreSQL en Neon | Persistencia y transacciones de pedidos, cobros y stock. |
+| Next.js / React en Vercel | Carta QR y pantallas de cocina, caja y administración. Hobby para la demostración académica. |
+| API Express / Socket.IO en Render | Autorización, casos de uso y comunicación por negocio. |
+| Prisma / PostgreSQL en Supabase | Persistencia y transacciones de pedidos, cobros y stock. |
 | Almacenamiento de objetos | Fotografías y archivos; PostgreSQL conserva sus referencias. |
 
 La API conserva empresa y permisos en cada operación. Confirma el registro antes de avisar; al reconectar, los clientes recuperan el estado por REST. Las credenciales permanecen en el servidor.
@@ -38,6 +38,8 @@ La API conserva empresa y permisos en cada operación. Confirma el registro ante
 Cada módulo escribe solo sus tablas; el caso de uso abre la transacción por una unidad de trabajo ([ADR-007](../01-analisis-de-sistema/07-decisiones-arquitectonicas.md)).
 
 PostgreSQL atiende la operación. Las fotografías usan almacenamiento de objetos; R2 es el objetivo. Las copias deben conservarse en un espacio privado con permisos separados.
+
+La preproducción debe verificar que Supabase admite las migraciones SQL, incluida la función `uuidv7()` de PostgreSQL 18, y que el rol de aplicación conserva las políticas RLS. Usar TLS y credenciales distintas para aplicar el esquema y ejecutar la API. El entorno verificado del Sprint 2 usa PostgreSQL 18 en Docker. [Funciones UUID de PostgreSQL 18](https://www.postgresql.org/docs/18/functions-uuid.html) · [Conexión a Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres).
 
 La base de recuperación propuesta permite restaurar y validar copias en un entorno aislado bajo demanda. No recibe tráfico comercial ni implica réplica activa o conmutación automática. Los objetivos RPO 24 h y RTO 2 h requieren ensayos de restauración.
 

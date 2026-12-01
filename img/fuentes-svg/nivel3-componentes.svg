@@ -39,7 +39,7 @@
 <text x="1075.0" y="617" font-family="Arial, sans-serif" font-size="23" fill="#082d50" font-weight="700" text-anchor="middle">Fidelidad</text>
 <text x="1075.0" y="649" font-family="Arial, sans-serif" font-size="20" fill="#082d50" font-weight="400" text-anchor="middle">Beneficios por empresa</text>
 <rect x="70" y="776" width="340" height="72" rx="5" fill="#f7fafc" stroke="#a9bdcf" stroke-width="1.5"/>
-<text x="240" y="807" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="700" text-anchor="middle">PostgreSQL (Neon)</text>
+<text x="240" y="807" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="700" text-anchor="middle">PostgreSQL (Supabase)</text>
 <text x="240" y="834" font-family="Arial, sans-serif" font-size="19" fill="#52697d" font-weight="400" text-anchor="middle">Cada módulo, solo sus tablas</text>
 <rect x="470" y="776" width="340" height="72" rx="5" fill="#f7fafc" stroke="#a9bdcf" stroke-width="1.5"/>
 <text x="640" y="807" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="700" text-anchor="middle">Fotos y archivos</text>

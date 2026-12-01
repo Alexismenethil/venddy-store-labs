@@ -255,13 +255,13 @@ Verificación del 01/12/2026:
 | EQ01 | Cero accesos cruzados en carta, pedidos, cocina, caja, catálogo y stock; RLS forzado en todas las tablas de negocio. | Cumple |
 | EQ02 | Matriz de 18 decisiones correcta y cero operaciones aceptadas tras revocar. | Cumple |
 | EQ03 | Mil reintentos dieron un pedido y un cobro; cero stock negativo con mermas y pedidos simultáneos; integridad aprobada después de 2 000 usuarios. | Cumple |
-| EQ04 | Carta, confirmación, llegada a cocina, errores y memoria cumplen hasta 2 000 usuarios con 0,5 CPU. El reporte de 30 días responde con p95 de 89 ms y la medición final de LCP queda debajo de 2,5 s en ambas cartas. | Cumple |
+| EQ04 | En la medición de `c638399`, con 0,5 CPU y 512 MiB, los umbrales del ensayo cumplen hasta 1 500 usuarios. A 2 000, carta registró p95 de 596 ms, confirmación 898 ms, cocina 75 ms y 0 % de errores HTTP. Lighthouse cumple en ambas cartas. El resultado de 89 ms para el reporte de 30 días corresponde al avance anterior. | Pendiente el p95 de carta ≤ 500 ms a 2 000 usuarios |
 | EQ05 | Cero dependencias prohibidas y ningún archivo de más de 300 líneas, en cada cambio del CI. | Cumple |
 | EQ06 | Necesita el entorno objetivo. | Sprint 3 |
 | EQ07 | Necesita la URL pública y su monitor. | Sprint 3 |
 | EQ08 | Necesita la base gestionada y su copia. | Sprint 3 |
 | EQ09 | `idSolicitud` en cada respuesta y bitácora sin secretos; falta la alerta. | Parcial |
-| EQ10 | La imagen depende de todas las comprobaciones y RLS se revisa después de cada cambio de esquema; falta ver Actions en verde con el PR hacia `main`. | Parcial |
-| EQ11 | El pico doble cumple con 0,5 CPU; sin quiebre hasta 2 000 usuarios; con 1 CPU la carta baja a 8 ms en el pico doble. | Cumple |
+| EQ10 | La imagen depende de todas las comprobaciones y RLS se revisa después de cada cambio de esquema. [Los cinco trabajos del PR hacia `main` aprobaron](https://github.com/Alexismenethil/venddy-store-labs/actions/runs/46721869898). | CI verificado |
+| EQ11 | El pico doble de 960 usuarios cumple con 0,5 CPU. La medición de `c638399` detectó el primer quiebre a 2 000 usuarios en la carta. El ensayo con 1 CPU corresponde al avance anterior. | Pico doble verificado |
 | EQ12 | Comanda perdida visible en unos 25 s, por debajo de 30 s. | Cumple |
 | EQ13 | Accesibilidad 100 en Lighthouse; la prueba con cinco personas está preparada y falta realizarla. | Parcial |

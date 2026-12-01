@@ -26,8 +26,8 @@ context: |
   Trazabilidad: RF-01..RF-14, HU01..HU14, AC01..AC11, EQ01..EQ13 y ADR-001..ADR-007 en
   docs/01-analisis-de-sistema/. Toda meta es propuesta hasta medirla con fecha, entorno y commit.
 
-  Entorno: el Sprint 2 corre en local. Los servicios externos previstos para producción
-  (Vercel, Render, PostgreSQL gestionado, Cloudflare, Resend, Google Identity) quedan detrás
+  Entorno: el Sprint 2 corre en local. Los servicios externos previstos para el despliegue
+  (Vercel, Render, Supabase PostgreSQL, Cloudflare R2, Resend, Google Identity) quedan detrás
   de contratos con un adaptador local. Los datos de demostración son ficticios y se siembran
   en PostgreSQL; no hay datos simulados en el código de la aplicación.
 

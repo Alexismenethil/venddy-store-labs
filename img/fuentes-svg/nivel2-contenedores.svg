@@ -4,7 +4,7 @@
 <text x="36" y="86" font-family="Arial, sans-serif" font-size="21" fill="#52697d" font-weight="400" text-anchor="start">Monolito modular con Clean Architecture. Stack de Venddy Store.</text>
 <rect x="40" y="235" width="310" height="164" rx="5" fill="#edf5fc" stroke="#a9bdcf" stroke-width="1.5"/>
 <text x="195.0" y="272" font-family="Arial, sans-serif" font-size="25" fill="#082d50" font-weight="700" text-anchor="middle">Aplicación web</text>
-<text x="195.0" y="309" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="400" text-anchor="middle">Next.js / React</text>
+<text x="195.0" y="309" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="400" text-anchor="middle">Next.js / React en Vercel</text>
 <text x="195.0" y="339" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="400" text-anchor="middle">Carta, cocina y caja</text>
 <rect x="465" y="235" width="340" height="164" rx="5" fill="#082d50" stroke="#a9bdcf" stroke-width="1.5"/>
 <text x="635.0" y="272" font-family="Arial, sans-serif" font-size="25" fill="white" font-weight="700" text-anchor="middle">API Venddy</text>
@@ -12,7 +12,7 @@
 <text x="635.0" y="339" font-family="Arial, sans-serif" font-size="22" fill="white" font-weight="400" text-anchor="middle">Casos de uso por negocio</text>
 <rect x="925" y="182" width="315" height="143" rx="5" fill="#e8f7f2" stroke="#a9bdcf" stroke-width="1.5"/>
 <text x="1082.5" y="219" font-family="Arial, sans-serif" font-size="25" fill="#082d50" font-weight="700" text-anchor="middle">Datos operativos</text>
-<text x="1082.5" y="256" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="400" text-anchor="middle">PostgreSQL / Neon</text>
+<text x="1082.5" y="256" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="400" text-anchor="middle">PostgreSQL / Supabase</text>
 <text x="1082.5" y="286" font-family="Arial, sans-serif" font-size="22" fill="#082d50" font-weight="400" text-anchor="middle">Pedidos, cobros y stock</text>
 <rect x="925" y="458" width="315" height="153" rx="5" fill="#edf5fc" stroke="#a9bdcf" stroke-width="1.5"/>
 <text x="1082.5" y="495" font-family="Arial, sans-serif" font-size="25" fill="#082d50" font-weight="700" text-anchor="middle">Fotos y archivos</text>
