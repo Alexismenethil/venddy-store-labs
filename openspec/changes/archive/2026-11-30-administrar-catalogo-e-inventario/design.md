@@ -264,7 +264,7 @@ Piezas:
 2. **Semilla:** sin cambios de datos. Las existencias sembradas quedan activas, y los recorridos de Carta y Stock entran con Ana.
 3. **Dependencias y variables:**
    - `sharp`, con versión exacta;
-   - `DIRECTORIO_DE_FOTOS`, por defecto `almacen/fotos`, ignorado por git;
+   - `DIRECTORIO_DE_FOTOS`, por defecto `fotos-locales`, ignorado por git;
    - `URL_PUBLICA_DE_FOTOS`, por defecto `http://localhost:4000/fotos`;
-   - el volumen `fotos` en `compose.yaml` y las dos variables en `.env.example`.
+   - el volumen `venddy_fotos` en `compose.yaml` y las dos variables en `.env.example`.
 4. **Reversión:** el código puede volver al avance 7. Las columnas nuevas quedan sin uso y los movimientos de ajuste se conservan.
