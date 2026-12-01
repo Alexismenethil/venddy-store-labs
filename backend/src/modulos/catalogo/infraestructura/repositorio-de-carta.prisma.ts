@@ -1,8 +1,10 @@
-import {
-  enNegocio,
-  type TransaccionDeNegocio,
-} from '../../../compartido/infraestructura/contexto-de-negocio';
+import type { TransaccionDeNegocio } from '../../../compartido/infraestructura/contexto-de-negocio';
 import type { ClientePrisma } from '../../../compartido/infraestructura/prisma';
+import {
+  clienteDe,
+  UnidadDeTrabajoPrisma,
+} from '../../../compartido/infraestructura/unidad-de-trabajo.prisma';
+import type { ConsultaDeExistencias } from '../aplicacion/existencias-del-catalogo';
 import type {
   DatosDeCarta,
   RepositorioDeCarta,
@@ -15,17 +17,31 @@ import type { PreferenciasDeTema } from '../dominio/tema/tema';
 const EN_ORDEN = [{ orden: 'asc' }, { id: 'asc' }] as const;
 
 export class RepositorioDeCartaPrisma implements RepositorioDeCarta {
-  constructor(private readonly prisma: ClientePrisma) {}
+  private readonly trabajo: UnidadDeTrabajoPrisma;
+
+  constructor(
+    prisma: ClientePrisma,
+    private readonly existencias: ConsultaDeExistencias,
+  ) {
+    this.trabajo = new UnidadDeTrabajoPrisma(prisma, true);
+  }
 
   leer(negocioId: string): Promise<DatosDeCarta> {
-    return enNegocio(
-      this.prisma,
-      negocioId,
-      (transaccion) => leerCatalogo(transaccion, negocioId),
-      {
-        soloLectura: true,
-      },
-    );
+    return this.trabajo.ejecutar(negocioId, async (tx) => {
+      const datos = await leerCatalogo(clienteDe(tx), negocioId);
+      const agotados = (await this.existencias.activas(tx)).filter(
+        ({ cantidad }) => cantidad === 0,
+      );
+      return {
+        ...datos,
+        productosAgotados: new Set(
+          agotados.flatMap(({ productoId }) => (productoId ? [productoId] : [])),
+        ),
+        toppingsAgotados: new Set(
+          agotados.flatMap(({ toppingId }) => (toppingId ? [toppingId] : [])),
+        ),
+      };
+    });
   }
 }
 
@@ -116,7 +132,7 @@ function agrupar<T extends { productoId: string }, R>(
   return grupos;
 }
 
-function preferenciasDe(tema: {
+export function preferenciasDe(tema: {
   paleta: NonNullable<PreferenciasDeTema['paleta']> | null;
   colorFondo: string | null;
   colorMarca: string | null;

@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { CajaDelNegocio } from '@/componentes/caja/caja-del-negocio';
 import { inicial } from '@/componentes/carta/foto-de-producto';
+import { CatalogoDelNegocio } from '@/componentes/catalogo/catalogo-del-negocio';
 import { CocinaDelNegocio } from '@/componentes/cocina/cocina-del-negocio';
+import { InventarioDelNegocio } from '@/componentes/inventario/inventario-del-negocio';
 import type { SesionDePersonal } from '@/lib/api';
 import { EstacionesDelNegocioVista } from './estaciones-del-negocio';
 import { botonSimple, panel, roles } from './estilos';
@@ -14,6 +16,8 @@ import { mensajeDelPersonal, useSesionDelPersonal } from './sesion-del-personal'
 const SECCIONES = [
   { id: 'cocina', nombre: 'Cocina' },
   { id: 'caja', nombre: 'Caja' },
+  { id: 'carta', nombre: 'Carta' },
+  { id: 'stock', nombre: 'Stock' },
   { id: 'mesas', nombre: 'Mesas' },
   { id: 'personal', nombre: 'Personal' },
   { id: 'estaciones', nombre: 'Estaciones' },
@@ -44,7 +48,7 @@ export function PanelDelPersonal({
   }
 
   const navegacion = (
-    <nav aria-label="Secciones del personal" className="flex max-w-max gap-1 py-2">
+    <nav aria-label="Secciones del personal" className="flex max-w-full flex-wrap gap-1 py-2">
       {SECCIONES.map((opcion) => (
         <button
           key={opcion.id}
@@ -120,6 +124,8 @@ export function PanelDelPersonal({
             {vista === 'mesas' && <MesasDelNegocio nombre={nombre} />}
             {vista === 'personal' && <PersonalDelNegocio />}
             {vista === 'estaciones' && <EstacionesDelNegocioVista />}
+            {vista === 'carta' && <CatalogoDelNegocio />}
+            {vista === 'stock' && <InventarioDelNegocio />}
           </>
         ) : (
           <section className={`${panel} max-w-xl p-7`}>

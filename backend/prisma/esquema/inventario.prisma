@@ -4,6 +4,7 @@ model Existencia {
   productoId String? @map("producto_id") @db.Uuid
   toppingId  String? @map("topping_id") @db.Uuid
   cantidad   Int
+  activa     Boolean @default(true)
 
   producto    Producto?                @relation(fields: [negocioId, productoId], references: [negocioId, id], onDelete: NoAction)
   topping     Topping?                 @relation(fields: [negocioId, toppingId], references: [negocioId, id], onDelete: NoAction)
@@ -30,21 +31,28 @@ model Reserva {
 }
 
 model MovimientoDeExistencia {
-  id           String @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  negocioId    String @map("negocio_id") @db.Uuid
-  reservaId    String @map("reserva_id") @db.Uuid
-  existenciaId String @map("existencia_id") @db.Uuid
+  id           String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId    String  @map("negocio_id") @db.Uuid
+  reservaId    String? @map("reserva_id") @db.Uuid
+  existenciaId String  @map("existencia_id") @db.Uuid
   cantidad     Int
-  motivo       String @default("reserva") @db.VarChar(24)
+  motivo       String  @default("reserva") @db.VarChar(24)
 
-  reserva    Reserva    @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Cascade)
+  reserva    Reserva?   @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Cascade)
+  negocio    Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
   existencia Existencia @relation(fields: [negocioId, existenciaId], references: [negocioId, id], onDelete: NoAction)
+
+  nota         String  @default("") @db.VarChar(140)
+  clave        String? @db.Uuid
+  huella       String? @db.Char(64)
+  pedidoNumero Int?    @map("pedido_numero")
+  autor        String? @db.VarChar(60)
 
   origenId   String?  @map("origen_id") @db.Uuid
   personalId String?  @map("personal_id") @db.Uuid
   creadoEn   DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
 
   @@unique([negocioId, origenId, existenciaId])
-  @@index([negocioId, existenciaId])
+  @@index([negocioId, existenciaId, id(sort: Desc)])
   @@map("movimientos_de_existencia")
 }

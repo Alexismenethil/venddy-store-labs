@@ -26,6 +26,11 @@ tags:
   - name: Caja
     description: Turnos, cuentas y notas de venta internas.
 
+  - name: Catálogo
+    description: Carta, opciones, fotos y apariencia para administradores.
+  - name: Inventario
+    description: Control, ajustes e historial de existencias.
+
 paths:
   /salud/en-vivo:
     get:
@@ -1350,6 +1355,1201 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/catalogo:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Catálogo
+      operationId: consultarCatalogo
+      summary: Consultar el catálogo completo
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogoAdministrado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/secciones:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags:
+        - Catálogo
+      operationId: crearSeccion
+      summary: Crear una sección
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeccionEditable"
+      responses:
+        "201":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeccionAdministrada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/secciones/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Catálogo
+      operationId: cambiarSeccion
+      summary: Cambiar una sección
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeSeccion"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeccionAdministrada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: eliminarSeccion
+      summary: Eliminar una sección vacía
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/secciones/orden:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    put:
+      tags:
+        - Catálogo
+      operationId: ordenarSecciones
+      summary: Ordenar todas las secciones
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Orden"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Orden"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/secciones/{id}/productos/orden:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags:
+        - Catálogo
+      operationId: ordenarProductos
+      summary: Ordenar los productos de una sección
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Orden"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Orden"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/productos:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags:
+        - Catálogo
+      operationId: crearProducto
+      summary: Crear un producto con sus tamaños
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductoEditable"
+      responses:
+        "201":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductoAdministrado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/productos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags:
+        - Catálogo
+      operationId: editarProducto
+      summary: Guardar la edición de un producto
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EdicionDeProducto"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductoAdministrado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    patch:
+      tags:
+        - Catálogo
+      operationId: cambiarProducto
+      summary: Cambiar la visibilidad o disponibilidad
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeProducto"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductoAdministrado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: eliminarProducto
+      summary: Eliminar un producto sin control de stock
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/sabores:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags:
+        - Catálogo
+      operationId: crearSabor
+      summary: Crear una opción
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaborEditable"
+      responses:
+        "201":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sabor"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/sabores/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Catálogo
+      operationId: cambiarSabor
+      summary: Cambiar una opción
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeSabor"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sabor"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: eliminarSabor
+      summary: Eliminar una opción sin asignaciones
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/toppings:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags:
+        - Catálogo
+      operationId: crearTopping
+      summary: Crear una opción
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToppingEditable"
+      responses:
+        "201":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topping"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/toppings/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Catálogo
+      operationId: cambiarTopping
+      summary: Cambiar una opción
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeTopping"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topping"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: eliminarTopping
+      summary: Eliminar una opción sin asignaciones
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/productos/{id}/foto:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags:
+        - Catálogo
+      operationId: guardarFotoDeProducto
+      summary: Guardar una foto normalizada
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FotoGuardada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "413":
+          $ref: "#/components/responses/FotoDemasiadoGrande"
+        "415":
+          $ref: "#/components/responses/FormatoDeFotoNoAdmitido"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: retirarFotoDeProducto
+      summary: Retirar la foto del catálogo
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/sabores/{id}/foto:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags:
+        - Catálogo
+      operationId: guardarFotoDeSabor
+      summary: Guardar una foto normalizada
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FotoGuardada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "413":
+          $ref: "#/components/responses/FotoDemasiadoGrande"
+        "415":
+          $ref: "#/components/responses/FormatoDeFotoNoAdmitido"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: retirarFotoDeSabor
+      summary: Retirar la foto del catálogo
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/tema/foto-de-fondo:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    put:
+      tags:
+        - Catálogo
+      operationId: guardarFotoDeFondo
+      summary: Guardar una foto normalizada
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FotoGuardada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "413":
+          $ref: "#/components/responses/FotoDemasiadoGrande"
+        "415":
+          $ref: "#/components/responses/FormatoDeFotoNoAdmitido"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags:
+        - Catálogo
+      operationId: retirarFotoDeFondo
+      summary: Retirar la foto del catálogo
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/tema:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    put:
+      tags:
+        - Catálogo
+      operationId: guardarTema
+      summary: Guardar la apariencia de la carta
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreferenciasEditables"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreferenciasGuardadas"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/inventario:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Inventario
+      operationId: consultarInventario
+      summary: Consultar existencias controladas
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaDeExistencias"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      tags:
+        - Inventario
+      operationId: activarControlDeStock
+      summary: Activar el control de existencias
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivacionDeStock"
+      responses:
+        "201":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExistenciaControlada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/inventario/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags:
+        - Inventario
+      operationId: desactivarControlDeStock
+      summary: Desactivar el control de existencias
+      security:
+        - sesionDePersonal: []
+      responses:
+        "204":
+          description: Operación confirmada.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/inventario/{id}/ajustes:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Inventario
+      operationId: ajustarExistencia
+      summary: Registrar un conteo, una entrada o una merma
+      security:
+        - sesionDePersonal: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AjusteDeExistencia"
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoDeAjuste"
+        "201":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultadoDeAjuste"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "409":
+          $ref: "#/components/responses/ConflictoDeCatalogo"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/inventario/{id}/movimientos:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Inventario
+      operationId: consultarMovimientosDeStock
+      summary: Consultar el historial de existencias
+      security:
+        - sesionDePersonal: []
+      parameters:
+        - name: antes
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Resultado de la operación.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: La respuesta del panel no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistorialDeExistencia"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
     sesionDePersonal:
@@ -2635,6 +3835,741 @@ components:
         tema:
           $ref: "#/components/schemas/TemaResuelto"
 
+    SeccionAdministrada:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - orden
+        - visible
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 60
+        orden:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        visible:
+          type: boolean
+    SeccionEditable:
+      type: object
+      additionalProperties: false
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 60
+    CambioDeSeccion:
+      type: object
+      additionalProperties: false
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 60
+        visible:
+          type: boolean
+      minProperties: 1
+    Orden:
+      type: object
+      additionalProperties: false
+      required:
+        - ids
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    TamanoEditable:
+      type: object
+      additionalProperties: false
+      required:
+        - nombre
+        - precioCentimos
+        - saboresMaximos
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        precioCentimos:
+          type: integer
+          minimum: -2147483648
+          maximum: 2147483647
+        saboresMaximos:
+          type: integer
+          minimum: 0
+          maximum: 20
+        disponible:
+          type: boolean
+    ProductoEditable:
+      type: object
+      additionalProperties: false
+      required:
+        - seccionId
+        - nombre
+        - tamanos
+      properties:
+        seccionId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        descripcion:
+          anyOf:
+            - type: string
+              minLength: 0
+              maxLength: 280
+            - type: "null"
+        tamanos:
+          type: array
+          items:
+            $ref: "#/components/schemas/TamanoEditable"
+          maxItems: 50
+        saborIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        toppings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - incluido
+            properties:
+              id:
+                type: string
+                format: uuid
+              incluido:
+                type: boolean
+          maxItems: 100
+    EdicionDeProducto:
+      type: object
+      additionalProperties: false
+      required:
+        - seccionId
+        - nombre
+        - tamanos
+        - version
+      properties:
+        seccionId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        descripcion:
+          anyOf:
+            - type: string
+              minLength: 0
+              maxLength: 280
+            - type: "null"
+        tamanos:
+          type: array
+          items:
+            $ref: "#/components/schemas/TamanoEditable"
+          maxItems: 50
+        saborIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        toppings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - incluido
+            properties:
+              id:
+                type: string
+                format: uuid
+              incluido:
+                type: boolean
+          maxItems: 100
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    CambioDeProducto:
+      type: object
+      additionalProperties: false
+      properties:
+        visible:
+          type: boolean
+        disponible:
+          type: boolean
+      minProperties: 1
+    ProductoAdministrado:
+      type: object
+      additionalProperties: false
+      required:
+        - seccionId
+        - nombre
+        - descripcion
+        - tamanos
+        - saborIds
+        - toppings
+        - id
+        - orden
+        - version
+        - foto
+        - visible
+        - disponible
+        - stock
+      properties:
+        seccionId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        descripcion:
+          anyOf:
+            - type: string
+              minLength: 0
+              maxLength: 280
+            - type: "null"
+        tamanos:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - nombre
+              - precioCentimos
+              - saboresMaximos
+              - disponible
+            properties:
+              id:
+                type: string
+                format: uuid
+              nombre:
+                type: string
+                minLength: 1
+                maxLength: 40
+              precioCentimos:
+                type: integer
+                minimum: -2147483648
+                maximum: 2147483647
+              saboresMaximos:
+                type: integer
+                minimum: 0
+                maximum: 20
+              disponible:
+                type: boolean
+        saborIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        toppings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - incluido
+            properties:
+              id:
+                type: string
+                format: uuid
+              incluido:
+                type: boolean
+          maxItems: 100
+        id:
+          type: string
+          format: uuid
+        orden:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        foto:
+          anyOf:
+            - type: string
+            - type: "null"
+        visible:
+          type: boolean
+        disponible:
+          type: boolean
+        stock:
+          anyOf:
+            - type: object
+              additionalProperties: false
+              required:
+                - id
+                - cantidad
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                cantidad:
+                  type: integer
+                  minimum: 0
+                  maximum: 2147483647
+            - type: "null"
+    Sabor:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - foto
+        - orden
+        - disponible
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        foto:
+          anyOf:
+            - type: string
+            - type: "null"
+        orden:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        disponible:
+          type: boolean
+    Topping:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - precioCentimos
+        - orden
+        - disponible
+        - stock
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        precioCentimos:
+          type: integer
+          minimum: 0
+          maximum: 999999
+        orden:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        disponible:
+          type: boolean
+        stock:
+          anyOf:
+            - type: object
+              additionalProperties: false
+              required:
+                - id
+                - cantidad
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                cantidad:
+                  type: integer
+                  minimum: 0
+                  maximum: 2147483647
+            - type: "null"
+    SaborEditable:
+      type: object
+      additionalProperties: false
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        disponible:
+          type: boolean
+    ToppingEditable:
+      type: object
+      additionalProperties: false
+      required:
+        - nombre
+        - precioCentimos
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        precioCentimos:
+          type: integer
+          minimum: 0
+          maximum: 999999
+        disponible:
+          type: boolean
+    CambioDeSabor:
+      type: object
+      additionalProperties: false
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        disponible:
+          type: boolean
+      minProperties: 1
+    CambioDeTopping:
+      type: object
+      additionalProperties: false
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 40
+        precioCentimos:
+          type: integer
+          minimum: 0
+          maximum: 999999
+        disponible:
+          type: boolean
+      minProperties: 1
+    CatalogoAdministrado:
+      type: object
+      additionalProperties: false
+      required:
+        - secciones
+        - sabores
+        - toppings
+        - apariencia
+      properties:
+        secciones:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - nombre
+              - orden
+              - visible
+              - productos
+            properties:
+              id:
+                type: string
+                format: uuid
+              nombre:
+                type: string
+                minLength: 1
+                maxLength: 60
+              orden:
+                type: integer
+                minimum: 0
+                maximum: 2147483647
+              visible:
+                type: boolean
+              productos:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductoAdministrado"
+        sabores:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sabor"
+        toppings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Topping"
+        apariencia:
+          $ref: "#/components/schemas/PreferenciasGuardadas"
+    FotoGuardada:
+      type: object
+      additionalProperties: false
+      required:
+        - foto
+      properties:
+        foto:
+          type: string
+    PreferenciasEditables:
+      type: object
+      additionalProperties: false
+      properties:
+        paleta:
+          anyOf:
+            - $ref: "#/components/schemas/IdDePaleta"
+            - type: "null"
+        tipografia:
+          anyOf:
+            - $ref: "#/components/schemas/IdDeTipografia"
+            - type: "null"
+        estiloDeFondo:
+          anyOf:
+            - $ref: "#/components/schemas/EstiloDeFondo"
+            - type: "null"
+        formaDeFoto:
+          anyOf:
+            - $ref: "#/components/schemas/FormaDeFoto"
+            - type: "null"
+        colores:
+          anyOf:
+            - type: object
+              additionalProperties: false
+              properties:
+                fondo:
+                  anyOf:
+                    - $ref: "#/components/schemas/ColorHex"
+                    - type: "null"
+                marca:
+                  anyOf:
+                    - $ref: "#/components/schemas/ColorHex"
+                    - type: "null"
+                acento:
+                  anyOf:
+                    - $ref: "#/components/schemas/ColorHex"
+                    - type: "null"
+            - type: "null"
+    PreferenciasGuardadas:
+      type: object
+      additionalProperties: false
+      required:
+        - preferencias
+        - tema
+        - ajustes
+        - fotoDeFondo
+      properties:
+        preferencias:
+          $ref: "#/components/schemas/PreferenciasEditables"
+        tema:
+          $ref: "#/components/schemas/TemaResuelto"
+        ajustes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ajuste"
+        fotoDeFondo:
+          anyOf:
+            - type: string
+            - type: "null"
+    ExistenciaControlada:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - productoId
+        - toppingId
+        - tipo
+        - nombre
+        - foto
+        - cantidad
+      properties:
+        id:
+          type: string
+          format: uuid
+        productoId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        toppingId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        tipo:
+          type: string
+          enum:
+            - producto
+            - topping
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        foto:
+          anyOf:
+            - type: string
+            - type: "null"
+        cantidad:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    ActivacionDeStock:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - productoId
+            - cantidad
+          properties:
+            productoId:
+              type: string
+              format: uuid
+            cantidad:
+              type: integer
+              minimum: 0
+              maximum: 2147483647
+        - type: object
+          additionalProperties: false
+          required:
+            - toppingId
+            - cantidad
+          properties:
+            toppingId:
+              type: string
+              format: uuid
+            cantidad:
+              type: integer
+              minimum: 0
+              maximum: 2147483647
+    AjusteDeExistencia:
+      type: object
+      additionalProperties: false
+      required:
+        - tipo
+        - cantidad
+      properties:
+        tipo:
+          type: string
+          enum:
+            - conteo
+            - entrada
+            - merma
+        cantidad:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        nota:
+          type: string
+          minLength: 0
+          maxLength: 140
+      allOf:
+        - if:
+            properties:
+              tipo:
+                enum:
+                  - entrada
+                  - merma
+          then:
+            properties:
+              cantidad:
+                type: integer
+                minimum: 1
+                maximum: 2147483647
+    MovimientoDeExistencia:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - tipo
+        - cantidad
+        - nota
+        - autor
+        - pedidoNumero
+        - creadoEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+            - reserva
+            - devolucion
+            - conteo
+            - entrada
+            - merma
+        cantidad:
+          type: integer
+          minimum: -2147483648
+          maximum: 2147483647
+        nota:
+          type: string
+          minLength: 0
+          maxLength: 140
+        autor:
+          anyOf:
+            - type: string
+              minLength: 0
+              maxLength: 60
+            - type: "null"
+        pedidoNumero:
+          anyOf:
+            - type: integer
+              minimum: 1
+              maximum: 2147483647
+            - type: "null"
+        creadoEn:
+          type: string
+          format: date-time
+    ListaDeExistencias:
+      type: object
+      additionalProperties: false
+      required:
+        - existencias
+      properties:
+        existencias:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExistenciaControlada"
+    ResultadoDeAjuste:
+      type: object
+      additionalProperties: false
+      required:
+        - cantidad
+        - movimiento
+      properties:
+        cantidad:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        movimiento:
+          $ref: "#/components/schemas/MovimientoDeExistencia"
+    HistorialDeExistencia:
+      type: object
+      additionalProperties: false
+      required:
+        - movimientos
+        - antes
+      properties:
+        movimientos:
+          type: array
+          items:
+            $ref: "#/components/schemas/MovimientoDeExistencia"
+          maxItems: 50
+        antes:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+
   responses:
     CredencialesNoValidas:
       description: Credenciales no válidas (credenciales-no-validas).
@@ -2773,6 +4708,36 @@ components:
             $ref: "#/components/schemas/Problema"
     NoDisponible:
       description: Una dependencia no responde.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    RecursoDeCatalogoNoEncontrado:
+      description: El recurso no existe en el negocio de la sesión.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    ConflictoDeCatalogo:
+      description: La operación entra en conflicto con un dato ya guardado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    FotoDemasiadoGrande:
+      description: La foto supera los 8 MB.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    FormatoDeFotoNoAdmitido:
+      description: El tipo de contenido no corresponde a JPEG, PNG o WebP.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    ReglaDeCatalogoIncumplida:
+      description: La operación incumple una regla del catálogo o del inventario.
       content:
         application/problem+json:
           schema:

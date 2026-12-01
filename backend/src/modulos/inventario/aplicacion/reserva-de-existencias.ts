@@ -25,7 +25,8 @@ export interface ReservaDeExistencias {
     tx: Transaccion,
     negocioId: string,
     pedidoId: string,
-    personalId: string,
+    pedidoNumero: number,
+    persona: { id: string; nombre: string },
     lineas: readonly LineaPorDevolver[],
   ): Promise<void>;
 
@@ -34,6 +35,7 @@ export interface ReservaDeExistencias {
     transaccion: Transaccion,
     negocioId: string,
     pedidoId: string,
+    pedidoNumero: number,
     movimientos: MovimientoDeReserva[],
   ): Promise<void>;
 }

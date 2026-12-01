@@ -1,8 +1,8 @@
+import { Personalizador, type Previsualizar } from '@/componentes/tema/personalizador';
 import { TemaDeCarta } from '@/componentes/tema/tema-de-carta';
 import type { ColoresDelTema, Paleta } from '@/lib/api';
 import { SECCIONES_DE_EJEMPLO } from './ejemplos';
 import { MuestraDeCarta } from './muestra-de-carta';
-import { Personalizador, type Previsualizar } from './personalizador';
 import { NOMBRES_DE_ROL } from './roles';
 
 const MUESTRAS: [keyof ColoresDelTema, string][] = [

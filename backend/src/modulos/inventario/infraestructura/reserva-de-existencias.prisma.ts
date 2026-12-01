@@ -10,16 +10,15 @@ import type {
 export class ReservaDeExistenciasPrisma implements ReservaDeExistencias {
   async descontar(transaccion: Transaccion, lineas: LineaPorReservar[]) {
     const prisma = clienteDe(transaccion);
-    const existencias = await prisma.existencia.findMany({
-      where: {
-        OR: [
-          { productoId: { in: lineas.map(({ productoId }) => productoId) } },
-          { toppingId: { in: lineas.flatMap(({ toppingIds }) => toppingIds) } },
-        ],
-      },
-      select: { id: true, productoId: true, toppingId: true },
-      orderBy: { id: 'asc' },
-    });
+    const productos = lineas.map(({ productoId }) => productoId);
+    const toppings = lineas.flatMap(({ toppingIds }) => toppingIds);
+    const existencias = await prisma.$queryRaw<
+      { id: string; productoId: string | null; toppingId: string | null }[]
+    >`
+      SELECT id, producto_id AS "productoId", topping_id AS "toppingId" FROM existencias
+      WHERE activa AND (producto_id = ANY(${productos}::uuid[]) OR topping_id = ANY(${toppings}::uuid[]))
+      ORDER BY id FOR UPDATE
+    `;
     const faltantes = new Set<number>();
     const movimientos: MovimientoDeReserva[] = [];
     for (const { id, productoId, toppingId } of existencias) {
@@ -30,7 +29,7 @@ export class ReservaDeExistenciasPrisma implements ReservaDeExistencias {
       );
       const cantidad = afectadas.reduce((total, linea) => total + linea.cantidad, 0);
       const { count } = await prisma.existencia.updateMany({
-        where: { id, cantidad: { gte: cantidad } },
+        where: { id, activa: true, cantidad: { gte: cantidad } },
         data: { cantidad: { decrement: cantidad } },
       });
       if (count === 0) for (const { indice } of afectadas) faltantes.add(indice);
@@ -43,10 +42,15 @@ export class ReservaDeExistenciasPrisma implements ReservaDeExistencias {
     transaccion: Transaccion,
     negocioId: string,
     pedidoId: string,
+    pedidoNumero: number,
     movimientos: MovimientoDeReserva[],
   ) {
     await clienteDe(transaccion).reserva.create({
-      data: { negocioId, pedidoId, movimientos: { createMany: { data: movimientos } } },
+      data: {
+        negocioId,
+        pedidoId,
+        movimientos: { createMany: { data: movimientos.map((m) => ({ ...m, pedidoNumero })) } },
+      },
     });
   }
 
@@ -54,13 +58,14 @@ export class ReservaDeExistenciasPrisma implements ReservaDeExistencias {
     tx: Transaccion,
     negocioId: string,
     pedidoId: string,
-    personalId: string,
+    pedidoNumero: number,
+    persona: { id: string; nombre: string },
     lineas: readonly LineaPorDevolver[],
   ) {
     if (lineas.length === 0) return;
     const prisma = clienteDe(tx);
     const originales = await prisma.movimientoDeExistencia.findMany({
-      where: { motivo: 'reserva', reserva: { pedidoId } },
+      where: { motivo: 'reserva', reserva: { pedidoId }, existencia: { activa: true } },
       orderBy: { existenciaId: 'asc' },
       select: {
         reservaId: true,
@@ -73,6 +78,10 @@ export class ReservaDeExistenciasPrisma implements ReservaDeExistencias {
       existenciaId,
       existencia: { productoId, toppingId },
     } of originales) {
+      const [activa] = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM existencias WHERE id = ${existenciaId}::uuid AND activa FOR UPDATE
+      `;
+      if (!activa) continue;
       const devoluciones = lineas
         .filter(
           (linea) =>
@@ -85,7 +94,9 @@ export class ReservaDeExistenciasPrisma implements ReservaDeExistencias {
           existenciaId,
           origenId,
           cantidad,
-          personalId,
+          personalId: persona.id,
+          autor: persona.nombre,
+          pedidoNumero,
           motivo: 'devolucion',
         }));
       if (devoluciones.length === 0) continue;

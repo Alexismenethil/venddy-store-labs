@@ -134,3 +134,39 @@ Las rutas cuelgan de `/api/v1/negocios/{subdominio}`.
 | `PUT /pedidos/{id}/lineas/{indice}/cantidad` | Cobrar y anular | 200, 401, 403, 404, 409, 422 |
 
 La consulta del turno devuelve `{ turno }`; la propiedad vale `null` cuando la caja está cerrada. El cobro requiere `Idempotency-Key` con un UUID. Los avisos de corrección reutilizan `comanda:actualizada` y la sala de cada estación afectada.
+
+## Administración del catálogo e inventario
+
+En el panel, Carta reúne productos, secciones, sabores, toppings y apariencia. Cada edición se verifica dentro del negocio de la sesión. Las ediciones completas de un producto requieren su versión, conservan los identificadores de los tamaños vigentes y rechazan versiones atrasadas. Los cambios rápidos de disponibilidad y foto usan rutas propias. Catálogo invalida la carta al confirmar sus cambios.
+
+Inventario controla productos y toppings por separado. Desactivar una existencia conserva su historial. Pedidos e Inventario bloquean las mismas filas antes de modificar cantidades y PostgreSQL impide saldos negativos. La clave de cada ajuste y su huella se guardan junto al movimiento. Los conteos, entradas, mermas y devoluciones guardan al operador. Las reservas y devoluciones guardan el número del pedido.
+
+Catálogo consulta las existencias por el puerto de Inventario. Una existencia activa en cero agota el producto correspondiente o cualquier producto que incluya ese topping. El topping opcional agotado queda deshabilitado dentro del producto. Una entrada de stock invalida la carta del negocio tras confirmar.
+
+Los cambios de foto reciben JPEG, PNG o WebP de hasta 8 MB. El adaptador del sprint normaliza la foto a WebP sin metadatos, la publica con caché inmutable y conserva la dirección anterior para los pedidos confirmados.
+
+Las rutas siguientes usan el prefijo `/api/v1/negocios/{subdominio}`. Todas exigen una sesión de personal y la autorización de la operación. El [contrato OpenAPI](../../../backend/openapi/openapi.yaml) define cuerpos, parámetros y respuestas.
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| GET | `/catalogo` | Configurar catálogo y personal |
+| POST | `/catalogo/secciones` | Configurar catálogo y personal |
+| PATCH, DELETE | `/catalogo/secciones/{id}` | Configurar catálogo y personal |
+| PUT | `/catalogo/secciones/orden` | Configurar catálogo y personal |
+| PUT | `/catalogo/secciones/{id}/productos/orden` | Configurar catálogo y personal |
+| POST | `/catalogo/productos` | Configurar catálogo y personal |
+| PUT, PATCH, DELETE | `/catalogo/productos/{id}` | Configurar catálogo y personal |
+| PUT, DELETE | `/catalogo/productos/{id}/foto` | Configurar catálogo y personal |
+| POST | `/catalogo/sabores` | Configurar catálogo y personal |
+| PATCH, DELETE | `/catalogo/sabores/{id}` | Configurar catálogo y personal |
+| PUT, DELETE | `/catalogo/sabores/{id}/foto` | Configurar catálogo y personal |
+| POST | `/catalogo/toppings` | Configurar catálogo y personal |
+| PATCH, DELETE | `/catalogo/toppings/{id}` | Configurar catálogo y personal |
+| PUT | `/catalogo/tema` | Configurar catálogo y personal |
+| PUT, DELETE | `/catalogo/tema/foto-de-fondo` | Configurar catálogo y personal |
+| GET, POST | `/inventario` | Ajustar stock |
+| DELETE | `/inventario/{id}` | Ajustar stock |
+| POST | `/inventario/{id}/ajustes` | Ajustar stock |
+| GET | `/inventario/{id}/movimientos` | Ajustar stock |
+
+Las fotos publicadas se sirven como archivos estáticos desde `/fotos/negocios/{negocioId}/{tipo}/{id}.webp`.

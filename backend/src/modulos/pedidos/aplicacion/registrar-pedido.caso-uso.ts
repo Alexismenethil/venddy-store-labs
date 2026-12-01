@@ -111,7 +111,13 @@ export class RegistrarPedidoCasoUso {
         preparado,
         ubicaciones,
       );
-      await existencias.registrar(tx, negocio.id, registrado.id, descuento.movimientos);
+      await existencias.registrar(
+        tx,
+        negocio.id,
+        registrado.id,
+        registrado.numero,
+        descuento.movimientos,
+      );
       await pedidos.completar(tx, negocio.id, clave, registrado.id);
       return { nuevo: true, pedido: registrado, comandas };
     });

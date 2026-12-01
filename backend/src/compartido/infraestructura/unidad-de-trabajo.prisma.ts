@@ -11,7 +11,10 @@ export function clienteDe(transaccion: Transaccion): TransaccionDeNegocio {
 }
 
 export class UnidadDeTrabajoPrisma implements UnidadDeTrabajo {
-  constructor(private readonly prisma: ClientePrisma) {}
+  constructor(
+    private readonly prisma: ClientePrisma,
+    private readonly soloLectura = false,
+  ) {}
 
   ejecutar<T>(negocioId: string, trabajo: (transaccion: Transaccion) => Promise<T>): Promise<T> {
     return enNegocio(
@@ -26,7 +29,7 @@ export class UnidadDeTrabajoPrisma implements UnidadDeTrabajo {
           clientes.delete(transaccion);
         }
       },
-      { maxWaitMs: 8000, plazoMs: 8000 },
+      { maxWaitMs: 8000, plazoMs: 8000, soloLectura: this.soloLectura },
     );
   }
 }

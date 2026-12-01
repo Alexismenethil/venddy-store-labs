@@ -638,6 +638,386 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar el catálogo completo */
+        get: operations["consultarCatalogo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/secciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear una sección */
+        post: operations["crearSeccion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/secciones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Eliminar una sección vacía */
+        delete: operations["eliminarSeccion"];
+        options?: never;
+        head?: never;
+        /** Cambiar una sección */
+        patch: operations["cambiarSeccion"];
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/secciones/orden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Ordenar todas las secciones */
+        put: operations["ordenarSecciones"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/secciones/{id}/productos/orden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Ordenar los productos de una sección */
+        put: operations["ordenarProductos"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/productos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear un producto con sus tamaños */
+        post: operations["crearProducto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/productos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Guardar la edición de un producto */
+        put: operations["editarProducto"];
+        post?: never;
+        /** Eliminar un producto sin control de stock */
+        delete: operations["eliminarProducto"];
+        options?: never;
+        head?: never;
+        /** Cambiar la visibilidad o disponibilidad */
+        patch: operations["cambiarProducto"];
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/sabores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear una opción */
+        post: operations["crearSabor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/sabores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Eliminar una opción sin asignaciones */
+        delete: operations["eliminarSabor"];
+        options?: never;
+        head?: never;
+        /** Cambiar una opción */
+        patch: operations["cambiarSabor"];
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/toppings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear una opción */
+        post: operations["crearTopping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/toppings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Eliminar una opción sin asignaciones */
+        delete: operations["eliminarTopping"];
+        options?: never;
+        head?: never;
+        /** Cambiar una opción */
+        patch: operations["cambiarTopping"];
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/productos/{id}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Guardar una foto normalizada */
+        put: operations["guardarFotoDeProducto"];
+        post?: never;
+        /** Retirar la foto del catálogo */
+        delete: operations["retirarFotoDeProducto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/sabores/{id}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Guardar una foto normalizada */
+        put: operations["guardarFotoDeSabor"];
+        post?: never;
+        /** Retirar la foto del catálogo */
+        delete: operations["retirarFotoDeSabor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/tema/foto-de-fondo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Guardar una foto normalizada */
+        put: operations["guardarFotoDeFondo"];
+        post?: never;
+        /** Retirar la foto del catálogo */
+        delete: operations["retirarFotoDeFondo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/catalogo/tema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Guardar la apariencia de la carta */
+        put: operations["guardarTema"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/inventario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar existencias controladas */
+        get: operations["consultarInventario"];
+        put?: never;
+        /** Activar el control de existencias */
+        post: operations["activarControlDeStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/inventario/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Desactivar el control de existencias */
+        delete: operations["desactivarControlDeStock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/inventario/{id}/ajustes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar un conteo, una entrada o una merma */
+        post: operations["ajustarExistencia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/inventario/{id}/movimientos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Consultar el historial de existencias */
+        get: operations["consultarMovimientosDeStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1176,6 +1556,215 @@ export interface components {
             colores: components["schemas"]["ColoresElegidos"];
             tema: components["schemas"]["TemaResuelto"];
         };
+        SeccionAdministrada: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            orden: number;
+            visible: boolean;
+        };
+        SeccionEditable: {
+            nombre: string;
+        };
+        CambioDeSeccion: {
+            nombre?: string;
+            visible?: boolean;
+        };
+        Orden: {
+            ids: string[];
+        };
+        TamanoEditable: {
+            /** Format: uuid */
+            id?: string;
+            nombre: string;
+            precioCentimos: number;
+            saboresMaximos: number;
+            disponible?: boolean;
+        };
+        ProductoEditable: {
+            /** Format: uuid */
+            seccionId: string;
+            nombre: string;
+            descripcion?: string | null;
+            tamanos: components["schemas"]["TamanoEditable"][];
+            saborIds?: string[];
+            toppings?: {
+                /** Format: uuid */
+                id: string;
+                incluido: boolean;
+            }[];
+        };
+        EdicionDeProducto: {
+            /** Format: uuid */
+            seccionId: string;
+            nombre: string;
+            descripcion?: string | null;
+            tamanos: components["schemas"]["TamanoEditable"][];
+            saborIds?: string[];
+            toppings?: {
+                /** Format: uuid */
+                id: string;
+                incluido: boolean;
+            }[];
+            version: number;
+        };
+        CambioDeProducto: {
+            visible?: boolean;
+            disponible?: boolean;
+        };
+        ProductoAdministrado: {
+            /** Format: uuid */
+            seccionId: string;
+            nombre: string;
+            descripcion: string | null;
+            tamanos: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                precioCentimos: number;
+                saboresMaximos: number;
+                disponible: boolean;
+            }[];
+            saborIds: string[];
+            toppings: {
+                /** Format: uuid */
+                id: string;
+                incluido: boolean;
+            }[];
+            /** Format: uuid */
+            id: string;
+            orden: number;
+            version: number;
+            foto: string | null;
+            visible: boolean;
+            disponible: boolean;
+            stock: {
+                /** Format: uuid */
+                id: string;
+                cantidad: number;
+            } | null;
+        };
+        Sabor: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            foto: string | null;
+            orden: number;
+            disponible: boolean;
+        };
+        Topping: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            precioCentimos: number;
+            orden: number;
+            disponible: boolean;
+            stock: {
+                /** Format: uuid */
+                id: string;
+                cantidad: number;
+            } | null;
+        };
+        SaborEditable: {
+            nombre: string;
+            disponible?: boolean;
+        };
+        ToppingEditable: {
+            nombre: string;
+            precioCentimos: number;
+            disponible?: boolean;
+        };
+        CambioDeSabor: {
+            nombre?: string;
+            disponible?: boolean;
+        };
+        CambioDeTopping: {
+            nombre?: string;
+            precioCentimos?: number;
+            disponible?: boolean;
+        };
+        CatalogoAdministrado: {
+            secciones: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                orden: number;
+                visible: boolean;
+                productos: components["schemas"]["ProductoAdministrado"][];
+            }[];
+            sabores: components["schemas"]["Sabor"][];
+            toppings: components["schemas"]["Topping"][];
+            apariencia: components["schemas"]["PreferenciasGuardadas"];
+        };
+        FotoGuardada: {
+            foto: string;
+        };
+        PreferenciasEditables: {
+            paleta?: components["schemas"]["IdDePaleta"] | null;
+            tipografia?: components["schemas"]["IdDeTipografia"] | null;
+            estiloDeFondo?: components["schemas"]["EstiloDeFondo"] | null;
+            formaDeFoto?: components["schemas"]["FormaDeFoto"] | null;
+            colores?: {
+                fondo?: components["schemas"]["ColorHex"] | null;
+                marca?: components["schemas"]["ColorHex"] | null;
+                acento?: components["schemas"]["ColorHex"] | null;
+            } | null;
+        };
+        PreferenciasGuardadas: {
+            preferencias: components["schemas"]["PreferenciasEditables"];
+            tema: components["schemas"]["TemaResuelto"];
+            ajustes: components["schemas"]["Ajuste"][];
+            fotoDeFondo: string | null;
+        };
+        ExistenciaControlada: {
+            /** Format: uuid */
+            id: string;
+            productoId: string | null;
+            toppingId: string | null;
+            /** @enum {string} */
+            tipo: "producto" | "topping";
+            nombre: string;
+            foto: string | null;
+            cantidad: number;
+        };
+        ActivacionDeStock: {
+            /** Format: uuid */
+            productoId: string;
+            cantidad: number;
+        } | {
+            /** Format: uuid */
+            toppingId: string;
+            cantidad: number;
+        };
+        AjusteDeExistencia: {
+            /** @enum {string} */
+            tipo: "conteo" | "entrada" | "merma";
+            cantidad: number;
+            nota?: string;
+        } & unknown;
+        MovimientoDeExistencia: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            tipo: "reserva" | "devolucion" | "conteo" | "entrada" | "merma";
+            cantidad: number;
+            nota: string;
+            autor: string | null;
+            pedidoNumero: number | null;
+            /** Format: date-time */
+            creadoEn: string;
+        };
+        ListaDeExistencias: {
+            existencias: components["schemas"]["ExistenciaControlada"][];
+        };
+        ResultadoDeAjuste: {
+            cantidad: number;
+            movimiento: components["schemas"]["MovimientoDeExistencia"];
+        };
+        HistorialDeExistencia: {
+            movimientos: components["schemas"]["MovimientoDeExistencia"][];
+            antes: string | null;
+        };
     };
     responses: {
         /** @description Credenciales no válidas (credenciales-no-validas). */
@@ -1346,6 +1935,51 @@ export interface components {
         };
         /** @description Una dependencia no responde. */
         NoDisponible: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description El recurso no existe en el negocio de la sesión. */
+        RecursoDeCatalogoNoEncontrado: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La operación entra en conflicto con un dato ya guardado. */
+        ConflictoDeCatalogo: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La foto supera los 8 MB. */
+        FotoDemasiadoGrande: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description El tipo de contenido no corresponde a JPEG, PNG o WebP. */
+        FormatoDeFotoNoAdmitido: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La operación incumple una regla del catálogo o del inventario. */
+        ReglaDeCatalogoIncumplida: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2694,6 +3328,980 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarCatalogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoAdministrado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    crearSeccion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeccionEditable"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            201: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeccionAdministrada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    eliminarSeccion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarSeccion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeSeccion"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeccionAdministrada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    ordenarSecciones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Orden"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Orden"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    ordenarProductos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Orden"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Orden"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    crearProducto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductoEditable"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            201: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoAdministrado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    editarProducto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicionDeProducto"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoAdministrado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    eliminarProducto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarProducto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeProducto"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoAdministrado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    crearSabor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaborEditable"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            201: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sabor"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    eliminarSabor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarSabor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeSabor"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sabor"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    crearTopping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToppingEditable"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            201: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topping"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    eliminarTopping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarTopping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeTopping"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topping"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    guardarFotoDeProducto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FotoGuardada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            413: components["responses"]["FotoDemasiadoGrande"];
+            415: components["responses"]["FormatoDeFotoNoAdmitido"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    retirarFotoDeProducto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    guardarFotoDeSabor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FotoGuardada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            413: components["responses"]["FotoDemasiadoGrande"];
+            415: components["responses"]["FormatoDeFotoNoAdmitido"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    retirarFotoDeSabor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    guardarFotoDeFondo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FotoGuardada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            413: components["responses"]["FotoDemasiadoGrande"];
+            415: components["responses"]["FormatoDeFotoNoAdmitido"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    retirarFotoDeFondo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    guardarTema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenciasEditables"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenciasGuardadas"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarInventario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaDeExistencias"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    activarControlDeStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivacionDeStock"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            201: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExistenciaControlada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    desactivarControlDeStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación confirmada. */
+            204: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    ajustarExistencia: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AjusteDeExistencia"];
+            };
+        };
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeAjuste"];
+                };
+            };
+            /** @description Resultado de la operación. */
+            201: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDeAjuste"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            409: components["responses"]["ConflictoDeCatalogo"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarMovimientosDeStock: {
+        parameters: {
+            query?: {
+                antes?: string;
+            };
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado de la operación. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description La respuesta del panel no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistorialDeExistencia"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };

@@ -93,7 +93,7 @@ Ensayo del 28/11/2026 con k6 2.4.0 en macOS ARM64. La API de la misma revisión 
 
 ### Avance 5 · Acceso del personal
 
-Verificación del 29/11/2026 en el commit `7a001a8`, con Node.js 26.13.1, Jest y PostgreSQL 18.7 en Docker sobre macOS ARM64. La API de las pruebas aplicó las migraciones en una base local y consultó el rol y la sesión mediante el rol de aplicación.
+Verificación del 29/11/2026 en el commit `7a001a8`, con Node.js 26.13.1, Jest y PostgreSQL 18.7 en Docker sobre macOS ARM64. La API de las pruebas aplicó los cambios de esquema en una base local y consultó el rol y la sesión mediante el rol de aplicación.
 
 | Escenario | Medición | Resultado |
 |---|---|---|
@@ -152,3 +152,21 @@ Lighthouse 13.6.0 midió tres corridas por carta con Chromium 159, emulación m�
 |---|---|---|---|
 | Dulce Portal | 2135 / 2096 / 2087 | 2096 ms | 100/100 |
 | Café Alameda | 1676 / 1938 / 1984 | 1938 ms | 100/100 |
+
+### Avance 8 · Catálogo e inventario
+
+Medición del 30/11/2026 en una base local aislada con PostgreSQL 18.7 en Docker. Las solicitudes del ensayo usaron el rol de aplicación. El cambio de esquema se aplicó en una base vacía y sobre una copia con datos de Caja. Conservó los 17 pedidos y completó el número de pedido de las ocho reservas existentes, con cero diferencias frente al registro original. Productos, existencias y movimientos conservaron RLS forzado.
+
+| Escenario | Perfil | Resultado |
+|---|---|---|
+| EQ03 · Mermas y pedidos simultáneos | 20 mermas y 20 pedidos compiten por 10 unidades. Tres ejecuciones consecutivas. | En cada ejecución se aceptaron exactamente 10 operaciones, con 10 movimientos de −1. Las otras 30 respondieron 422 y la existencia final fue cero. El bloqueo de fila y la restricción de PostgreSQL impiden saldos negativos. |
+| RF-02 · Producto agotado desde la web | Se calienta la caché, el administrador desactiva la disponibilidad y se pide la carta inmediatamente después de recibir el 200. | La primera consulta mostró el producto no disponible en 20,3 ms en la vista previa de Café Alameda. El objetivo es ≤ 20 s. |
+
+Chromium mostró Carta y Stock sin desbordamiento horizontal en Océano y Carbón a 390 y 1280 px. El editor abrió en una hoja en móvil y junto a la lista en escritorio. Los botones de ajuste rápido midieron 44 × 44 px. Los recortes vertical y horizontal enviados desde la interfaz se sirvieron como WebP de 1200 × 1500 px.
+
+Lighthouse ejecutó tres corridas por carta con el perfil móvil del proyecto.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2242 / 2057 / 2089 | 2089 ms | 100/100 |
+| Café Alameda | 1699 / 2042 / 1720 | 1720 ms | 100/100 |

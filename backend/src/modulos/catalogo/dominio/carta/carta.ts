@@ -45,6 +45,8 @@ export interface DatosDeCarta {
   tema: PreferenciasDeTema | null;
   fotoDeFondo: string | null;
   secciones: SeccionGuardada[];
+  productosAgotados?: ReadonlySet<string>;
+  toppingsAgotados?: ReadonlySet<string>;
 }
 
 export interface RepositorioDeCarta {
@@ -71,15 +73,28 @@ export function armarCarta(
     tema: resolverTema(datos.tema ?? {}, negocio.tipo).tema,
     fotoDeFondo: datos.fotoDeFondo,
     secciones: datos.secciones
-      .map(({ id, nombre, productos }) => ({ id, nombre, productos: productos.map(armarProducto) }))
+      .map(({ id, nombre, productos }) => ({
+        id,
+        nombre,
+        productos: productos.map((producto) => armarProducto(producto, datos)),
+      }))
       .filter(({ productos }) => productos.length > 0),
   };
 }
 
-function armarProducto(producto: ProductoGuardado): ProductoDeCarta {
+function armarProducto(producto: ProductoGuardado, datos: DatosDeCarta): ProductoDeCarta {
   const precios = producto.tamanos
     .filter(({ disponible }) => disponible)
     .map(({ precioCentimos }) => precioCentimos);
   const desdeCentimos = precios.length > 0 ? Math.min(...precios) : null;
-  return { ...producto, disponible: producto.disponible && desdeCentimos !== null, desdeCentimos };
+  const toppings = producto.toppings.map((topping) => ({
+    ...topping,
+    disponible: topping.disponible && !datos.toppingsAgotados?.has(topping.id),
+  }));
+  const disponible =
+    producto.disponible &&
+    desdeCentimos !== null &&
+    !datos.productosAgotados?.has(producto.id) &&
+    !toppings.some((topping) => topping.incluido && datos.toppingsAgotados?.has(topping.id));
+  return { ...producto, toppings, disponible, desdeCentimos };
 }

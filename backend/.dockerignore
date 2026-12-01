@@ -8,3 +8,5 @@ tests
 !.env.example
 *.log
 .DS_Store
+
+fotos-locales

@@ -26,6 +26,8 @@ export interface DependenciasDeApp {
   configuracion: OpcionesDeSeguridad & {
     proxiesConfiables: number;
     cartaTtlMs: number;
+    directorioDeFotos?: string;
+    urlPublicaDeFotos?: string;
     secretoDeSeguimiento: string;
     pedidosPorMinutoPorMesa: number;
   };
@@ -52,20 +54,37 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
   app.use(seguridad(configuracion));
   app.use(express.json({ limit: '100kb' }));
 
-  app.use(rutasDeDocumentacion(contrato));
-  app.use(validadorDelContrato(contrato, validarRespuestas));
-  app.use(rutasDeSalud(consultarSalud, version));
+  const administracion = crearModuloAdministracion(prisma, (subdominio) =>
+    plataforma.buscarNegocio.ejecutar(subdominio),
+  );
+  function accesoDeOperacion(res: Parameters<typeof administracion.accesoPersonal>[0]) {
+    const { negocioId, sesion } = administracion.accesoPersonal(res);
+    return { negocioId, persona: sesion.persona };
+  }
+  const inventario = crearModuloInventario(prisma, (id) => catalogo.invalidarCarta(id), {
+    reglas: [administracion.autenticar, administracion.exigirPermiso('ajustar-stock')],
+    acceso: accesoDeOperacion,
+  });
   const catalogo = crearModuloCatalogo({
     prisma,
     buscarNegocio: plataforma.buscarNegocio,
     cartaTtlMs: configuracion.cartaTtlMs,
+    directorioDeFotos: configuracion.directorioDeFotos ?? './fotos-locales',
+    urlPublicaDeFotos: configuracion.urlPublicaDeFotos ?? 'http://localhost:4000/fotos',
+    existencias: inventario.consulta,
+    proteccion: {
+      reglas: [
+        administracion.autenticar,
+        administracion.exigirPermiso('configurar-catalogo-y-personal'),
+      ],
+      negocioAutenticado: administracion.negocioAutenticado,
+    },
   });
-  app.use(catalogo.rutas);
-  const administracion = crearModuloAdministracion(prisma, (subdominio) =>
-    plataforma.buscarNegocio.ejecutar(subdominio),
-  );
-  app.use(administracion.rutas);
-  const inventario = crearModuloInventario();
+  app.use(catalogo.archivos);
+  app.use(rutasDeDocumentacion(contrato));
+  app.use(validadorDelContrato(contrato, validarRespuestas));
+  app.use(rutasDeSalud(consultarSalud, version));
+  app.use(catalogo.rutas, administracion.rutas, inventario.rutas);
   const pedidos = crearModuloPedidos({
     prisma,
     bitacora,
@@ -79,17 +98,11 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     canalDeTiempoReal: dependencias.canalDeTiempoReal,
     proteccionDeCocina: {
       reglas: [administracion.autenticar, administracion.exigirPermiso('cambiar-preparacion')],
-      acceso: (res) => {
-        const { negocioId, sesion } = administracion.accesoPersonal(res);
-        return { negocioId, persona: sesion.persona };
-      },
+      acceso: accesoDeOperacion,
     },
     proteccionDeCorrecciones: {
       reglas: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],
-      acceso: (res) => {
-        const { negocioId, sesion } = administracion.accesoPersonal(res);
-        return { negocioId, persona: sesion.persona };
-      },
+      acceso: accesoDeOperacion,
     },
     proteccionDeMesas: {
       reglas: [
@@ -104,10 +117,7 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     crearModuloCaja(prisma, pedidos.cuentasPorCobrar, pedidos.cierreDePedidos, {
       turno: [administracion.autenticar, administracion.exigirPermiso('turno-y-arqueo')],
       cobro: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],
-      acceso: (res) => {
-        const { negocioId, sesion } = administracion.accesoPersonal(res);
-        return { negocioId, persona: sesion.persona };
-      },
+      acceso: accesoDeOperacion,
     }),
   );
   dependencias.canalDeTiempoReal?.configurarAutorizacion(async (subdominio, token) => {

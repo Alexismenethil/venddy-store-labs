@@ -10,7 +10,7 @@ import type { AvisoDeComanda, PedidoEnCocina, RepositorioDeComandas } from './pu
 
 export interface AccesoDeCorreccion {
   negocioId: string;
-  persona: { id: string };
+  persona: { id: string; nombre: string };
 }
 
 interface LineaEditable {
@@ -180,7 +180,7 @@ export class CorregirPedido {
       afectadas.add(estacionId);
     }
 
-    await inventario.devolver(tx, negocioId, pedido.id, persona.id, devoluciones);
+    await inventario.devolver(tx, negocioId, pedido.id, pedido.numero, persona, devoluciones);
     const avisos: AvisoDeComanda[] = [];
     for (const comanda of originales) {
       if (!afectadas.has(comanda.estacionId)) continue;

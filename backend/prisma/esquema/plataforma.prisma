@@ -21,14 +21,15 @@ model Negocio {
   creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
-  tema        TemaDeCarta?
-  secciones   Seccion[]
-  sabores     Sabor[]
-  toppings    Topping[]
-  mesas       Mesa[]
-  contador    ContadorDePedidos?
-  claves      ClaveDeIdempotencia[]
-  existencias Existencia[]
+  tema                    TemaDeCarta?
+  secciones               Seccion[]
+  sabores                 Sabor[]
+  toppings                Topping[]
+  mesas                   Mesa[]
+  contador                ContadorDePedidos?
+  claves                  ClaveDeIdempotencia[]
+  existencias             Existencia[]
+  movimientosDeExistencia MovimientoDeExistencia[]
 
   personal   Personal[]
   estaciones Estacion[]

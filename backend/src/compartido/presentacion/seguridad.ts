@@ -25,7 +25,7 @@ export function seguridad({ origenWeb, limitePorMinuto }: OpcionesDeSeguridad): 
       limit: limitePorMinuto,
       standardHeaders: 'draft-8',
       legacyHeaders: false,
-      skip: (req) => req.path.startsWith('/salud/'),
+      skip: (req) => req.path.startsWith('/salud/') || req.path.startsWith('/fotos/'),
       handler: (_req, _res, next) => {
         next(
           new ProblemaHttp({

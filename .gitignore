@@ -39,3 +39,7 @@ docs/05-sustentacion/
 sustentacion/
 *.ppt
 *.pptx
+
+# Archivos de catálogo del almacenamiento local
+/fotos-locales/
+/backend/fotos-locales/

@@ -1,14 +1,16 @@
 'use client';
 
 import {
-  type CSSProperties,
   type FormEvent,
   type ReactNode,
   startTransition,
+  useEffect,
   useId,
   useState,
   useTransition,
 } from 'react';
+import { FOTO_DE_FONDO_DE_EJEMPLO, SECCIONES_DE_EJEMPLO } from '@/app/guia-visual/ejemplos';
+import { MuestraDeCarta } from '@/app/guia-visual/muestra-de-carta';
 import { TemaDeCarta } from '@/componentes/tema/tema-de-carta';
 import { FUENTES_DEL_TEMA } from '@/componentes/tema/variables-del-tema';
 import type {
@@ -21,9 +23,8 @@ import type {
   ResultadoDelTema,
 } from '@/lib/api';
 import { unirClases } from '@/lib/clases';
-import { FOTO_DE_FONDO_DE_EJEMPLO, SECCIONES_DE_EJEMPLO } from './ejemplos';
-import { MuestraDeCarta } from './muestra-de-carta';
-import { NOMBRES_DE_ROL } from './roles';
+import { AjustesDelTema } from './ajustes-del-tema';
+import { Grupo, Muestra, Opcion } from './controles-del-tema';
 
 export type Previsualizar = (preferencias: PreferenciasDeTema) => Promise<ResultadoDelTema>;
 
@@ -64,35 +65,75 @@ interface Props {
   paletas: Paleta[];
   inicial: Paleta;
   previsualizar: Previsualizar;
+  preferencias?: PreferenciasDeTema;
+  guardar?: Previsualizar;
+  foto?: string | null;
+  campoDeFoto?: ReactNode;
+  muestra?: ReactNode;
 }
 
-export function Personalizador({ paletas, inicial, previsualizar }: Props) {
+export function Personalizador({
+  paletas,
+  inicial,
+  previsualizar,
+  preferencias,
+  guardar,
+  foto,
+  campoDeFoto,
+  muestra,
+}: Props) {
   const id = useId();
   const [formulario, setFormulario] = useState<Formulario>(() => ({
     paleta: inicial.id,
-    colores: coloresDe(inicial),
+    colores: { ...coloresDe(inicial), ...preferencias?.colores },
     tipografia: inicial.tema.tipografia.id,
     formaDeFoto: inicial.tema.formaDeFoto,
     estiloDeFondo: inicial.tema.estiloDeFondo,
   }));
   const [resultado, setResultado] = useState<ResultadoDelTema>({ tema: inicial.tema, ajustes: [] });
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState('');
+  const [aviso, setAviso] = useState('');
   const [calculando, iniciar] = useTransition();
 
-  const cambiar = (cambios: Partial<Formulario>) =>
+  const cambiar = (cambios: Partial<Formulario>) => {
+    setAviso('');
     setFormulario((actual) => ({ ...actual, ...cambios }));
+  };
+
+  useEffect(() => {
+    if (!guardar) return;
+    let vigente = true;
+    const reloj = setTimeout(() => {
+      void previsualizar(formulario)
+        .then((nuevo) => {
+          if (vigente) setResultado(nuevo);
+        })
+        .catch(() => {});
+    }, 250);
+    return () => {
+      vigente = false;
+      clearTimeout(reloj);
+    };
+  }, [formulario, guardar, previsualizar]);
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     iniciar(async () => {
       try {
-        const nuevo = await previsualizar(formulario);
+        const nuevo = await (guardar ?? previsualizar)(formulario);
         startTransition(() => {
           setResultado(nuevo);
-          setFallo(false);
+          setFallo('');
+          if (guardar) setAviso('Apariencia guardada.');
         });
-      } catch {
-        startTransition(() => setFallo(true));
+      } catch (error) {
+        startTransition(() =>
+          setFallo(
+            guardar && error instanceof Error
+              ? error.message
+              : 'No pudimos previsualizar el tema. Revisa que la API esté en marcha e inténtalo otra vez.',
+          ),
+        );
       }
     });
   }
@@ -100,14 +141,14 @@ export function Personalizador({ paletas, inicial, previsualizar }: Props) {
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className="mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:py-24"
+      className={guardar ? 'min-w-0' : 'mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:py-24'}
     >
-      <header className="max-w-2xl">
+      <header className={guardar ? 'sr-only' : 'max-w-2xl'}>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-marca-texto">
           Personaliza
         </p>
         <h2 id={`${id}-titulo`} className="mt-3 font-display text-4xl text-balance sm:text-5xl">
-          Prueba los colores de tu negocio
+          {guardar ? 'Apariencia de la carta' : 'Prueba los colores de tu negocio'}
         </h2>
         <p className="mt-4 text-lg text-tinta-suave">
           Elige una paleta base y cambia el fondo, la marca o el acento. Si un color no alcanza el
@@ -115,7 +156,12 @@ export function Personalizador({ paletas, inicial, previsualizar }: Props) {
         </p>
       </header>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      <div
+        className={unirClases(
+          guardar ? 'mt-2' : 'mt-12',
+          'grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start',
+        )}
+      >
         <form onSubmit={enviar} className="grid gap-8 lg:sticky lg:top-8">
           <Grupo leyenda="Paleta base">
             {paletas.map((paleta) => (
@@ -199,17 +245,28 @@ export function Personalizador({ paletas, inicial, previsualizar }: Props) {
             ))}
           </Grupo>
 
+          {guardar && formulario.estiloDeFondo === 'foto' && campoDeFoto}
           <button
             type="submit"
             disabled={calculando}
             className="min-h-12 rounded-full bg-marca px-6 font-semibold text-sobre-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento disabled:cursor-wait"
           >
-            {calculando ? 'Calculando…' : 'Previsualizar'}
+            {calculando
+              ? guardar
+                ? 'Guardando…'
+                : 'Calculando…'
+              : guardar
+                ? 'Guardar apariencia'
+                : 'Previsualizar'}
           </button>
           {fallo && (
             <p role="alert" className="text-sm">
-              No pudimos previsualizar el tema. Revisa que la API esté en marcha e inténtalo otra
-              vez.
+              {fallo}
+            </p>
+          )}
+          {aviso && (
+            <p role="status" className="text-apoyo font-semibold text-marca-texto">
+              {aviso}
             </p>
           )}
         </form>
@@ -218,43 +275,14 @@ export function Personalizador({ paletas, inicial, previsualizar }: Props) {
           <section aria-label="Vista previa" aria-busy={calculando}>
             <TemaDeCarta
               tema={resultado.tema}
-              fotoDeFondo={FOTO_DE_FONDO_DE_EJEMPLO}
+              fotoDeFondo={guardar ? (foto ?? undefined) : FOTO_DE_FONDO_DE_EJEMPLO}
               className="overflow-hidden rounded-3xl border border-linea p-6 sm:p-8"
             >
-              <MuestraDeCarta secciones={SECCIONES_DE_EJEMPLO} />
+              {muestra ?? <MuestraDeCarta secciones={SECCIONES_DE_EJEMPLO} />}
             </TemaDeCarta>
           </section>
 
-          <section aria-labelledby={`${id}-ajustes`}>
-            <h3 id={`${id}-ajustes`} className="font-display text-2xl">
-              Ajustes del sistema
-            </h3>
-            {resultado.ajustes.length > 0 ? (
-              <ul aria-labelledby={`${id}-ajustes`} className="mt-4 grid gap-3">
-                {resultado.ajustes.map((ajuste) => (
-                  <li
-                    key={ajuste.color}
-                    className="grid gap-1 rounded-2xl border border-linea bg-superficie p-4"
-                  >
-                    <p className="font-semibold">{NOMBRES_DE_ROL[ajuste.color]}</p>
-                    <p className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
-                      <Muestra color={ajuste.original} />
-                      <span>{ajuste.original}</span>
-                      <span aria-hidden="true">→</span>
-                      <span className="sr-only">cambia a</span>
-                      <Muestra color={ajuste.final} />
-                      <span>{ajuste.final}</span>
-                    </p>
-                    <p className="text-sm text-tinta-suave">{ajuste.motivo}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-tinta-suave">
-                Sin ajustes: los colores elegidos ya cumplen el contraste.
-              </p>
-            )}
-          </section>
+          <AjustesDelTema id={id} ajustes={resultado.ajustes} />
         </div>
       </div>
     </section>
@@ -263,57 +291,4 @@ export function Personalizador({ paletas, inicial, previsualizar }: Props) {
 
 function coloresDe({ tema }: Paleta): Formulario['colores'] {
   return { fondo: tema.colores.fondo, marca: tema.colores.marca, acento: tema.colores.acento };
-}
-
-function Grupo({
-  leyenda,
-  columna = false,
-  children,
-}: {
-  leyenda: string;
-  columna?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset>
-      <legend className="mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-tinta-suave">
-        {leyenda}
-      </legend>
-      <div className={unirClases('flex gap-2', columna ? 'flex-col' : 'flex-wrap')}>{children}</div>
-    </fieldset>
-  );
-}
-
-function Opcion({
-  grupo,
-  elegida,
-  onElegir,
-  style,
-  children,
-}: {
-  grupo: string;
-  elegida: boolean;
-  onElegir: () => void;
-  style?: CSSProperties;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      style={style}
-      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-linea px-4 text-sm font-medium transition-colors hover:border-tinta-suave has-checked:border-marca has-checked:bg-marca has-checked:text-sobre-marca has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento"
-    >
-      <input type="radio" name={grupo} checked={elegida} onChange={onElegir} className="sr-only" />
-      {children}
-    </label>
-  );
-}
-
-function Muestra({ color }: { color: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-block size-5 shrink-0 rounded-full border border-linea"
-      style={{ backgroundColor: color }}
-    />
-  );
 }

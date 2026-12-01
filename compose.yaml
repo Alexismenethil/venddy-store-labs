@@ -30,6 +30,10 @@ services:
       ORIGEN_WEB: http://localhost:3000
       SECRETO_DE_SEGUIMIENTO: venddy-seguimiento-local-solo-demostracion
       PEDIDOS_POR_MINUTO_POR_MESA: 10
+      DIRECTORIO_DE_FOTOS: /app/fotos-locales
+      URL_PUBLICA_DE_FOTOS: http://localhost:4000/fotos
+    volumes:
+      - venddy_fotos:/app/fotos-locales
     ports:
       - "127.0.0.1:4000:4000"
     depends_on:
@@ -43,3 +47,4 @@ services:
 
 volumes:
   venddy_datos:
+  venddy_fotos:

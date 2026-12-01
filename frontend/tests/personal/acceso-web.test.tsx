@@ -104,6 +104,8 @@ test('Panel según el rol', async () => {
   expect(screen.getByRole('button', { name: /^Cocina$/ })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Estaciones' })).toBeVisible();
   expect(screen.getByRole('button', { name: /^Caja$/ })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Carta' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Stock' })).toBeVisible();
   unmount();
   jest
     .mocked(consultarSesionPersonal)
@@ -115,6 +117,8 @@ test('Panel según el rol', async () => {
   expect(screen.queryByRole('button', { name: 'Personal' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Cocina$/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Estaciones' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Carta' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Stock' })).not.toBeInTheDocument();
 });
 
 test('QR regenerado con confirmación', async () => {

@@ -14,6 +14,8 @@ const esquema = z
     LIMITE_POR_MINUTO: z.coerce.number().int().positive().default(600),
     PROXIES_CONFIABLES: z.coerce.number().int().min(0).default(0),
     CONEXIONES_MAXIMAS: z.coerce.number().int().positive().default(10),
+    DIRECTORIO_DE_FOTOS: z.string().min(1).default('./fotos-locales'),
+    URL_PUBLICA_DE_FOTOS: z.url({ protocol: /^https?$/ }).default('http://localhost:4000/fotos'),
     CARTA_TTL_MS: z.coerce.number().int().min(0).max(20_000).default(20_000),
     SECRETO_DE_SEGUIMIENTO: z.string().min(32).optional(),
     PEDIDOS_POR_MINUTO_POR_MESA: z.coerce.number().int().positive().default(10),
@@ -38,6 +40,8 @@ export interface Configuracion {
   proxiesConfiables: number;
   conexionesMaximas: number;
   cartaTtlMs: number;
+  directorioDeFotos: string;
+  urlPublicaDeFotos: string;
   plazoCierreMs: number;
   secretoDeSeguimiento: string;
   pedidosPorMinutoPorMesa: number;
@@ -65,6 +69,8 @@ export function leerConfiguracion(variables: NodeJS.ProcessEnv): Configuracion {
     proxiesConfiables: valores.PROXIES_CONFIABLES,
     conexionesMaximas: valores.CONEXIONES_MAXIMAS,
     cartaTtlMs: valores.CARTA_TTL_MS,
+    directorioDeFotos: valores.DIRECTORIO_DE_FOTOS,
+    urlPublicaDeFotos: valores.URL_PUBLICA_DE_FOTOS,
     plazoCierreMs: valores.PLAZO_CIERRE_MS,
     secretoDeSeguimiento: valores.SECRETO_DE_SEGUIMIENTO ?? SECRETO_LOCAL,
     pedidosPorMinutoPorMesa: valores.PEDIDOS_POR_MINUTO_POR_MESA,

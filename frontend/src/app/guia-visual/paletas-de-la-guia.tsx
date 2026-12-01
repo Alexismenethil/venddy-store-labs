@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import type { Previsualizar } from '@/componentes/tema/personalizador';
 import { consultarPaletas } from '@/lib/api';
 import { GuiaVisual } from './guia-visual';
-import type { Previsualizar } from './personalizador';
 
 export async function PaletasDeLaGuia({ previsualizar }: { previsualizar: Previsualizar }) {
   const paletas = await consultarPaletas().catch(() => []);

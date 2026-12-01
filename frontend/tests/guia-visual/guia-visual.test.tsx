@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SECCIONES_DE_EJEMPLO } from '@/app/guia-visual/ejemplos';
 import { GuiaVisual } from '@/app/guia-visual/guia-visual';
-import { Personalizador } from '@/app/guia-visual/personalizador';
+import { Personalizador } from '@/componentes/tema/personalizador';
 import { paleta, paletas, vistaPreviaConAjuste } from '../ayuda/temas';
 
 describe('Guía visual navegable', () => {
