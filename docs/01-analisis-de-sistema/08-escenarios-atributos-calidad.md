@@ -255,13 +255,15 @@ Verificación del 01/12/2026:
 | EQ01 | Cero accesos cruzados en carta, pedidos, cocina, caja, catálogo y stock; RLS forzado en todas las tablas de negocio. | Cumple |
 | EQ02 | Matriz de 18 decisiones correcta y cero operaciones aceptadas tras revocar. | Cumple |
 | EQ03 | Mil reintentos dieron un pedido y un cobro; cero stock negativo con mermas y pedidos simultáneos; integridad aprobada después de 2 000 usuarios. | Cumple |
-| EQ04 | En la medición de `c638399`, con 0,5 CPU y 512 MiB, los umbrales del ensayo cumplen hasta 1 500 usuarios. A 2 000, carta registró p95 de 596 ms, confirmación 898 ms, cocina 75 ms y 0 % de errores HTTP. Lighthouse cumple en ambas cartas. El resultado de 89 ms para el reporte de 30 días corresponde al avance anterior. | Pendiente el p95 de carta ≤ 500 ms a 2 000 usuarios |
+| EQ04 | En la corrida de `631f2fb`, con 0,5 CPU y 512 MiB, se cumplieron los umbrales hasta 2 000 usuarios. En ese escalón, carta registró p95 de 52 ms, confirmación 233 ms, cocina 71 ms y 0 % de errores HTTP. El reporte de 30 días registró p95 de 96 ms en 121 consultas. Lighthouse aprobó en ambas cartas. | Cumple en la corrida final |
 | EQ05 | Cero dependencias prohibidas y ningún archivo de más de 300 líneas, en cada cambio del CI. | Cumple |
 | EQ06 | Necesita el entorno objetivo. | Sprint 3 |
 | EQ07 | Necesita la URL pública y su monitor. | Sprint 3 |
 | EQ08 | Necesita la base gestionada y su copia. | Sprint 3 |
 | EQ09 | `idSolicitud` en cada respuesta y bitácora sin secretos; falta la alerta. | Parcial |
-| EQ10 | La imagen depende de todas las comprobaciones y RLS se revisa después de cada cambio de esquema. [Los cinco trabajos del PR hacia `main` aprobaron](https://github.com/Alexismenethil/venddy-store-labs/actions/runs/46721869898). | CI verificado |
-| EQ11 | El pico doble de 960 usuarios cumple con 0,5 CPU. La medición de `c638399` detectó el primer quiebre a 2 000 usuarios en la carta. El ensayo con 1 CPU corresponde al avance anterior. | Pico doble verificado |
+| EQ10 | La imagen depende de todas las comprobaciones y RLS se revisa después de cada cambio de esquema. [Los cinco trabajos aprobaron en `main`](https://github.com/Alexismenethil/venddy-store-labs/actions/runs/46743177821). | CI verificado |
+| EQ11 | El pico doble de 960 usuarios y el escalón de 2 000 cumplieron con 0,5 CPU en la corrida final. A 2 000, la API atendió 115,3 solicitudes por segundo y alcanzó 130 MiB de memoria. El ensayo con 1 CPU corresponde al avance anterior. | Pico doble y escalón de 2 000 verificados |
 | EQ12 | Comanda perdida visible en unos 25 s, por debajo de 30 s. | Cumple |
 | EQ13 | Accesibilidad 100 en Lighthouse; la prueba con cinco personas está preparada y falta realizarla. | Parcial |
+
+La corrida anterior de `c638399` registró un p95 de carta de 596 ms a 2 000 usuarios, por encima del límite de 500 ms. La corrida posterior de `631f2fb` aprobó los umbrales y la revisión de integridad examinó 72 251 pedidos sin infracciones. Los resultados describen dos corridas de laboratorio con carga ficticia.
