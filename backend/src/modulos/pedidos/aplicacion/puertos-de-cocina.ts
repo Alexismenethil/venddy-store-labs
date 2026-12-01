@@ -55,6 +55,8 @@ export interface ComandaDelTablero {
   estacionId: string;
   numero: number;
   mesa: string;
+  cliente: string;
+  consumo: 'mesa' | 'llevar';
   estado: EstadoDeComanda;
   estadoPedido: EstadoDePedido;
   creadaEn: string;

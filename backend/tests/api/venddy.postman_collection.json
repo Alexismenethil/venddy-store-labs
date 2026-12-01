@@ -135,7 +135,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Catálogo disponible', () => pm.response.to.have.status(200));",
-                  "const [seccion] = pm.response.json().secciones;",
+                  "const seccion = pm.response.json().secciones.find(({ nombre }) => nombre === 'Sándwiches');",
+                  "pm.test('Existe una sección de cocina', () => pm.expect(seccion).to.be.an('object'));",
                   "pm.collectionVariables.set('seccionId', seccion.id);"
                 ]
               }
@@ -184,7 +185,7 @@
             "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/catalogo/productos",
             "body": {
               "mode": "raw",
-              "raw": "{\"seccionId\": \"{{seccionId}}\", \"nombre\": \"Infusión API {{$timestamp}}\", \"tamanos\": [{\"nombre\": \"Taza\", \"precioCentimos\": 800, \"saboresMaximos\": 0}]}",
+              "raw": "{\"seccionId\": \"{{seccionId}}\", \"nombre\": \"Sándwich API {{$timestamp}}\", \"tamanos\": [{\"nombre\": \"Unidad\", \"precioCentimos\": 800, \"saboresMaximos\": 0}]}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -510,7 +511,7 @@
             "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos",
             "body": {
               "mode": "raw",
-              "raw": "{\"lineas\": [{\"productoId\": \"{{productoId}}\", \"tamanoId\": \"{{tamanoId}}\", \"cantidad\": 1, \"saborIds\": [], \"toppingIds\": [], \"nota\": \"\"}]}",
+              "raw": "{\"cliente\": {\"nombre\": \"Valeria\"}, \"consumo\": \"mesa\", \"lineas\": [{\"productoId\": \"{{productoId}}\", \"tamanoId\": \"{{tamanoId}}\", \"cantidad\": 1, \"saborIds\": [], \"toppingIds\": [], \"nota\": \"\"}]}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -552,7 +553,7 @@
             "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos",
             "body": {
               "mode": "raw",
-              "raw": "{\"lineas\": [{\"productoId\": \"{{productoId}}\", \"tamanoId\": \"{{tamanoId}}\", \"cantidad\": 1, \"saborIds\": [], \"toppingIds\": [], \"nota\": \"\"}]}",
+              "raw": "{\"cliente\": {\"nombre\": \"Valeria\"}, \"consumo\": \"mesa\", \"lineas\": [{\"productoId\": \"{{productoId}}\", \"tamanoId\": \"{{tamanoId}}\", \"cantidad\": 1, \"saborIds\": [], \"toppingIds\": [], \"nota\": \"\"}]}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1154,7 +1155,7 @@
             "url": "{{apiUrl}}/api/v1/negocios/{{subdominio}}/pedidos",
             "body": {
               "mode": "raw",
-              "raw": "{\"lineas\": []}",
+              "raw": "{\"cliente\": {\"nombre\": \"Valeria\"}, \"consumo\": \"mesa\", \"lineas\": []}",
               "options": {
                 "raw": {
                   "language": "json"

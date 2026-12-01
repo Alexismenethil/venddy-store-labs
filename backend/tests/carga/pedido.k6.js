@@ -76,6 +76,8 @@ export function setup() {
   const tamano = producto.tamanos.find(({ disponible }) => disponible);
   if (!tamano) throw new Error('Falta un tamaño disponible.');
   const cuerpo = JSON.stringify({
+    cliente: { nombre: 'Valeria' },
+    consumo: 'mesa',
     lineas: [
       {
         productoId: producto.id,

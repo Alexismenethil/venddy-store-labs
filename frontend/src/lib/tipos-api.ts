@@ -1056,6 +1056,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/clientes/acceso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Saber cómo entra el comensal a su cuenta */
+        get: operations["consultarAccesoDeClientes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/clientes/sesion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar la cuenta de la sesión */
+        get: operations["consultarSesionDeCliente"];
+        put?: never;
+        /** Entrar con la credencial de Google Identity o una cuenta de prueba local */
+        post: operations["ingresarCliente"];
+        /** Cerrar la sesión del cliente */
+        delete: operations["cerrarSesionDeCliente"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/clientes/sesion/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Ver los últimos 20 pedidos del cliente en el negocio */
+        get: operations["consultarPedidosDelCliente"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/clientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Listar los clientes con cuenta, sus pedidos y su gasto */
+        get: operations["listarClientesDelNegocio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1245,6 +1323,8 @@ export interface components {
             estacionId: string;
             numero: number;
             mesa: string;
+            cliente: string;
+            consumo: components["schemas"]["Consumo"];
             /** @enum {string} */
             estado: "pendiente" | "lista";
             /** @enum {string} */
@@ -1374,6 +1454,10 @@ export interface components {
             nombre: string;
         };
         SolicitudDePedido: {
+            cliente: {
+                nombre: string;
+            };
+            consumo: components["schemas"]["Consumo"];
             lineas: components["schemas"]["LineaSolicitada"][];
         };
         LineaSolicitada: {
@@ -1422,6 +1506,10 @@ export interface components {
             /** @enum {string} */
             estado: "recibido" | "en_preparacion" | "listo" | "entregado" | "anulado";
             mesa: string;
+            cliente: {
+                nombre: string;
+            };
+            consumo: components["schemas"]["Consumo"];
             totalCentimos: number;
             /** Format: date-time */
             recibidoEn: string;
@@ -1804,6 +1892,81 @@ export interface components {
             antes: string | null;
         };
         Variacion: number | null;
+        /** @enum {string} */
+        Consumo: "mesa" | "llevar";
+        AccesoDeClientes: {
+            /** @constant */
+            proveedor: "google";
+            clienteId: string;
+        } | {
+            /** @enum {string|null} */
+            proveedor: "local" | null;
+        };
+        SolicitudDeSesionDeCliente: {
+            credencial: string;
+        };
+        ClienteDeLaCuenta: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            correo: string;
+            foto: string | null;
+        };
+        SesionDeCliente: {
+            cliente: components["schemas"]["ClienteDeLaCuenta"];
+            /** Format: date-time */
+            venceEn: string;
+        };
+        SesionDeClienteIniciada: {
+            token: string;
+            cliente: components["schemas"]["ClienteDeLaCuenta"];
+            /** Format: date-time */
+            venceEn: string;
+        };
+        PedidosDelCliente: {
+            pedidos: {
+                /** Format: uuid */
+                id: string;
+                numero: number;
+                /** @enum {string} */
+                estado: "recibido" | "en_preparacion" | "listo" | "entregado" | "anulado";
+                consumo: components["schemas"]["Consumo"];
+                mesa: string;
+                /** Format: date-time */
+                recibidoEn: string;
+                totalCentimos: number;
+                lineas: {
+                    producto: string;
+                    tamano: string;
+                    cantidad: number;
+                }[];
+                seguimiento: string;
+            }[];
+        };
+        ClientesDelNegocio: {
+            resumen: {
+                total: number;
+                nuevos: number;
+                frecuentes: number;
+            };
+            clientes: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                correo: string;
+                foto: string | null;
+                /** Format: date-time */
+                registradoEn: string;
+                /** Format: date-time */
+                ultimoIngresoEn: string;
+                pedidos: number;
+                pedidosRecientes: number;
+                gastoCentimos: number;
+                /** Format: date-time */
+                ultimoPedidoEn: string | null;
+                frecuente: boolean;
+            }[];
+        };
         ReporteDeVentas: {
             /** Format: date */
             desde: string;
@@ -2004,6 +2167,24 @@ export interface components {
         };
         /** @description La solicitud no cumple el contrato. */
         SolicitudInvalida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Credencial de identidad rechazada (credencial-no-valida). */
+        CredencialNoValida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Las cuentas de cliente no están configuradas (cuentas-no-disponibles). */
+        CuentasNoDisponibles: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2287,6 +2468,8 @@ export interface operations {
             header: {
                 /** @description UUID único por negocio, vigente 24 horas. */
                 "Idempotency-Key": string;
+                /** @description Token de la cuenta del cliente; si no es válido, el pedido se registra sin cuenta. */
+                "Sesion-De-Cliente"?: string;
             };
             path: {
                 subdominio: components["parameters"]["NegocioDePedido"];
@@ -4488,6 +4671,168 @@ export interface operations {
             401: components["responses"]["SesionNoValida"];
             403: components["responses"]["PermisoDenegado"];
             422: components["responses"]["RangoNoValido"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarAccesoDeClientes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proveedor de identidad del negocio. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccesoDeClientes"];
+                };
+            };
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarSesionDeCliente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cliente de la sesión vigente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDeCliente"];
+                };
+            };
+            401: components["responses"]["SesionNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    ingresarCliente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDeSesionDeCliente"];
+            };
+        };
+        responses: {
+            /** @description Sesión creada por 30 días. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDeClienteIniciada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["CredencialNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["CuentasNoDisponibles"];
+        };
+    };
+    cerrarSesionDeCliente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sesión revocada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["SesionNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarPedidosDelCliente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedidos del más reciente al más antiguo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidosDelCliente"];
+                };
+            };
+            401: components["responses"]["SesionNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    listarClientesDelNegocio: {
+        parameters: {
+            query?: {
+                buscar?: string;
+            };
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen y clientes ordenados por pedidos recientes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientesDelNegocio"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };

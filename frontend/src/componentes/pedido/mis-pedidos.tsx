@@ -104,66 +104,78 @@ function vigentes(clave: string) {
 
 const PASOS: PedidoDelComensal['estado'][] = ['recibido', 'en_preparacion', 'listo', 'entregado'];
 
-export function MisPedidos({ pedidos }: { pedidos: PedidoSeguido[] }) {
+export function EstadoDelPedido({ estado }: { estado: PedidoDelComensal['estado'] }) {
+  return (
+    <p
+      className={unirClases(
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-nota font-semibold',
+        estado === 'listo' ? 'bg-marca text-sobre-marca' : 'bg-tinta/6 text-tinta',
+      )}
+    >
+      {estado === 'listo' && (
+        <span aria-hidden="true" className="latido size-1.5 rounded-full bg-sobre-marca" />
+      )}
+      {ETIQUETAS[estado]}
+    </p>
+  );
+}
+
+export function ProgresoDelPedido({ estado }: { estado: PedidoDelComensal['estado'] }) {
+  const paso = PASOS.indexOf(estado);
+  if (paso < 0) return null;
+  return (
+    <div
+      role="progressbar"
+      aria-label="Preparación del pedido"
+      aria-valuemin={1}
+      aria-valuemax={PASOS.length}
+      aria-valuenow={paso + 1}
+      aria-valuetext={ETIQUETAS[estado]}
+      className="mt-3.5 grid grid-cols-4 gap-1.5"
+    >
+      {PASOS.map((otro, indice) => (
+        <span
+          key={otro}
+          className={unirClases(
+            'h-1 rounded-full transition-colors duration-500',
+            indice <= paso ? 'bg-marca' : 'bg-linea',
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function MisPedidos({
+  pedidos,
+  titulo = 'Mis pedidos',
+}: {
+  pedidos: PedidoSeguido[];
+  titulo?: string;
+}) {
   if (!pedidos.length) return null;
 
   return (
-    <section aria-label="Mis pedidos" className="pt-1">
-      <h3 className="rotulo mb-3 text-marca-texto">Mis pedidos</h3>
+    <section aria-label={titulo} className="pt-1">
+      <h3 className="rotulo mb-3 text-marca-texto">{titulo}</h3>
       <ul aria-live="polite" className="space-y-2.5">
-        {pedidos.map(({ id, numero, estado, totalCentimos, recibidoEn }) => {
-          const paso = PASOS.indexOf(estado);
-          return (
-            <li key={id} className="rounded-[1.2rem] bg-fondo p-4 shadow-suave ring-1 ring-linea">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-display text-realce leading-tight text-tinta">
-                    Pedido N.º {numero}
-                  </p>
-                  <p className="mt-0.5 text-nota text-tinta-suave">
-                    <time dateTime={recibidoEn}>{HORA.format(new Date(recibidoEn))}</time> ·{' '}
-                    <Precio centimos={totalCentimos} />
-                  </p>
-                </div>
-                <p
-                  className={unirClases(
-                    'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-nota font-semibold',
-                    estado === 'listo' ? 'bg-marca text-sobre-marca' : 'bg-tinta/6 text-tinta',
-                  )}
-                >
-                  {estado === 'listo' && (
-                    <span
-                      aria-hidden="true"
-                      className="latido size-1.5 rounded-full bg-sobre-marca"
-                    />
-                  )}
-                  {ETIQUETAS[estado]}
+        {pedidos.map(({ id, numero, estado, totalCentimos, recibidoEn }) => (
+          <li key={id} className="rounded-[1.2rem] bg-fondo p-4 shadow-suave ring-1 ring-linea">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-display text-realce leading-tight text-tinta">
+                  Pedido N.º {numero}
+                </p>
+                <p className="mt-0.5 text-nota text-tinta-suave">
+                  <time dateTime={recibidoEn}>{HORA.format(new Date(recibidoEn))}</time> ·{' '}
+                  <Precio centimos={totalCentimos} />
                 </p>
               </div>
-              {paso >= 0 && (
-                <div
-                  role="progressbar"
-                  aria-label="Preparación del pedido"
-                  aria-valuemin={1}
-                  aria-valuemax={PASOS.length}
-                  aria-valuenow={paso + 1}
-                  aria-valuetext={ETIQUETAS[estado]}
-                  className="mt-3.5 grid grid-cols-4 gap-1.5"
-                >
-                  {PASOS.map((otro, indice) => (
-                    <span
-                      key={otro}
-                      className={unirClases(
-                        'h-1 rounded-full transition-colors duration-500',
-                        indice <= paso ? 'bg-marca' : 'bg-linea',
-                      )}
-                    />
-                  ))}
-                </div>
-              )}
-            </li>
-          );
-        })}
+              <EstadoDelPedido estado={estado} />
+            </div>
+            <ProgresoDelPedido estado={estado} />
+          </li>
+        ))}
       </ul>
     </section>
   );

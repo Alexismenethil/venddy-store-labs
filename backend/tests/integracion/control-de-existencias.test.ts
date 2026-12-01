@@ -45,7 +45,11 @@ test('Stock controlado desde una cantidad', async () => {
   const pedido = await local
     .autorizar('post', '/pedidos', local.mesa.token)
     .set('Idempotency-Key', randomUUID())
-    .send({ lineas: [{ ...local.lineaCopa, cantidad: 1 }] });
+    .send({
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
+      lineas: [{ ...local.lineaCopa, cantidad: 1 }],
+    });
   expect(pedido.status).toBe(201);
   expect(await local.stock(local.lineaCopa.productoId)).toBe(14);
   const { body } = await historial(res.body.id);
@@ -153,7 +157,7 @@ test('Mermas y pedidos simultáneos', async () => {
       local
         .autorizar('post', '/pedidos', token)
         .set('Idempotency-Key', randomUUID())
-        .send({ lineas: [local.lineaTorta] }),
+        .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas: [local.lineaTorta] }),
     ]),
   );
   expect(respuestas.filter(({ status }) => status === 201)).toHaveLength(10);

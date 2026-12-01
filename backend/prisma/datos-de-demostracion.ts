@@ -20,6 +20,7 @@ export interface NegocioDeDemostracion {
   sabores: { clave: string; nombre: string }[];
   toppings: { clave: string; nombre: string; precio: number }[];
   secciones: { clave: string; nombre: string; productos: ProductoDeDemostracion[] }[];
+  barra: string[];
   existencias: { producto?: string; topping?: string; cantidad: number }[];
 }
 
@@ -155,9 +156,46 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
             foto: 'batido-de-fresa',
             tamanos: [{ nombre: 'Vaso', precio: 1100 }],
           },
+          {
+            clave: 'milkshake-de-oreo',
+            nombre: 'Milkshake de Oreo',
+            descripcion: 'Helado de vainilla batido con galleta, crema y un hilo de chocolate.',
+            foto: 'milkshake-de-oreo',
+            tamanos: [{ nombre: 'Vaso', precio: 1400 }],
+            toppings: [{ clave: 'crema', incluido: true }],
+          },
+          {
+            clave: 'jugo-de-papaya',
+            nombre: 'Jugo de papaya',
+            foto: 'jugo-de-papaya',
+            tamanos: [
+              { nombre: 'Vaso', precio: 900 },
+              { nombre: 'Jarra', precio: 2200 },
+            ],
+          },
+          {
+            clave: 'jugo-de-pina',
+            nombre: 'Jugo de piña',
+            foto: 'jugo-de-pina',
+            tamanos: [{ nombre: 'Vaso', precio: 900 }],
+          },
+          {
+            clave: 'frappe-de-fresa',
+            nombre: 'Frappé de fresa',
+            foto: 'frappe-de-fresa',
+            tamanos: [{ nombre: '16 oz', precio: 1300 }],
+            toppings: [{ clave: 'crema', incluido: true }],
+          },
+          {
+            clave: 'cafe-americano',
+            nombre: 'Café americano',
+            foto: 'cafe-americano',
+            tamanos: [{ nombre: 'Taza', precio: 700 }],
+          },
         ],
       },
     ],
+    barra: ['bebidas'],
     existencias: [
       { producto: 'torta-de-chocolate', cantidad: 12 },
       { topping: 'fresas', cantidad: 100 },
@@ -215,6 +253,22 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
             foto: 'chocolate-caliente',
             tamanos: [{ nombre: 'Taza', precio: 900 }],
           },
+          {
+            clave: 'espresso',
+            nombre: 'Espresso',
+            foto: 'cafe-espresso',
+            tamanos: [
+              { nombre: 'Simple', precio: 600 },
+              { nombre: 'Doble', precio: 800 },
+            ],
+          },
+          {
+            clave: 'cafe-americano',
+            nombre: 'Café americano',
+            foto: 'cafe-americano',
+            tamanos: [{ nombre: '12 oz', precio: 800 }],
+            toppings: [{ clave: 'shot' }],
+          },
         ],
       },
       {
@@ -227,6 +281,46 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
             foto: 'frappe-moca',
             tamanos: [{ nombre: '16 oz', precio: 1300 }],
             toppings: [{ clave: 'crema', incluido: true }],
+          },
+          {
+            clave: 'frappe-oreo',
+            nombre: 'Frappé Oreo',
+            descripcion: 'Café frío batido con galleta de chocolate, crema y barquillo.',
+            foto: 'frappe-oreo',
+            tamanos: [{ nombre: '16 oz', precio: 1400 }],
+            toppings: [{ clave: 'crema', incluido: true }],
+          },
+          {
+            clave: 'frappe-de-menta',
+            nombre: 'Frappé de menta',
+            foto: 'frappe-menta',
+            tamanos: [{ nombre: '16 oz', precio: 1300 }],
+            toppings: [{ clave: 'crema', incluido: true }],
+          },
+        ],
+      },
+      {
+        clave: 'bebidas-frias',
+        nombre: 'Bebidas frías',
+        productos: [
+          {
+            clave: 'milkshake-de-lucuma',
+            nombre: 'Milkshake de lúcuma',
+            descripcion: 'Helado de lúcuma batido con leche fría, crema y barquillo.',
+            foto: 'milkshake-de-lucuma',
+            tamanos: [{ nombre: 'Vaso', precio: 1400 }],
+          },
+          {
+            clave: 'jugo-de-fresa',
+            nombre: 'Jugo de fresa',
+            foto: 'jugo-de-fresa',
+            tamanos: [{ nombre: 'Vaso', precio: 900 }],
+          },
+          {
+            clave: 'batido-de-mango',
+            nombre: 'Batido de mango',
+            foto: 'batido-de-mango',
+            tamanos: [{ nombre: 'Vaso', precio: 1000 }],
           },
         ],
       },
@@ -268,6 +362,7 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
         ],
       },
     ],
+    barra: ['cafes', 'frappes', 'bebidas-frias'],
     existencias: [
       { producto: 'capuchino', cantidad: 100 },
       { topping: 'shot', cantidad: 100 },

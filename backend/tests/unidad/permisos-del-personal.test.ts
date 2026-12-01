@@ -9,9 +9,9 @@ import { ResumidorDePinScrypt } from '../../src/modulos/administracion/infraestr
 
 test('Matriz de permisos completa', () => {
   const matriz: Record<Rol, boolean[]> = {
-    administrador: [true, true, true, true, true, true],
-    caja: [false, true, true, false, false, false],
-    preparacion: [true, false, false, false, false, false],
+    administrador: [true, true, true, true, true, true, true],
+    caja: [true, true, true, false, false, false, false],
+    preparacion: [true, false, false, false, false, false, false],
   };
   for (const rol of Object.keys(matriz) as Rol[]) {
     expect(tiposDeOperacion.map((operacion) => puede(rol, operacion))).toEqual(matriz[rol]);

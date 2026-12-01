@@ -1,7 +1,7 @@
 import type { Transaccion } from '../../../compartido/aplicacion/unidad-de-trabajo';
 import { clienteDe } from '../../../compartido/infraestructura/unidad-de-trabajo.prisma';
 import type { Prisma } from '../../../generated/prisma/client';
-import type { PedidoGuardado, RepositorioDePedidos } from '../aplicacion/puertos';
+import type { DatosDelCliente, PedidoGuardado, RepositorioDePedidos } from '../aplicacion/puertos';
 import type { Mesa } from '../dominio/mesa';
 import type { LineaDePedido, Pedido } from '../dominio/pedido';
 
@@ -14,6 +14,8 @@ export function convertirPedido(fila: FilaDePedido): PedidoGuardado {
     numero: fila.numero,
     estado: fila.estado,
     mesa: fila.mesaNombre,
+    cliente: { nombre: fila.clienteNombre },
+    consumo: fila.consumo,
     totalCentimos: Number(fila.totalCentimos),
     recibidoEn: fila.recibidoEn.toISOString(),
     lineas: fila.lineas
@@ -50,6 +52,7 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
     mesa: Mesa,
     pedido: Pedido,
     ubicaciones: ReadonlyMap<string, { estacionId: string; foto: string | null }>,
+    cliente: DatosDelCliente,
   ) {
     const prisma = clienteDe(transaccion);
     const [contador] = await prisma.$queryRaw<{ ultimo: number }[]>`
@@ -68,6 +71,9 @@ export class RepositorioDePedidosPrisma implements RepositorioDePedidos {
         negocioId,
         mesaId: mesa.id,
         mesaNombre: mesa.nombre,
+        clienteNombre: cliente.nombre,
+        consumo: cliente.consumo,
+        clienteId: cliente.clienteId,
         numero: contador.ultimo,
         totalCentimos: BigInt(pedido.totalCentimos),
         lineas: {

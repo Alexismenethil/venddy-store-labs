@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type APIRequestContext, expect, test } from '@playwright/test';
 import type { CartaPublica } from '../src/lib/api';
-import { PERSONAL_DEMOSTRACION } from './ayuda/personal';
+import { ingresarComo, PERSONAL_DEMOSTRACION } from './ayuda/personal';
 
 const API = `http://localhost:${process.env.PUERTO_API_PRUEBAS ?? '4000'}/api/v1/negocios/cafe-alameda`;
 const WEB = `http://cafe-alameda.localhost:${process.env.PUERTO_WEB_PRUEBAS ?? '3000'}`;
@@ -34,6 +34,8 @@ async function prepararCuenta(request: APIRequestContext, headers: Record<string
   const res = await request.post(`${API}/pedidos`, {
     headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID() },
     data: {
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
       lineas: [
         {
           productoId: producto.id,
@@ -65,9 +67,7 @@ test('Cobro mixto desde la web', async ({ page, request }) => {
   try {
     const { nombre, pedido } = await prepararCuenta(request, administracion);
     await page.goto(`${WEB}/personal`);
-    const { nombre: nombreDeCaja, pin } = PERSONAL_DEMOSTRACION.caja;
-    await page.getByRole('button', { name: nombreDeCaja, exact: true }).click();
-    for (const digito of pin) await page.getByRole('button', { name: digito, exact: true }).click();
+    await ingresarComo(page, PERSONAL_DEMOSTRACION.caja);
     await expect(page.getByRole('heading', { name: 'Caja', exact: true })).toBeVisible();
     const tarjeta = page.getByRole('button', { name: `Ver cuenta de ${nombre}` });
     await tarjeta.click();

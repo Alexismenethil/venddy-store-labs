@@ -56,6 +56,8 @@ const cuenta: CuentaPorCobrar = {
       numero: 12,
       estado: 'entregado',
       mesa: 'Mesa 4',
+      cliente: { nombre: 'Valeria' },
+      consumo: 'llevar',
       totalCentimos: 3200,
       recibidoEn: hora,
       lineas: [
@@ -275,4 +277,14 @@ test('Unidades quitadas desde la web', async () => {
       'S/ 16.00',
     ),
   );
+});
+
+test('Cuenta para llevar en la caja', async () => {
+  montar();
+  await abrirCuenta();
+  const pedido = (await screen.findAllByRole('heading', { name: 'Pedido N.º 12' }))[0]?.closest(
+    'li',
+  ) as HTMLElement;
+  expect(within(pedido).getByText('Valeria')).toBeVisible();
+  expect(within(pedido).getByText('Para llevar')).toBeVisible();
 });

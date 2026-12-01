@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { CuentaDelCliente } from '@/componentes/cuenta/cuenta-del-cliente';
 import { BarraDelPedido } from '@/componentes/pedido/barra-del-pedido';
 import { HojaDelPedido } from '@/componentes/pedido/hoja-del-pedido';
 import { PedidoDeLaPestana, usePedido } from '@/componentes/pedido/pedido-de-la-pestana';
@@ -18,7 +19,22 @@ jest.mock('@/lib/api', () => ({
   consultarPedido: jest.fn(),
 }));
 
+jest.mock('@/lib/api-de-clientes', () => ({
+  ...jest.requireActual('@/lib/api-de-clientes'),
+  consultarAccesoDeClientes: async () => ({ proveedor: 'local' }),
+  consultarSesionDeCliente: async () => ({
+    cliente: valeria,
+    venceEn: '2099-01-01T00:00:00.000Z',
+  }),
+}));
+
 const SUBDOMINIO = 'dulce-portal';
+const valeria = {
+  id: 'valeria',
+  nombre: 'Valeria Ríos',
+  correo: 'valeria.rios@correo.test',
+  foto: null,
+};
 const TOKEN = 'a'.repeat(43);
 const copa: LineaDeLaPestana = {
   id: 'copa',
@@ -48,6 +64,8 @@ const recibido: ConfirmacionDePedido = {
   numero: 8,
   estado: 'recibido',
   mesa: 'Mesa 4',
+  cliente: { nombre: 'Valeria' },
+  consumo: 'mesa',
   lineas: [],
   totalCentimos: 3000,
   recibidoEn: new Date().toISOString(),
@@ -109,6 +127,18 @@ async function prepararEnvio() {
   await screen.findByText('Mesa 4');
 }
 
+function continuar(nombre = 'Valeria') {
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  const campo = screen.queryByLabelText('Tu nombre');
+  if (campo) fireEvent.change(campo, { target: { value: nombre } });
+}
+
+async function enviarConNombre() {
+  await prepararEnvio();
+  continuar();
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+}
+
 test('Barra del pedido', () => {
   montar();
   fireEvent.click(screen.getByText('Agregar copa'));
@@ -122,20 +152,22 @@ test('Carta sin mesa', () => {
   montar();
   fireEvent.click(screen.getByText('Agregar copa'));
   fireEvent.click(screen.getByText('Ver mi pedido'));
-  expect(screen.getByRole('button', { name: 'Enviar pedido' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Enviar pedido' })).not.toBeInTheDocument();
   expect(screen.getByText(/Escanea el código QR de tu mesa/)).toBeVisible();
 });
 
 test('Clave nueva al cambiar el pedido', async () => {
   jest.mocked(registrarPedido).mockRejectedValue(new TypeError('Sin conexión'));
-  await prepararEnvio();
-  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+  await enviarConNombre();
   fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
   await waitFor(() => expect(registrarPedido).toHaveBeenCalledTimes(2));
   await screen.findByRole('button', { name: 'Reintentar' });
   const primera = jest.mocked(registrarPedido).mock.calls[0]?.[2];
   expect(jest.mocked(registrarPedido).mock.calls[1]?.[2]).toBe(primera);
+  fireEvent.click(screen.getByRole('button', { name: 'Volver a tu pedido' }));
   fireEvent.click(screen.getByRole('button', { name: 'Aumentar cantidad' }));
+  continuar();
   fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
   await waitFor(() => expect(registrarPedido).toHaveBeenCalledTimes(3));
   expect(jest.mocked(registrarPedido).mock.calls[2]?.[2]).not.toBe(primera);
@@ -152,8 +184,7 @@ test('Líneas rechazadas marcadas', async () => {
       lineas: [{ indice: 0, motivo: 'stock-insuficiente' }],
     }),
   );
-  await prepararEnvio();
-  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+  await enviarConNombre();
   expect(await screen.findByText('Sin stock suficiente')).toBeVisible();
   expect(screen.getByText('Copa Oreo')).toBeVisible();
   expect(screen.getByText('Quitar')).toBeVisible();
@@ -161,8 +192,7 @@ test('Líneas rechazadas marcadas', async () => {
 
 test('Estado al reconectar', async () => {
   jest.mocked(registrarPedido).mockResolvedValueOnce(recibido);
-  await prepararEnvio();
-  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+  await enviarConNombre();
   await screen.findByText('Pedido N.º 8 recibido');
   jest.mocked(consultarPedido).mockClear();
   await act(async () => window.dispatchEvent(new Event('online')));
@@ -177,4 +207,74 @@ test('Pedido anulado en Mis pedidos', async () => {
   const vista = await screen.findByRole('region', { name: 'Mis pedidos' });
   expect(await within(vista).findByText('Anulado')).toBeVisible();
   expect(within(vista).queryByRole('progressbar')).not.toBeInTheDocument();
+});
+
+test('Nombre y consumo antes de enviar', async () => {
+  jest.mocked(registrarPedido).mockResolvedValueOnce(recibido);
+  await prepararEnvio();
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  expect(screen.getByRole('heading', { name: '¿A nombre de quién?' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+  expect(await screen.findByText('Escribe tu nombre con al menos dos letras.')).toBeVisible();
+  expect(registrarPedido).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: '  Valeria  ' } });
+  fireEvent.click(screen.getByRole('radio', { name: /Para llevar/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+  await screen.findByText('Pedido N.º 8 recibido');
+  expect(registrarPedido).toHaveBeenCalledWith(
+    SUBDOMINIO,
+    TOKEN,
+    expect.any(String),
+    { cliente: { nombre: 'Valeria' }, consumo: 'llevar', lineas: [copa.solicitud] },
+    undefined,
+  );
+  expect(localStorage.getItem(`venddy:nombre:${SUBDOMINIO}`)).toBe('"Valeria"');
+});
+
+test('Nombre recordado en el dispositivo', async () => {
+  localStorage.setItem(`venddy:nombre:${SUBDOMINIO}`, JSON.stringify('Valeria'));
+  await prepararEnvio();
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  const nombre = screen.getByRole('region', { name: 'A nombre de' });
+  expect(within(nombre).getByText('Valeria')).toBeVisible();
+  fireEvent.click(within(nombre).getByRole('button', { name: /Cambiar/ }));
+  expect(screen.getByLabelText('Tu nombre')).toHaveValue('Valeria');
+  fireEvent.click(screen.getByRole('button', { name: 'Volver a tu pedido' }));
+  expect(screen.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
+});
+
+test('Pedido enviado con la cuenta', async () => {
+  localStorage.setItem(
+    `venddy:cliente:${SUBDOMINIO}`,
+    JSON.stringify({
+      token: 'b'.repeat(43),
+      cliente: valeria,
+      venceEn: '2099-01-01T00:00:00.000Z',
+    }),
+  );
+  jest.mocked(registrarPedido).mockResolvedValueOnce(recibido);
+  window.history.replaceState(null, '', `/#mesa=${TOKEN}`);
+  render(
+    <CuentaDelCliente subdominio={SUBDOMINIO}>
+      <PedidoDeLaPestana subdominio={SUBDOMINIO}>
+        <ContenidoDePrueba />
+      </PedidoDeLaPestana>
+    </CuentaDelCliente>,
+  );
+  fireEvent.click(screen.getByText('Agregar copa'));
+  fireEvent.click(screen.getByText('Ver mi pedido'));
+  await screen.findByText('Mesa 4');
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  expect(await screen.findByText('Con tu cuenta')).toBeVisible();
+  expect(screen.getByText('Valeria Ríos')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar pedido' }));
+  await screen.findByText('Pedido N.º 8 recibido');
+  expect(registrarPedido).toHaveBeenCalledWith(
+    SUBDOMINIO,
+    TOKEN,
+    expect.any(String),
+    expect.objectContaining({ cliente: { nombre: 'Valeria Ríos' }, consumo: 'mesa' }),
+    'b'.repeat(43),
+  );
+  expect(localStorage.getItem(`venddy:nombre:${SUBDOMINIO}`)).toBeNull();
 });

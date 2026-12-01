@@ -25,7 +25,11 @@ export function entornoDeCaja(cambios: Partial<DependenciasDeApp> = {}) {
         const res = await local
           .autorizar('post', '/pedidos', token)
           .set('Idempotency-Key', randomUUID())
-          .send({ lineas: [{ ...local.lineaTorta, cantidad }] });
+          .send({
+            cliente: { nombre: 'Valeria' },
+            consumo: 'mesa',
+            lineas: [{ ...local.lineaTorta, cantidad }],
+          });
         expect(res.status).toBe(201);
         return res.body as {
           id: string;

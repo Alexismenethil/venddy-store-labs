@@ -197,7 +197,7 @@ test('Código QR regenerado', async () => {
   const pedido = await caso
     .autorizar('post', '/pedidos', caso.mesa.token)
     .set('Idempotency-Key', randomUUID())
-    .send({ lineas: [caso.lineaTorta] });
+    .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas: [caso.lineaTorta] });
   for (const solicitada of [viejo, pedido]) {
     expect(solicitada.status).toBe(401);
     expect(solicitada.body.codigo).toBe('mesa-no-valida');

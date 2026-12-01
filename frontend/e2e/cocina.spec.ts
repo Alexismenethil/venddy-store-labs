@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 import type { CartaPublica, ConfirmacionDePedido, TableroDeCocina } from '../src/lib/api';
-import { PERSONAL_DEMOSTRACION } from './ayuda/personal';
+import { confirmarPedido, PERSONAL_DEMOSTRACION } from './ayuda/personal';
 
 const API = `http://localhost:${process.env.PUERTO_API_PRUEBAS ?? '4000'}/api/v1/negocios/cafe-alameda`;
 const WEB = `http://cafe-alameda.localhost:${process.env.PUERTO_WEB_PRUEBAS ?? '3000'}`;
+const PRODUCTO_DE_COCINA = 'Chapla con pollo deshilachado';
 
 async function sesion(request: APIRequestContext, persona: 'administracion' | 'cocina') {
   const { nombre, pin } = PERSONAL_DEMOSTRACION[persona];
@@ -33,12 +34,13 @@ async function mesa(request: APIRequestContext) {
 async function registrarDesdeLaCarta(page: Page, qr: Awaited<ReturnType<typeof mesa>>) {
   await page.goto(`${WEB}/#mesa=${qr.token}`);
   await expect(page.getByText(qr.nombre, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Ver Capuchino', exact: true }).click();
+  await page.getByRole('button', { name: `Ver ${PRODUCTO_DE_COCINA}`, exact: true }).click();
   await page
-    .getByRole('dialog', { name: 'Capuchino' })
+    .getByRole('dialog', { name: PRODUCTO_DE_COCINA })
     .getByRole('button', { name: 'Agregar al pedido' })
     .click();
   await page.getByRole('button', { name: /Ver mi pedido/ }).click();
+  await confirmarPedido(page.getByRole('dialog'));
   const [respuesta] = await Promise.all([
     page.waitForResponse(
       (res) => res.url() === `${API}/pedidos` && res.request().method() === 'POST',
@@ -69,7 +71,7 @@ test('Comanda nueva en la cocina', async ({ page, request, browser }) => {
     const { pedido } = await registrarDesdeLaCarta(cliente, qr);
     const comanda = page.getByRole('article', { name: `Comanda ${pedido.numero}, ${qr.nombre}` });
     await expect(comanda).toBeVisible({ timeout: 5_000 });
-    await expect(comanda.getByText('Capuchino', { exact: true })).toBeVisible();
+    await expect(comanda.getByText(PRODUCTO_DE_COCINA, { exact: true })).toBeVisible();
     await comanda.getByRole('button', { name: /Marcar lista la comanda/ }).click();
     await page.getByRole('button', { name: /^Despacho \(/ }).click();
     const despacho = page.getByRole('dialog', { name: 'Despacho' });
@@ -93,11 +95,11 @@ test('Comanda perdida visible en 30 s', async ({ page, request }) => {
   const qr = await mesa(request);
   const carta = await request.get(`${API}/carta`);
   const { secciones } = (await carta.json()) as CartaPublica;
-  const capuchino = secciones
+  const producto = secciones
     .flatMap(({ productos }) => productos)
-    .find(({ nombre }) => nombre === 'Capuchino');
-  const tamano = capuchino?.tamanos[0];
-  if (!capuchino || !tamano) throw new Error('Falta el Capuchino de la semilla.');
+    .find(({ nombre }) => nombre === PRODUCTO_DE_COCINA);
+  const tamano = producto?.tamanos[0];
+  if (!producto || !tamano) throw new Error(`Falta ${PRODUCTO_DE_COCINA} en la semilla.`);
   await page.routeWebSocket('**/socket.io/**', (ws) => ws.close());
   await page.route('**/socket.io/**', (ruta) => ruta.abort());
   const primeraLectura = page.waitForResponse((res) => res.url() === `${API}/cocina` && res.ok());
@@ -107,9 +109,11 @@ test('Comanda perdida visible en 30 s', async ({ page, request }) => {
   const confirmacion = await request.post(`${API}/pedidos`, {
     headers: { Authorization: `Bearer ${qr.token}`, 'Idempotency-Key': randomUUID() },
     data: {
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
       lineas: [
         {
-          productoId: capuchino.id,
+          productoId: producto.id,
           tamanoId: tamano.id,
           cantidad: 1,
           saborIds: [],

@@ -1,5 +1,5 @@
 import { botonMarca, botonSimple } from '@/componentes/personal/estilos';
-import { IconoCaja } from '@/componentes/ui/iconos';
+import { IconoBolsa, IconoCaja } from '@/componentes/ui/iconos';
 import type { CuentaPorCobrar } from '@/lib/api-de-caja';
 import { soles } from '@/lib/montos';
 import type { Correccion } from './editar-cuenta';
@@ -48,7 +48,22 @@ export function DetalleDeCuenta({
             className="rounded-[1.35rem] border border-linea bg-superficie px-4 py-4 shadow-suave sm:px-5"
           >
             <header className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-2xl leading-tight">Pedido N.º {pedido.numero}</h3>
+              <div className="min-w-0">
+                <h3 className="font-display text-2xl leading-tight">Pedido N.º {pedido.numero}</h3>
+                {(pedido.cliente.nombre || pedido.consumo === 'llevar') && (
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-apoyo">
+                    {pedido.cliente.nombre && (
+                      <span className="font-semibold text-tinta">{pedido.cliente.nombre}</span>
+                    )}
+                    {pedido.consumo === 'llevar' && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-acento/15 px-2.5 py-0.5 text-nota font-bold text-tinta">
+                        <IconoBolsa className="size-3.5" />
+                        Para llevar
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
               <p className="rounded-full bg-fondo px-3 py-1 text-nota font-bold text-marca-texto">
                 {ESTADO[pedido.estado]}
               </p>

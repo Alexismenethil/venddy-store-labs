@@ -44,12 +44,15 @@ export function CajaDelNegocio({
   nombre,
   persona,
   navegacion,
+  incrustada = false,
 }: {
   nombre: string;
   persona: string;
   navegacion?: ReactNode;
+  incrustada?: boolean;
 }) {
   const { salir, subdominio } = useSesionDelPersonal();
+  const Marco = incrustada ? 'div' : 'main';
   const { datos, aviso, leer, reflejarTurno } = useCaja();
   const [mesaId, seleccionarMesa] = useState<string | null>(null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
@@ -212,7 +215,9 @@ export function CajaDelNegocio({
   }
 
   return (
-    <main className="caja-marco flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+    <Marco
+      className={`caja-marco flex flex-col lg:overflow-hidden ${incrustada ? 'min-h-full lg:h-full' : 'min-h-dvh lg:h-dvh'}`}
+    >
       <BarraDelTurno
         nombre={nombre}
         persona={persona}
@@ -220,9 +225,13 @@ export function CajaDelNegocio({
         alMovimiento={() => abrir({ tipo: 'movimiento' })}
         alCierre={() => abrir({ tipo: 'cierre' })}
         alHistorial={historial}
-        alSalir={() => {
-          void salir().catch((e) => setProblema(mensajeDelPersonal(e)));
-        }}
+        alSalir={
+          incrustada
+            ? undefined
+            : () => {
+                void salir().catch((e) => setProblema(mensajeDelPersonal(e)));
+              }
+        }
       />
       {navegacion && (
         <div className="shrink-0 border-b border-linea bg-superficie px-4 sm:px-8">
@@ -292,6 +301,6 @@ export function CajaDelNegocio({
           {dialogo.contenido}
         </HojaDelPersonal>
       )}
-    </main>
+    </Marco>
   );
 }

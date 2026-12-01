@@ -20,6 +20,10 @@ const esquema = z
     SECRETO_DE_SEGUIMIENTO: z.string().min(32).optional(),
     PEDIDOS_POR_MINUTO_POR_MESA: z.coerce.number().int().positive().default(10),
     PLAZO_CIERRE_MS: z.coerce.number().int().positive().default(10_000),
+    GOOGLE_CLIENT_ID: z
+      .string()
+      .regex(/^[\w.-]+\.apps\.googleusercontent\.com$/)
+      .optional(),
   })
   .refine(
     (valores) => valores.NODE_ENV !== 'production' || valores.SECRETO_DE_SEGUIMIENTO !== undefined,
@@ -45,6 +49,8 @@ export interface Configuracion {
   plazoCierreMs: number;
   secretoDeSeguimiento: string;
   pedidosPorMinutoPorMesa: number;
+  googleClientId?: string;
+  cuentasLocales: boolean;
 }
 
 export class ConfiguracionInvalida extends Error {
@@ -74,5 +80,7 @@ export function leerConfiguracion(variables: NodeJS.ProcessEnv): Configuracion {
     plazoCierreMs: valores.PLAZO_CIERRE_MS,
     secretoDeSeguimiento: valores.SECRETO_DE_SEGUIMIENTO ?? SECRETO_LOCAL,
     pedidosPorMinutoPorMesa: valores.PEDIDOS_POR_MINUTO_POR_MESA,
+    googleClientId: valores.GOOGLE_CLIENT_ID,
+    cuentasLocales: !valores.GOOGLE_CLIENT_ID && valores.NODE_ENV !== 'production',
   };
 }

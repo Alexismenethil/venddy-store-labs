@@ -8,12 +8,13 @@ export const tiposDeOperacion = [
   'ajustar-stock',
   'configurar-catalogo-y-personal',
   'consultar-reportes',
+  'consultar-clientes',
 ] as const;
 export type Operacion = (typeof tiposDeOperacion)[number];
 
 const permisos: Record<Rol, readonly Operacion[]> = {
   administrador: tiposDeOperacion,
-  caja: ['cobrar-y-anular', 'turno-y-arqueo'],
+  caja: ['cobrar-y-anular', 'turno-y-arqueo', 'cambiar-preparacion'],
   preparacion: ['cambiar-preparacion'],
 };
 export const intentosPermitidos = 5;

@@ -10,7 +10,7 @@ interface Props {
   alMovimiento: () => void;
   alCierre: () => void;
   alHistorial: () => void;
-  alSalir: () => void;
+  alSalir?: () => void;
 }
 
 const boton =
@@ -70,9 +70,11 @@ export function BarraDelTurno({
             </button>
           )}
           <span className="ml-auto text-nota font-semibold xl:ml-1">{persona}</span>
-          <button type="button" onClick={alSalir} className={boton}>
-            Cerrar sesión
-          </button>
+          {alSalir && (
+            <button type="button" onClick={alSalir} className={boton}>
+              Cerrar sesión
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -153,8 +153,8 @@ export async function sembrarNegocio(
     ),
   });
 
-  await sembrarPersonal(transaccion, negocioId, id, negocio.subdominio);
-  await sembrarEstaciones(transaccion, negocioId, negocio.subdominio, id);
+  await sembrarPersonal(transaccion, negocioId, id);
+  await sembrarEstaciones(transaccion, negocioId, negocio, id);
   await transaccion.mesa.createMany({
     data: (MESAS_DE_DEMOSTRACION[negocio.subdominio] ?? []).map(({ numero, token }) => ({
       id: id(`mesa:${numero}`),

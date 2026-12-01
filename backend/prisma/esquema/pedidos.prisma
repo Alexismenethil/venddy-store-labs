@@ -1,3 +1,10 @@
+enum Consumo {
+  mesa
+  llevar
+
+  @@map("consumo")
+}
+
 enum EstadoDePedido {
   recibido
   en_preparacion
@@ -32,6 +39,10 @@ model Pedido {
   estado        EstadoDePedido @default(recibido)
   totalCentimos BigInt         @map("total_centimos")
   recibidoEn    DateTime       @default(now()) @map("recibido_en") @db.Timestamptz(3)
+  clienteNombre String         @default("") @map("cliente_nombre") @db.VarChar(40)
+  consumo       Consumo        @default(mesa)
+  clienteId     String?        @map("cliente_id") @db.Uuid
+  cliente       Cliente?       @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: NoAction)
 
   cobroId           String?   @map("cobro_id") @db.Uuid
   cobradoEn         DateTime? @map("cobrado_en") @db.Timestamptz(3)

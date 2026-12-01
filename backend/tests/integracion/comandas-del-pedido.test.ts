@@ -53,7 +53,7 @@ function registrar(lineas = [negocio.lineaCopa, negocio.lineaTorta], clave = ran
     .post(`${negocio.ruta}/pedidos`)
     .set('Authorization', `Bearer ${negocio.mesa.token}`)
     .set('Idempotency-Key', clave)
-    .send({ lineas });
+    .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas });
 }
 
 async function comandas() {

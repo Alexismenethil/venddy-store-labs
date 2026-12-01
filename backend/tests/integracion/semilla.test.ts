@@ -1,13 +1,15 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
+import request from 'supertest';
 import { MESAS_DE_DEMOSTRACION } from '../../prisma/mesas-de-demostracion';
 import { idFijo, SUBDOMINIOS_DE_DEMOSTRACION, sembrar } from '../../prisma/semilla';
 import {
   type ClientePrisma,
   crearClientePrisma,
 } from '../../src/compartido/infraestructura/prisma';
+import { crearAppDePrueba } from '../ayuda/app-de-prueba';
 import { URL_PRUEBAS_PROPIETARIO } from '../ayuda/entorno-de-pruebas';
-import { crearNegocio, eliminarNegocios } from '../ayuda/negocios-de-prueba';
+import { crearNegocio, crearPoolAplicacion, eliminarNegocios } from '../ayuda/negocios-de-prueba';
 
 let pool: Pool;
 let prisma: ClientePrisma;
@@ -66,6 +68,46 @@ describe('Semilla de demostración', () => {
     );
     expect(rows).toEqual(expect.arrayContaining(esperados));
     expect(rows).toHaveLength(esperados.length);
+  });
+
+  test('Bebidas solo en la barra', async () => {
+    await sembrar(prisma);
+    const aplicacion = crearPoolAplicacion();
+    const app = crearAppDePrueba({ prisma: crearClientePrisma(aplicacion) });
+    const linea = (subdominio: string, producto: string) => ({
+      productoId: idFijo(`${subdominio}:producto:${producto}`),
+      tamanoId: idFijo(`${subdominio}:tamano:${producto}:0`),
+      cantidad: 1,
+      saborIds: [],
+      toppingIds: [],
+      nota: '',
+    });
+    try {
+      for (const [subdominio, comida, bebida] of [
+        ['dulce-portal', 'crepe-de-fresa', 'jugo-de-mango'],
+        ['cafe-alameda', 'red-velvet', 'capuchino'],
+      ] as const) {
+        const respuesta = await request(app)
+          .post(`/api/v1/negocios/${subdominio}/pedidos`)
+          .set('Authorization', `Bearer ${MESAS_DE_DEMOSTRACION[subdominio]?.[0]?.token}`)
+          .set('Idempotency-Key', randomUUID())
+          .send({
+            cliente: { nombre: 'Valeria' },
+            consumo: 'mesa',
+            lineas: [linea(subdominio, comida), linea(subdominio, bebida)],
+          });
+        expect(respuesta.status).toBe(201);
+        const { rows } = await pool.query<{ producto: string; estacion: string }>(
+          `select l.producto, e.nombre as estacion from lineas_de_pedido l
+           join estaciones e on e.negocio_id = l.negocio_id and e.id = l.estacion_id
+           where l.pedido_id = $1 order by l.indice`,
+          [respuesta.body.id],
+        );
+        expect(rows.map(({ estacion }) => estacion)).toEqual(['Cocina', 'Barra']);
+      }
+    } finally {
+      await aplicacion.end();
+    }
   });
 
   test('rechaza un subdominio que ya pertenece a otro negocio', async () => {

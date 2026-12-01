@@ -15,7 +15,7 @@ interface Props {
   alternarSonido: () => void;
   aperturaDespacho: () => void;
   despachadas: number;
-  salir: () => void;
+  salir?: () => void;
 }
 
 const ESTADOS = {
@@ -87,13 +87,15 @@ export function BarraDeCocina({
               </span>
             )}
           </button>
-          <button
-            className="cocina-accion inline-grid px-2.5 text-nota font-semibold sm:px-4 sm:text-apoyo"
-            type="button"
-            onClick={salir}
-          >
-            Cerrar sesión
-          </button>
+          {salir && (
+            <button
+              className="cocina-accion inline-grid px-2.5 text-nota font-semibold sm:px-4 sm:text-apoyo"
+              type="button"
+              onClick={salir}
+            >
+              Cerrar sesión
+            </button>
+          )}
         </div>
         <div className="col-span-2 flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-current/20 pt-2">
           <span className="flex items-center gap-2 text-apoyo font-semibold" role="status">

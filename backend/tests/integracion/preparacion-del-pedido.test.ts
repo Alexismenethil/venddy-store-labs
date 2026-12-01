@@ -35,10 +35,38 @@ test('Administrador con todas las estaciones', async () => {
   expect((await tablero(await local.token())).body.comandas).toHaveLength(2);
 });
 
-test('Caja sin tablero', async () => {
+test('Caja con todas las estaciones', async () => {
+  await local.pedido();
   const res = await tablero(await local.token(local.luis));
-  expect(res.status).toBe(403);
-  expect(res.body.codigo).toBe('permiso-denegado');
+  expect(res.status).toBe(200);
+  expect(res.body.estaciones.map(({ nombre }: { nombre: string }) => nombre)).toEqual([
+    'Cocina',
+    'Barra',
+  ]);
+  expect(res.body.comandas).toHaveLength(2);
+});
+
+test('Caja marca una comanda lista', async () => {
+  const pedido = await local.pedido();
+  const luis = await local.token(local.luis);
+  expect((await tablero(luis)).body.comandas).toHaveLength(2);
+  const res = await cambiar(pedido.barra, 'lista', luis);
+  expect(res.status).toBe(200);
+  expect(res.body).toMatchObject({ id: pedido.barra, estado: 'lista' });
+});
+
+test('Comanda con nombre y consumo', async () => {
+  const res = await local
+    .autorizar('post', '/pedidos', local.mesa.token)
+    .set('Idempotency-Key', crypto.randomUUID())
+    .send({
+      cliente: { nombre: '  Valeria  ' },
+      consumo: 'llevar',
+      lineas: [{ ...local.lineaCopa, toppingIds: [] }],
+    });
+  expect(res.status).toBe(201);
+  const [comanda] = (await tablero()).body.comandas;
+  expect(comanda).toMatchObject({ pedidoId: res.body.id, cliente: 'Valeria', consumo: 'llevar' });
 });
 
 test('Comanda vista pasa a preparación', async () => {

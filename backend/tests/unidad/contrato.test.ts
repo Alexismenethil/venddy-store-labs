@@ -71,6 +71,10 @@ describe('Contrato publicado', () => {
       '/api/v1/negocios/{subdominio}/inventario/{id}/movimientos',
       '/api/v1/negocios/{subdominio}/reportes/ventas',
       '/api/v1/negocios/{subdominio}/reportes/ventas.csv',
+      '/api/v1/negocios/{subdominio}/clientes/acceso',
+      '/api/v1/negocios/{subdominio}/clientes/sesion',
+      '/api/v1/negocios/{subdominio}/clientes/sesion/pedidos',
+      '/api/v1/negocios/{subdominio}/clientes',
     ]);
   });
 });

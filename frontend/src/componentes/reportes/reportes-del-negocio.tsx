@@ -12,6 +12,7 @@ import { Indicadores } from './indicadores';
 import { MediosDePago } from './medios-de-pago';
 import { Periodos } from './periodos';
 import { ProductosVendidos } from './productos-vendidos';
+import { TendenciaReciente } from './tendencia-reciente';
 import { type Eleccion, useReporte } from './use-reporte';
 import './reportes.css';
 
@@ -142,6 +143,7 @@ function SinVentas({ reporte, eleccion }: { reporte: ReporteDeVentas; eleccion: 
           </p>
         )}
       </div>
+      <TendenciaReciente />
       {reporte.turnos.length > 0 && <CajaDelPeriodo turnos={reporte.turnos} />}
     </>
   );

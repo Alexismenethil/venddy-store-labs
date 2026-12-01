@@ -3,7 +3,7 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 import type { CartaPublica } from '../src/lib/api';
 import type { CatalogoAdministrado } from '../src/lib/api-de-catalogo';
 import type { ExistenciaControlada } from '../src/lib/api-de-inventario';
-import { PERSONAL_DEMOSTRACION } from './ayuda/personal';
+import { ingresarComo, irA, PERSONAL_DEMOSTRACION } from './ayuda/personal';
 
 const API = `http://localhost:${process.env.PUERTO_API_PRUEBAS ?? '4000'}/api/v1/negocios/cafe-alameda`;
 const WEB = `http://cafe-alameda.localhost:${process.env.PUERTO_WEB_PRUEBAS ?? '3000'}`;
@@ -22,11 +22,9 @@ async function autenticar(request: APIRequestContext) {
 }
 
 async function abrirPanel(page: Page, vista: 'Carta' | 'Stock') {
-  const { nombre, pin } = PERSONAL_DEMOSTRACION.administracion;
   await page.goto(`${WEB}/personal`);
-  await page.getByRole('button', { name: nombre, exact: true }).click();
-  for (const digito of pin) await page.getByRole('button', { name: digito, exact: true }).click();
-  await page.getByRole('button', { name: vista, exact: true }).click();
+  await ingresarComo(page, PERSONAL_DEMOSTRACION.administracion);
+  await irA(page, vista);
   await expect(page.getByRole('heading', { name: vista, exact: true })).toBeVisible();
 }
 

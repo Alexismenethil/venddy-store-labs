@@ -3,7 +3,8 @@ export type TipoDeError =
   | 'conflicto'
   | 'regla-incumplida'
   | 'no-autenticado'
-  | 'prohibido';
+  | 'prohibido'
+  | 'no-disponible';
 
 export class ErrorDeDominio extends Error {
   override readonly name = 'ErrorDeDominio';

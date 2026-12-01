@@ -23,6 +23,26 @@ test('Cuentas por mesa', async () => {
   });
   expect(r.body.cuentas[1]).toMatchObject({ mesa: local.segundaMesa.nombre, totalCentimos: 1200 });
 });
+test('Cuenta con los nombres de sus pedidos', async () => {
+  await local.abrir();
+  for (const [nombre, consumo] of [
+    ['Valeria', 'llevar'],
+    ['Diego', 'mesa'],
+  ])
+    expect(
+      (
+        await local
+          .autorizar('post', '/pedidos', local.mesa.token)
+          .set('Idempotency-Key', crypto.randomUUID())
+          .send({ cliente: { nombre }, consumo, lineas: [local.lineaTorta] })
+      ).status,
+    ).toBe(201);
+  const r = await local.autorizar('get', '/caja/cuentas', local.tokens.luis);
+  expect(r.body.cuentas[0].pedidos).toMatchObject([
+    { cliente: { nombre: 'Valeria' }, consumo: 'llevar' },
+    { cliente: { nombre: 'Diego' }, consumo: 'mesa' },
+  ]);
+});
 test('Cobro en efectivo con vuelto', async () => {
   await local.abrir();
   const p = await local.pedidoTortas(2);

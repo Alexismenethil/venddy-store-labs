@@ -155,6 +155,8 @@ test('Tamaños conservados al editar', async () => {
     .autorizar('post', '/pedidos', local.mesa.token)
     .set('Idempotency-Key', randomUUID())
     .send({
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
       lineas: [{ ...local.lineaTorta, productoId: original.id, tamanoId: res.body.tamanos[0].id }],
     });
   expect(pedido.status).toBe(201);
@@ -224,6 +226,8 @@ test('Producto eliminado sin stock', async () => {
     .autorizar('post', '/pedidos', local.mesa.token)
     .set('Idempotency-Key', randomUUID())
     .send({
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
       lineas: [{ ...local.lineaTorta, productoId: original.id, tamanoId: original.tamanos[0].id }],
     });
   expect(pedido.status).toBe(201);

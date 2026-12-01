@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { inicial } from '@/componentes/carta/foto-de-producto';
-import { IconoCheck, IconoMesa } from '@/componentes/ui/iconos';
+import { IconoBolsa, IconoCheck, IconoMesa } from '@/componentes/ui/iconos';
 import type { ComandaDeCocina } from '@/lib/api';
 import { esperaDeComanda, horaDeCocina } from './estado-del-tablero';
 
@@ -22,7 +22,7 @@ export function Comanda({ comanda, nombre, estacion, ahora, nueva, saliendo, alL
       className="cocina-comanda"
       data-nueva={nueva}
       data-saliendo={saliendo}
-      aria-label={`Comanda ${comanda.numero}, ${comanda.mesa}`}
+      aria-label={`Comanda ${comanda.numero}, ${comanda.mesa}${comanda.cliente ? `, ${comanda.cliente}` : ''}`}
     >
       <header className="px-5 pb-4 pt-5 sm:px-6">
         <div className="flex items-center justify-between gap-2 text-tinta-suave">
@@ -45,10 +45,23 @@ export function Comanda({ comanda, nombre, estacion, ahora, nueva, saliendo, alL
             {espera} min
           </span>
         </div>
+        {comanda.cliente && (
+          <p className="mb-3 truncate font-display text-tema leading-tight text-tinta">
+            {comanda.cliente}
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-marca px-2.5 py-1.5 text-apoyo font-bold text-sobre-marca">
-            <IconoMesa className="size-4" />
-            {comanda.mesa}
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-marca px-2.5 py-1.5 text-apoyo font-bold text-sobre-marca">
+              <IconoMesa className="size-4" />
+              {comanda.mesa}
+            </span>
+            {comanda.consumo === 'llevar' && (
+              <span className="cocina-llevar inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-apoyo font-bold">
+                <IconoBolsa className="size-4" />
+                Para llevar
+              </span>
+            )}
           </span>
           {estacion && <span className="rotulo text-tinta-suave">{estacion}</span>}
         </div>

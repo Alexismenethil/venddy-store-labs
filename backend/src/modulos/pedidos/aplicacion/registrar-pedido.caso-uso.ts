@@ -4,10 +4,17 @@ import { ErrorDeDominio } from '../../../compartido/dominio/errores';
 import type { ConsultaDeOferta } from '../../catalogo';
 import type { ReservaDeExistencias } from '../../inventario';
 import { mesaNoValida } from '../dominio/mesa';
-import { type LineaSolicitada, Pedido, PedidoRechazado } from '../dominio/pedido';
+import {
+  type Consumo,
+  type LineaSolicitada,
+  nombreDelCliente,
+  Pedido,
+  PedidoRechazado,
+} from '../dominio/pedido';
 import type {
   BuscadorDeNegocio,
   FirmaDeSeguimiento,
+  IdentificacionDeClientes,
   NotificadorDePedidos,
   RepositorioDeMesas,
   RepositorioDePedidos,
@@ -26,6 +33,7 @@ interface Dependencias {
   resumidor: Resumidor;
   firma: FirmaDeSeguimiento;
   notificador: NotificadorDePedidos;
+  clientes?: IdentificacionDeClientes;
   registrarFalloDeAviso: (pedidoId: string) => void;
 }
 
@@ -34,12 +42,16 @@ export interface SolicitudDeRegistro {
   resumenDeMesa: string;
   clave: string;
   lineas: LineaSolicitada[];
+  cliente: { nombre: string };
+  consumo: Consumo;
+  sesionDeCliente?: string;
 }
 
 export class RegistrarPedidoCasoUso {
   constructor(private readonly dependencias: Dependencias) {}
 
-  async ejecutar({ subdominio, resumenDeMesa, clave, lineas }: SolicitudDeRegistro) {
+  async ejecutar(solicitud: SolicitudDeRegistro) {
+    const { subdominio, resumenDeMesa, clave, lineas, consumo, sesionDeCliente } = solicitud;
     const {
       negocios,
       trabajo,
@@ -55,12 +67,17 @@ export class RegistrarPedidoCasoUso {
     } = this.dependencias;
     const negocio = await negocios.ejecutar(subdominio);
     if (!negocio) throw negocioNoEncontrado();
+    const clienteId =
+      sesionDeCliente && this.dependencias.clientes
+        ? await this.dependencias.clientes.identificar(negocio.id, sesionDeCliente)
+        : null;
+    const cliente = { nombre: nombreDelCliente(solicitud.cliente.nombre), consumo, clienteId };
 
     const { nuevo, pedido, comandas } = await trabajo.ejecutar(negocio.id, async (tx) => {
       const mesa = await mesas.buscar(tx, resumenDeMesa);
       if (!mesa) throw mesaNoValida();
       const huella = resumidor.resumir(
-        JSON.stringify({ mesa: mesa.id, lineas: lineas.map(canonica) }),
+        JSON.stringify({ mesa: mesa.id, ...cliente, lineas: lineas.map(canonica) }),
       );
       const anterior = await pedidos.reclamar(tx, negocio.id, clave, huella);
       if (anterior) {
@@ -110,6 +127,7 @@ export class RegistrarPedidoCasoUso {
         mesa,
         preparado,
         ubicaciones,
+        cliente,
       );
       await existencias.registrar(
         tx,

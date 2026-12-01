@@ -14,13 +14,18 @@ import { AdministrarMesas } from './aplicacion/administrar-mesas.caso-uso';
 import { ConsultarPedidoCasoUso } from './aplicacion/consultar-pedido.caso-uso';
 import { CorregirPedido } from './aplicacion/corregir-pedido.caso-uso';
 import { OperarCocina } from './aplicacion/operar-cocina.caso-uso';
-import type { BuscadorDeNegocio, NotificadorDePedidos } from './aplicacion/puertos';
+import type {
+  BuscadorDeNegocio,
+  IdentificacionDeClientes,
+  NotificadorDePedidos,
+} from './aplicacion/puertos';
 import { RegistrarPedidoCasoUso } from './aplicacion/registrar-pedido.caso-uso';
 import { VerificarMesaCasoUso } from './aplicacion/verificar-mesa.caso-uso';
 import { ContratosDeCajaPrisma } from './infraestructura/contratos-de-caja.prisma';
 import { FirmaDeSeguimientoHmac } from './infraestructura/credenciales';
 import { NotificadorEnBitacora } from './infraestructura/notificador-en-bitacora';
 import { NotificadorSocketIo } from './infraestructura/notificador-socket-io';
+import { PedidosDeClientesPrisma } from './infraestructura/pedidos-de-clientes.prisma';
 import { ProductosVendidosPrisma } from './infraestructura/productos-vendidos.prisma';
 import { RepositorioDeComandasPrisma } from './infraestructura/repositorio-de-comandas.prisma';
 import { RepositorioDeCorreccionesPrisma } from './infraestructura/repositorio-de-correcciones.prisma';
@@ -50,6 +55,7 @@ interface Dependencias {
   notificador?: NotificadorDePedidos;
   canalDeTiempoReal?: CanalDeTiempoReal;
   proteccionDeMesas?: ProteccionDeMesas;
+  clientes?: IdentificacionDeClientes;
 }
 
 export function crearModuloPedidos(deps: Dependencias) {
@@ -86,6 +92,7 @@ export function crearModuloPedidos(deps: Dependencias) {
     resumidor,
     firma,
     notificador,
+    clientes: deps.clientes,
     registrarFalloDeAviso: avisarFallo,
   });
   const rutas = Router().use(
@@ -135,5 +142,6 @@ export function crearModuloPedidos(deps: Dependencias) {
     cuentasPorCobrar: contratosDeCaja,
     cierreDePedidos: contratosDeCaja,
     productosVendidos: new ProductosVendidosPrisma(),
+    pedidosDeClientes: new PedidosDeClientesPrisma(firma),
   };
 }

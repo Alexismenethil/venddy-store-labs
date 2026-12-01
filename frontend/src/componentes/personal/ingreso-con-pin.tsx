@@ -2,12 +2,16 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { inicial } from '@/componentes/carta/foto-de-producto';
+import { guardar, leerGuardado } from '@/componentes/pedido/almacenamiento';
 import { ErrorDeLaApi, listarAcceso, type PersonaParaIngreso } from '@/lib/api';
+import { unirClases } from '@/lib/clases';
 import { botonSimple, panel } from './estilos';
+import { SelectorDePersona } from './selector-de-persona';
 import { useSesionDelPersonal } from './sesion-del-personal';
 
 export function IngresoConPin({ nombre }: { nombre: string }) {
   const { subdominio, entrar } = useSesionDelPersonal();
+  const claveDeLaUltima = `venddy:personal:${subdominio}`;
   const [personas, setPersonas] = useState<PersonaParaIngreso[] | null>(null);
   const [persona, elegir] = useState<string | null>(null);
   const [digitos, setDigitos] = useState('');
@@ -21,7 +25,10 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
     let activo = true;
     listarAcceso(subdominio)
       .then((lista) => {
-        if (activo) setPersonas(lista);
+        if (!activo) return;
+        setPersonas(lista);
+        const ultima = leerGuardado<string | null>('localStorage', claveDeLaUltima, null);
+        if (lista.some(({ id }) => id === ultima)) elegir(ultima);
       })
       .catch(() => {
         if (activo) setAviso('No pudimos cargar el personal. Comprueba tu conexión.');
@@ -29,7 +36,7 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
     return () => {
       activo = false;
     };
-  }, [subdominio, reintento]);
+  }, [subdominio, reintento, claveDeLaUltima]);
 
   async function pulsar(tecla: string) {
     if (!persona || enviando.current) return;
@@ -49,6 +56,7 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
     enviando.current = true;
     setOcupado(true);
     try {
+      guardar('localStorage', claveDeLaUltima, persona);
       await entrar(persona, pin);
     } catch (error) {
       setDigitos('');
@@ -67,6 +75,7 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
 
   const alTeclado = useEffectEvent((evento: KeyboardEvent) => {
     if (!persona || evento.altKey || evento.ctrlKey || evento.metaKey || evento.repeat) return;
+    if (evento.target instanceof HTMLInputElement) return;
     const tecla = evento.key;
     if (!/^\d$/.test(tecla) && tecla !== 'Backspace' && tecla !== 'Escape') return;
     evento.preventDefault();
@@ -109,51 +118,46 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
           Ingreso del personal
         </h2>
         <p className="mt-2 text-apoyo text-tinta-suave">
-          Selecciona tu nombre y marca tu PIN de seis dígitos.
+          Elige tu nombre y marca tu PIN de seis dígitos.
         </p>
-        <fieldset className="mt-5">
-          <legend className="rotulo mb-2 text-marca-texto">Personal</legend>
-          <div className="flex flex-wrap gap-2">
-            {personas?.map(({ id, nombre }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={persona === id}
-                disabled={ocupado}
-                onClick={() => {
-                  elegir(id);
-                  setDigitos('');
-                  setAviso('');
-                }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-linea bg-fondo px-3 py-1 text-apoyo font-semibold aria-pressed:border-marca aria-pressed:bg-marca aria-pressed:text-sobre-marca"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-6 place-items-center rounded-full border border-current font-display"
-                >
-                  {inicial(nombre)}
-                </span>
-                {nombre}
-              </button>
-            ))}
-          </div>
+        <div className="mt-6">
+          {personas && personas.length > 0 && (
+            <SelectorDePersona
+              personas={personas}
+              elegida={persona}
+              deshabilitado={ocupado}
+              alElegir={(id) => {
+                elegir(id);
+                setDigitos('');
+                setAviso('');
+              }}
+            />
+          )}
           {!personas && !aviso && (
-            <p role="status" className="text-apoyo text-tinta-suave">
+            <p
+              role="status"
+              className="h-16 animate-pulse rounded-[1.25rem] bg-tinta/5 px-4 py-5 text-apoyo text-tinta-suave"
+            >
               Cargando personal…
             </p>
           )}
           {personas?.length === 0 && (
             <p className="text-apoyo text-tinta-suave">Por ahora no hay personal activo.</p>
           )}
-        </fieldset>
+        </div>
 
-        <div role="status" className="mt-5 text-center">
+        <div role="status" className="mt-7 text-center">
           <span className="sr-only">{digitos.length} de 6 dígitos</span>
-          <span aria-hidden="true" className="flex justify-center gap-3">
+          <span aria-hidden="true" className="flex justify-center gap-3.5">
             {[0, 1, 2, 3, 4, 5].map((indice) => (
               <span
                 key={indice}
-                className={`size-3 rounded-full border ${indice < digitos.length ? 'border-marca bg-marca' : 'border-tinta-suave bg-fondo'}`}
+                className={unirClases(
+                  'size-3.5 rounded-full border-2 transition-[background-color,border-color,scale] duration-200 ease-liquido',
+                  indice < digitos.length
+                    ? 'scale-110 border-marca bg-marca'
+                    : 'border-linea bg-superficie',
+                )}
               />
             ))}
           </span>
@@ -172,7 +176,12 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
               onClick={() => {
                 void pulsar(tecla);
               }}
-              className={`grid size-16 place-items-center rounded-2xl border border-linea bg-fondo text-tinta transition-colors hover:border-marca hover:text-marca-texto disabled:opacity-45 ${/^\d$/.test(tecla) ? 'font-display text-3xl tabular-nums' : 'text-nota font-semibold'}`}
+              className={unirClases(
+                'grid h-15 w-[4.75rem] place-items-center rounded-[1.15rem] text-tinta transition-[background-color,scale,box-shadow] duration-200 ease-liquido active:scale-95 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-acento sm:h-16 sm:w-20',
+                /^\d$/.test(tecla)
+                  ? 'bg-fondo font-display text-3xl tabular-nums shadow-suave ring-1 ring-linea hover:bg-superficie hover:shadow-media'
+                  : 'text-nota font-semibold text-tinta-suave hover:bg-tinta/5',
+              )}
             >
               {tecla}
             </button>

@@ -32,6 +32,7 @@ backend/src/
     ├── pedidos/       Mesa, pedido por QR, seguimiento, cocina por estaciones y correcciones
     ├── caja/          Turno, cobro, nota de venta y arqueo
     ├── reportes/      Ventas del período, comparación y CSV
+    ├── fidelidad/     Cuentas de cliente con Google, historial y clientes del negocio
     └── administracion/  Personal, PIN, sesiones, permisos y mesas
 ```
 
@@ -195,3 +196,23 @@ Las fotos publicadas se sirven como archivos estáticos desde `/fotos/negocios/{
 | GET | `/reportes/ventas.csv?desde&hasta` | Consultar reportes | 200, 400, 401, 403, 422 |
 
 Las dos rutas responden con `Cache-Control: no-store`. El CSV llega como `attachment; filename=ventas-<subdominio>-<desde>-<hasta>.csv`.
+
+## Fidelidad: cuentas de cliente
+
+`backend/src/modulos/fidelidad/` guarda a los clientes de cada negocio en `clientes` y sus sesiones en `sesiones_de_cliente`, ambas con RLS forzado. Una misma cuenta de Google crea un cliente distinto en cada negocio.
+
+- **Identidad:** el puerto `VerificadorDeIdentidad` tiene dos adaptadores. `VerificadorDeGoogle` comprueba la firma RS256 con las llaves de Google, el emisor, la audiencia (`GOOGLE_CLIENT_ID`), la vigencia y el correo verificado. `VerificadorLocal` acepta cuentas de prueba `@*.test` solo fuera de producción y sin `GOOGLE_CLIENT_ID`.
+- **Sesión:** token opaco de 30 días, guardado como resumen SHA-256 y revocable.
+- **Pedidos:** el pedido exige nombre y consumo (`mesa` o `llevar`). Con `Sesion-De-Cliente` vigente queda en la cuenta del cliente. Pedidos lee el historial y los indicadores por el contrato `PedidosDeClientes`, y recibe de `app.ts` el puerto `IdentificacionDeClientes`.
+- **Frecuente:** tres pedidos no anulados en los últimos 30 días.
+
+| Método | Ruta | Permiso | Respuestas específicas |
+|---|---|---|---|
+| GET | `/clientes/acceso` | Público | 200, 404 |
+| POST | `/clientes/sesion` | Público | 201, 400, 401, 404, 429, 503 |
+| GET | `/clientes/sesion` | Sesión de cliente | 200, 401, 404 |
+| DELETE | `/clientes/sesion` | Sesión de cliente | 204, 401, 404 |
+| GET | `/clientes/sesion/pedidos` | Sesión de cliente | 200, 401, 404 |
+| GET | `/clientes?buscar` | Consultar clientes | 200, 400, 401, 403 |
+
+Todas responden con `Cache-Control: no-store`. Google Identity no acepta orígenes con comodín: cada subdominio con cuentas de Google debe registrarse como origen autorizado del cliente OAuth.

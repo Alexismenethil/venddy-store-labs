@@ -9,7 +9,7 @@ info:
     Los errores siguen Problem Details (RFC 9457) e incluyen `idSolicitud`, el mismo valor
     de la cabecera `x-request-id`.
 servers:
-  - url: http://localhost:4000
+  - url: /
     description: Desarrollo local
 tags:
   - name: Salud
@@ -32,6 +32,8 @@ tags:
     description: Control, ajustes e historial de existencias.
   - name: Reportes
     description: Ventas cobradas por rango de fechas, con su comparación y exportación.
+  - name: Clientes
+    description: Cuentas opcionales del comensal con Google Identity y clientes del negocio.
 
 paths:
   /salud/en-vivo:
@@ -220,6 +222,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: Sesion-De-Cliente
+          in: header
+          required: false
+          description: Token de la cuenta del cliente; si no es válido, el pedido se registra sin cuenta.
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -2655,12 +2663,161 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/clientes/acceso:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Clientes]
+      operationId: consultarAccesoDeClientes
+      summary: Saber cómo entra el comensal a su cuenta
+      responses:
+        "200":
+          description: Proveedor de identidad del negocio.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccesoDeClientes"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/clientes/sesion:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags: [Clientes]
+      operationId: ingresarCliente
+      summary: Entrar con la credencial de Google Identity o una cuenta de prueba local
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeSesionDeCliente"
+      responses:
+        "201":
+          description: Sesión creada por 30 días.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesionDeClienteIniciada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/CredencialNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/CuentasNoDisponibles"
+    get:
+      tags: [Clientes]
+      operationId: consultarSesionDeCliente
+      summary: Consultar la cuenta de la sesión
+      security: [{ sesionDeCliente: [] }]
+      responses:
+        "200":
+          description: Cliente de la sesión vigente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesionDeCliente"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    delete:
+      tags: [Clientes]
+      operationId: cerrarSesionDeCliente
+      summary: Cerrar la sesión del cliente
+      security: [{ sesionDeCliente: [] }]
+      responses:
+        "204":
+          description: Sesión revocada.
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/clientes/sesion/pedidos:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Clientes]
+      operationId: consultarPedidosDelCliente
+      summary: Ver los últimos 20 pedidos del cliente en el negocio
+      security: [{ sesionDeCliente: [] }]
+      responses:
+        "200":
+          description: Pedidos del más reciente al más antiguo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidosDelCliente"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/negocios/{subdominio}/clientes:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags: [Clientes]
+      operationId: listarClientesDelNegocio
+      summary: Listar los clientes con cuenta, sus pedidos y su gasto
+      security: [{ sesionDePersonal: [] }]
+      parameters:
+        - name: buscar
+          in: query
+          required: false
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200":
+          description: Resumen y clientes ordenados por pedidos recientes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientesDelNegocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
     sesionDePersonal:
       type: http
       scheme: bearer
       description: Token revocable del personal del negocio.
+    sesionDeCliente:
+      type: http
+      scheme: bearer
+      description: Token revocable de la cuenta del cliente en el negocio.
     tokenDeMesa:
       type: http
       scheme: bearer
@@ -3111,6 +3268,8 @@ components:
         - estacionId
         - numero
         - mesa
+        - cliente
+        - consumo
         - estado
         - estadoPedido
         - creadaEn
@@ -3126,6 +3285,9 @@ components:
           type: integer
           minimum: 1
         mesa: *a3
+        cliente: { type: string, maxLength: 40 }
+        consumo:
+          $ref: "#/components/schemas/Consumo"
         estado: &a8
           type: string
           enum:
@@ -3425,8 +3587,20 @@ components:
     SolicitudDePedido:
       type: object
       additionalProperties: false
-      required: [lineas]
+      required: [cliente, consumo, lineas]
       properties:
+        cliente:
+          type: object
+          additionalProperties: false
+          required: [nombre]
+          properties:
+            nombre:
+              type: string
+              minLength: 2
+              maxLength: 40
+              pattern: "^\\s*\\S.*\\S\\s*$"
+        consumo:
+          $ref: "#/components/schemas/Consumo"
         lineas:
           type: array
           minItems: 1
@@ -3523,7 +3697,7 @@ components:
 
     PedidoDelComensal:
       type: object
-      required: [id, numero, estado, mesa, totalCentimos, recibidoEn, lineas]
+      required: [id, numero, estado, mesa, cliente, consumo, totalCentimos, recibidoEn, lineas]
       properties:
         id: { type: string, format: uuid }
         numero: { type: integer, minimum: 1 }
@@ -3531,6 +3705,13 @@ components:
           type: string
           enum: [recibido, en_preparacion, listo, entregado, anulado]
         mesa: { type: string }
+        cliente:
+          type: object
+          required: [nombre]
+          properties:
+            nombre: { type: string, maxLength: 40 }
+        consumo:
+          $ref: "#/components/schemas/Consumo"
         totalCentimos: { type: integer, minimum: 0 }
         recibidoEn: { type: string, format: date-time }
         lineas:
@@ -4679,6 +4860,142 @@ components:
       anyOf:
         - type: number
         - type: "null"
+    Consumo:
+      type: string
+      enum: [mesa, llevar]
+
+    AccesoDeClientes:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [proveedor, clienteId]
+          properties:
+            proveedor: { const: google }
+            clienteId: { type: string }
+        - type: object
+          additionalProperties: false
+          required: [proveedor]
+          properties:
+            proveedor:
+              type: [string, "null"]
+              enum: [local, null]
+
+    SolicitudDeSesionDeCliente:
+      type: object
+      additionalProperties: false
+      required: [credencial]
+      properties:
+        credencial: { type: string, minLength: 10, maxLength: 4096 }
+
+    ClienteDeLaCuenta:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, correo, foto]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string, maxLength: 80 }
+        correo: { type: string, maxLength: 254 }
+        foto: { type: [string, "null"] }
+
+    SesionDeCliente:
+      type: object
+      additionalProperties: false
+      required: [cliente, venceEn]
+      properties:
+        cliente:
+          $ref: "#/components/schemas/ClienteDeLaCuenta"
+        venceEn: { type: string, format: date-time }
+
+    SesionDeClienteIniciada:
+      type: object
+      additionalProperties: false
+      required: [token, cliente, venceEn]
+      properties:
+        token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        cliente:
+          $ref: "#/components/schemas/ClienteDeLaCuenta"
+        venceEn: { type: string, format: date-time }
+
+    PedidosDelCliente:
+      type: object
+      additionalProperties: false
+      required: [pedidos]
+      properties:
+        pedidos:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              [id, numero, estado, consumo, mesa, recibidoEn, totalCentimos, lineas, seguimiento]
+            properties:
+              id: { type: string, format: uuid }
+              numero: { type: integer, minimum: 1 }
+              estado:
+                type: string
+                enum: [recibido, en_preparacion, listo, entregado, anulado]
+              consumo:
+                $ref: "#/components/schemas/Consumo"
+              mesa: { type: string }
+              recibidoEn: { type: string, format: date-time }
+              totalCentimos: { type: integer, minimum: 0 }
+              lineas:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [producto, tamano, cantidad]
+                  properties:
+                    producto: { type: string }
+                    tamano: { type: string }
+                    cantidad: { type: integer, minimum: 1 }
+              seguimiento: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+
+    ClientesDelNegocio:
+      type: object
+      additionalProperties: false
+      required: [resumen, clientes]
+      properties:
+        resumen:
+          type: object
+          additionalProperties: false
+          required: [total, nuevos, frecuentes]
+          properties:
+            total: { type: integer, minimum: 0 }
+            nuevos: { type: integer, minimum: 0 }
+            frecuentes: { type: integer, minimum: 0 }
+        clientes:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - nombre
+              - correo
+              - foto
+              - registradoEn
+              - ultimoIngresoEn
+              - pedidos
+              - pedidosRecientes
+              - gastoCentimos
+              - ultimoPedidoEn
+              - frecuente
+            properties:
+              id: { type: string, format: uuid }
+              nombre: { type: string }
+              correo: { type: string }
+              foto: { type: [string, "null"] }
+              registradoEn: { type: string, format: date-time }
+              ultimoIngresoEn: { type: string, format: date-time }
+              pedidos: { type: integer, minimum: 0 }
+              pedidosRecientes: { type: integer, minimum: 0 }
+              gastoCentimos: { type: integer, minimum: 0 }
+              ultimoPedidoEn: { type: [string, "null"], format: date-time }
+              frecuente: { type: boolean }
+
     ReporteDeVentas:
       type: object
       additionalProperties: false
@@ -4925,6 +5242,18 @@ components:
 
     SolicitudInvalida:
       description: La solicitud no cumple el contrato.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    CredencialNoValida:
+      description: Credencial de identidad rechazada (credencial-no-valida).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    CuentasNoDisponibles:
+      description: Las cuentas de cliente no están configuradas (cuentas-no-disponibles).
       content:
         application/problem+json:
           schema:

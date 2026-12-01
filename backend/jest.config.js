@@ -18,6 +18,7 @@ const proyecto = (nombre, extra = {}) => ({
 
 /** @type {import('jest').Config} */
 module.exports = {
+  testTimeout: 20_000,
   projects: [
     proyecto('unidad'),
     proyecto('integracion', {

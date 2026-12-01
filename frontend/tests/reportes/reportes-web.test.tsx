@@ -148,20 +148,26 @@ test('Faltante de caja resaltado', async () => {
 
 test('Reporte sin ventas', async () => {
   jest.mocked(consultarReporte).mockImplementation(async (_s, _t, periodo) =>
-    reporteDePrueba(periodo, {
-      resumen: { ventasCentimos: 0, comprobantes: 0, ticketPromedioCentimos: 0, unidades: 0 },
-      porHora: Array.from({ length: 24 }, (_, hora) => ({
-        hora,
-        ventasCentimos: 0,
-        comprobantes: 0,
-      })),
-      mediosDePago: [],
-      productos: [],
-    }),
+    periodo.desde === periodo.hasta
+      ? reporteDePrueba(periodo, {
+          resumen: { ventasCentimos: 0, comprobantes: 0, ticketPromedioCentimos: 0, unidades: 0 },
+          porHora: Array.from({ length: 24 }, (_, hora) => ({
+            hora,
+            ventasCentimos: 0,
+            comprobantes: 0,
+          })),
+          mediosDePago: [],
+          productos: [],
+        })
+      : reporteDePrueba(periodo),
   );
   render(<ReportesDelNegocio nombre="Café Alameda" />);
   expect(await screen.findByRole('heading', { name: 'Todavía no hay ventas hoy' })).toBeVisible();
-  expect(screen.queryByRole('img', { name: /^Ventas por/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /^Ventas por hora/ })).not.toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Últimos 14 días' })).toBeVisible();
+  expect(screen.getByRole('img', { name: /^Ventas por día/ })).toBeInTheDocument();
+  const [, tendencia] = jest.mocked(consultarReporte).mock.calls.map(([, , periodo]) => periodo);
+  expect(tendencia?.desde).toBe(moverDias(fechaDeHoy(), -13));
   expect(screen.getByRole('button', { name: /Descargar CSV/ })).toBeDisabled();
 });
 

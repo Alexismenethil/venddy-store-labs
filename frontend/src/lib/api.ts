@@ -25,6 +25,7 @@ export type SolicitudDePedido = Esquemas['SolicitudDePedido'];
 export type LineaSolicitada = Esquemas['LineaSolicitada'];
 export type LineaRechazada = Esquemas['LineaRechazada'];
 export type PedidoDelComensal = Esquemas['PedidoDelComensal'];
+export type Consumo = Esquemas['Consumo'];
 export type ConfirmacionDePedido = Esquemas['ConfirmacionDePedido'];
 export type MesaDelComensal = Esquemas['MesaDelComensal'];
 
@@ -74,6 +75,7 @@ export function registrarPedido(
   token: string,
   clave: string,
   cuerpo: SolicitudDePedido,
+  sesionDeCliente?: string,
 ): Promise<ConfirmacionDePedido> {
   return solicitar(
     `${rutaDeNegocio(subdominio)}/pedidos`,
@@ -83,6 +85,7 @@ export function registrarPedido(
         Authorization: `Bearer ${token}`,
         'Idempotency-Key': clave,
         'content-type': 'application/json',
+        ...(sesionDeCliente ? { 'Sesion-De-Cliente': sesionDeCliente } : {}),
       },
       body: JSON.stringify(cuerpo),
     },

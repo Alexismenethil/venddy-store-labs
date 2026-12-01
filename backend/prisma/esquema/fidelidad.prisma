@@ -1,0 +1,41 @@
+enum ProveedorDeIdentidad {
+  google
+  local
+
+  @@map("proveedor_de_identidad")
+}
+
+model Cliente {
+  id              String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId       String               @map("negocio_id") @db.Uuid
+  proveedor       ProveedorDeIdentidad
+  sujeto          String               @db.VarChar(255)
+  correo          String               @db.VarChar(254)
+  nombre          String               @db.VarChar(80)
+  foto            String?              @db.VarChar(500)
+  registradoEn    DateTime             @default(now()) @map("registrado_en") @db.Timestamptz(3)
+  ultimoIngresoEn DateTime             @default(now()) @map("ultimo_ingreso_en") @db.Timestamptz(3)
+
+  negocio  Negocio           @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  sesiones SesionDeCliente[]
+  pedidos  Pedido[]
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, proveedor, sujeto])
+  @@map("clientes")
+}
+
+model SesionDeCliente {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  negocioId    String    @map("negocio_id") @db.Uuid
+  clienteId    String    @map("cliente_id") @db.Uuid
+  tokenResumen String    @unique @map("token_resumen") @db.Char(64)
+  creadaEn     DateTime  @default(now()) @map("creada_en") @db.Timestamptz(3)
+  venceEn      DateTime  @map("vence_en") @db.Timestamptz(3)
+  revocadaEn   DateTime? @map("revocada_en") @db.Timestamptz(3)
+
+  cliente Cliente @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Cascade)
+
+  @@index([negocioId, clienteId, revocadaEn])
+  @@map("sesiones_de_cliente")
+}

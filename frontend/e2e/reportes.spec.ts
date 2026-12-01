@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { type APIRequestContext, expect, test } from '@playwright/test';
 import type { CartaPublica } from '../src/lib/api';
-import { PERSONAL_DEMOSTRACION } from './ayuda/personal';
+import { ingresarComo, irA, PERSONAL_DEMOSTRACION } from './ayuda/personal';
 
 const API = `http://localhost:${process.env.PUERTO_API_PRUEBAS ?? '4000'}/api/v1/negocios/cafe-alameda`;
 const WEB = `http://cafe-alameda.localhost:${process.env.PUERTO_WEB_PRUEBAS ?? '3000'}`;
@@ -39,6 +39,8 @@ async function cobrarUnPedido(
       'Idempotency-Key': randomUUID(),
     },
     data: {
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
       lineas: [
         {
           productoId: producto.id,
@@ -85,10 +87,8 @@ test('Reporte del día desde la web', async ({ page, request }) => {
     expect(reporte.resumen.comprobantes).toBeGreaterThan(0);
 
     await page.goto(`${WEB}/personal`);
-    const { nombre, pin } = PERSONAL_DEMOSTRACION.administracion;
-    await page.getByRole('button', { name: nombre, exact: true }).click();
-    for (const digito of pin) await page.getByRole('button', { name: digito, exact: true }).click();
-    await page.getByRole('button', { name: 'Reportes', exact: true }).click();
+    await ingresarComo(page, PERSONAL_DEMOSTRACION.administracion);
+    await irA(page, 'Reportes');
     await expect(page.getByRole('heading', { name: 'Reportes', exact: true })).toBeVisible();
     await expect(page.getByText('Ventas de hoy', { exact: true })).toBeVisible();
     await expect(page.locator('.reporte-cifra')).toHaveText(/^S\/ [\d,]+\.\d{2}$/);

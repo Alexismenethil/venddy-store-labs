@@ -144,3 +144,112 @@ export const IconoGrafico = (props: Props) => (
     <path d="M4 20h16M7 16v-5m5 5V7m5 9v-8" />
   </Trazo>
 );
+
+export const IconoUsuario = (props: Props) => (
+  <Trazo {...props}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Trazo>
+);
+
+export const IconoEquipo = (props: Props) => (
+  <Trazo {...props}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+  </Trazo>
+);
+
+export const IconoRecibo = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+    <path d="M9 8h6M9 12h6M9 16h3" />
+  </Trazo>
+);
+
+export const IconoReloj = (props: Props) => (
+  <Trazo {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Trazo>
+);
+
+export const IconoAnterior = (props: Props) => (
+  <Trazo {...props}>
+    <path d="m15 18-6-6 6-6" />
+  </Trazo>
+);
+
+export const IconoBuscar = (props: Props) => (
+  <Trazo {...props}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Trazo>
+);
+
+export const IconoInicio = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+  </Trazo>
+);
+
+export const IconoMenu = (props: Props) => (
+  <Trazo {...props}>
+    <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+  </Trazo>
+);
+
+export const IconoCarta = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20" />
+  </Trazo>
+);
+
+export const IconoStock = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+    <path d="m3 8 9 5 9-5M12 13v8" />
+  </Trazo>
+);
+
+export const IconoQr = (props: Props) => (
+  <Trazo {...props}>
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17.5 21H21v-3.5" />
+  </Trazo>
+);
+
+export const IconoCapas = (props: Props) => (
+  <Trazo {...props}>
+    <path d="m12 3 9 5-9 5-9-5z" />
+    <path d="m3 13 9 5 9-5" />
+  </Trazo>
+);
+
+export const IconoSalir = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />
+  </Trazo>
+);
+
+export const IconoCorona = (props: Props) => (
+  <Trazo {...props}>
+    <path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
+  </Trazo>
+);
+
+export const IconoLapiz = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
+  </Trazo>
+);
+
+export const IconoCorazon = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z" />
+  </Trazo>
+);

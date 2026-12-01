@@ -88,7 +88,11 @@ describe('Pedido QR', () => {
   test('envía el token y la clave solo en cabeceras', async () => {
     const fetch = responder({ id: 'pedido-confirmado' }, 201);
     const { registrarPedido } = await import('@/lib/api');
-    await registrarPedido('dulce-portal', 'token-ficticio', 'clave-ficticia', { lineas: [] });
+    await registrarPedido('dulce-portal', 'token-ficticio', 'clave-ficticia', {
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
+      lineas: [],
+    });
     const [url, opciones] = fetch.mock.calls[0] ?? [];
     expect(new URL(String(url)).pathname).toBe('/api/v1/negocios/dulce-portal/pedidos');
     expect(String(url)).not.toMatch(/token-ficticio|clave-ficticia/);
@@ -99,14 +103,18 @@ describe('Pedido QR', () => {
         'content-type': 'application/json',
       },
     });
-    expect(opciones?.body).toBe('{"lineas":[]}');
+    expect(opciones?.body).toBe('{"cliente":{"nombre":"Valeria"},"consumo":"mesa","lineas":[]}');
   });
 
   test.each([409, 422])('mantiene el problema %i devuelto por el envío', async (estado) => {
     responder({ lineas: [{ indice: 0, motivo: 'stock-insuficiente' }] }, estado);
     const { registrarPedido } = await import('@/lib/api');
     await expect(
-      registrarPedido('dulce-portal', 'token', 'clave', { lineas: [] }),
+      registrarPedido('dulce-portal', 'token', 'clave', {
+        cliente: { nombre: 'Valeria' },
+        consumo: 'mesa',
+        lineas: [],
+      }),
     ).rejects.toMatchObject({
       estado,
       problema: { lineas: [{ indice: 0, motivo: 'stock-insuficiente' }] },
@@ -117,7 +125,11 @@ describe('Pedido QR', () => {
     const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
     const plazo = jest.spyOn(AbortSignal, 'timeout');
     const { registrarPedido, verificarMesa, consultarPedido } = await import('@/lib/api');
-    await registrarPedido('dulce-portal', 'mesa', 'clave', { lineas: [] });
+    await registrarPedido('dulce-portal', 'mesa', 'clave', {
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
+      lineas: [],
+    });
     await verificarMesa('dulce-portal', 'mesa');
     await consultarPedido('dulce-portal', 'pedido', 'seguimiento');
     expect(plazo.mock.calls).toEqual([[10000], [5000], [5000]]);

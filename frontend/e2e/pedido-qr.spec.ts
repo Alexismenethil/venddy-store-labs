@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { MESA_4_DE_DEMOSTRACION } from './ayuda/mesas';
+import { confirmarPedido } from './ayuda/personal';
 
 async function abrirPorQR(page: Page) {
   await page.goto(`/#mesa=${MESA_4_DE_DEMOSTRACION}`);
@@ -16,7 +17,7 @@ async function agregarCrepe(page: Page) {
 
 async function revisar(page: Page) {
   await page.getByRole('button', { name: /Ver mi pedido/ }).click();
-  const hoja = page.getByRole('dialog', { name: 'Tu pedido' });
+  const hoja = page.getByRole('dialog');
   await expect(hoja).toBeVisible();
   return hoja;
 }
@@ -65,6 +66,7 @@ test('Reintento tras perder la respuesta', async ({ page }) => {
     if (intentos.length === 1) await route.abort('failed');
     else await route.fulfill({ response: respuesta });
   });
+  await confirmarPedido(hoja);
   await hoja.getByRole('button', { name: 'Enviar pedido' }).click();
   const reintentar = hoja.getByRole('button', { name: 'Reintentar' });
   await reintentar.click();
@@ -79,6 +81,7 @@ test('Estado recuperado al recargar', async ({ page }) => {
   await abrirPorQR(page);
   await agregarCrepe(page);
   const hoja = await revisar(page);
+  await confirmarPedido(hoja);
   await hoja.getByRole('button', { name: 'Enviar pedido' }).click();
   const confirmacion = hoja.getByText(/Pedido N.º \d+ recibido/);
   await expect(confirmacion).toBeVisible();
@@ -88,4 +91,60 @@ test('Estado recuperado al recargar', async ({ page }) => {
   const seguimiento = page.getByRole('region', { name: 'Mis pedidos' });
   await expect(seguimiento.getByText(`Pedido N.º ${numero}`)).toBeVisible();
   await expect(seguimiento.getByText('Recibido', { exact: true })).toBeVisible();
+});
+
+test('Pedido para llevar con nombre', async ({ page, request }) => {
+  const api = `http://localhost:${process.env.PUERTO_API_PRUEBAS ?? '4000'}/api/v1/negocios/dulce-portal`;
+  await abrirPorQR(page);
+  await agregarCrepe(page);
+  const hoja = await revisar(page);
+  await confirmarPedido(hoja, 'Valeria');
+  await hoja.getByText('Para llevar', { exact: true }).click();
+  await expect(hoja.getByRole('radio', { name: /Para llevar/ })).toBeChecked();
+  const [respuesta] = await Promise.all([
+    page.waitForResponse(
+      (res) => res.url() === `${api}/pedidos` && res.request().method() === 'POST',
+    ),
+    hoja.getByRole('button', { name: 'Enviar pedido' }).click(),
+  ]);
+  const pedido = await respuesta.json();
+  expect(pedido).toMatchObject({ cliente: { nombre: 'Valeria' }, consumo: 'llevar' });
+  await expect(hoja.getByText(`Pedido N.º ${pedido.numero} recibido`)).toBeVisible();
+
+  const { personal } = await (await request.get(`${api}/acceso`)).json();
+  const maria = personal.find(({ nombre }: { nombre: string }) => nombre === 'María');
+  const ingreso = await request.post(`${api}/sesiones`, {
+    data: { personalId: maria.id, pin: '653018' },
+  });
+  const { token } = await ingreso.json();
+  const tablero = await (
+    await request.get(`${api}/cocina`, { headers: { Authorization: `Bearer ${token}` } })
+  ).json();
+  expect(
+    tablero.comandas.find(({ pedidoId }: { pedidoId: string }) => pedidoId === pedido.id),
+  ).toMatchObject({ cliente: 'Valeria', consumo: 'llevar' });
+});
+
+test('El pedido de un cliente aparece en su cuenta después de recargar', async ({ page }) => {
+  await abrirPorQR(page);
+  await page.getByRole('button', { name: 'Tu cuenta', exact: true }).click();
+  const cuenta = page.getByRole('dialog');
+  await cuenta.getByRole('button', { name: /Entrar como Camila Quispe/ }).click();
+  await expect(cuenta.getByRole('heading', { name: 'Camila Quispe' })).toBeVisible();
+  await cuenta.getByRole('button', { name: 'Cerrar tu cuenta' }).click();
+
+  await agregarCrepe(page);
+  const hoja = await revisar(page);
+  await confirmarPedido(hoja);
+  await expect(hoja.getByText('Camila Quispe', { exact: true })).toBeVisible();
+  await hoja.getByRole('button', { name: 'Enviar pedido' }).click();
+  const confirmacion = hoja.getByText(/Pedido N.º \d+ recibido/);
+  await expect(confirmacion).toBeVisible();
+  const numero = (await confirmacion.textContent())?.match(/\d+/)?.[0];
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Tu cuenta: Camila Quispe' }).click();
+  const pedido = cuenta.getByRole('listitem').filter({ hasText: `Pedido N.º ${numero}` });
+  await expect(pedido.getByText('1 × Crepe de fresa')).toBeVisible();
+  await expect(pedido.getByText('Recibido', { exact: true })).toBeVisible();
 });

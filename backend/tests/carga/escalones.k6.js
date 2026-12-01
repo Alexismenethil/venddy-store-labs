@@ -57,6 +57,8 @@ function pedidoDe(negocio) {
   const lineas = Math.random() < 0.25 && controlado ? [controlado] : [azar(libres)];
   if (Math.random() < 0.5) lineas.push(azar(libres));
   return {
+    cliente: { nombre: 'Valeria' },
+    consumo: 'mesa',
     lineas: lineas.map(({ productoId, tamanoId }) => ({
       productoId,
       tamanoId,

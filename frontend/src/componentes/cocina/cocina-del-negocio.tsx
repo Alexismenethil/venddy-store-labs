@@ -24,12 +24,15 @@ export function CocinaDelNegocio({
   nombre,
   persona,
   navegacion,
+  incrustada = false,
 }: {
   nombre: string;
   persona: string;
   navegacion?: ReactNode;
+  incrustada?: boolean;
 }) {
   const { subdominio, salir } = useSesionDelPersonal();
+  const Marco = incrustada ? 'div' : 'main';
   const {
     tablero,
     anulacion,
@@ -150,7 +153,9 @@ export function CocinaDelNegocio({
       : cola;
 
   return (
-    <main className="cocina-lienzo flex h-dvh flex-col overflow-hidden">
+    <Marco
+      className={`cocina-lienzo flex flex-col overflow-hidden ${incrustada ? 'h-full min-h-0' : 'h-dvh'}`}
+    >
       <BarraDeCocina
         nombre={nombre}
         persona={persona}
@@ -168,9 +173,13 @@ export function CocinaDelNegocio({
         }}
         aperturaDespacho={() => setDespachoAbierto(true)}
         despachadas={despachadas}
-        salir={() => {
-          void salir().catch((e) => setProblemaAlSalir(mensajeDelPersonal(e)));
-        }}
+        salir={
+          incrustada
+            ? undefined
+            : () => {
+                void salir().catch((e) => setProblemaAlSalir(mensajeDelPersonal(e)));
+              }
+        }
       />
       {navegacion && (
         <div className="cocina-navegacion shrink-0 px-4 sm:px-8">
@@ -288,6 +297,6 @@ export function CocinaDelNegocio({
           <Despacho listas={listas} entregar={entregar} devolver={devolver} />
         </HojaDelPersonal>
       )}
-    </main>
+    </Marco>
   );
 }

@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { BotonDeLaCuenta } from '@/componentes/cuenta/boton-de-la-cuenta';
+import { CuentaDelCliente, useCuenta } from '@/componentes/cuenta/cuenta-del-cliente';
 import { BarraDelPedido } from '@/componentes/pedido/barra-del-pedido';
 import { MesaDelQr } from '@/componentes/pedido/mesa-del-qr';
 import { PedidoDeLaPestana, usePedido } from '@/componentes/pedido/pedido-de-la-pestana';
@@ -20,6 +22,9 @@ const HojaDeProducto = dynamic(() =>
 const HojaDelPedido = dynamic(() =>
   import('@/componentes/pedido/hoja-del-pedido').then(({ HojaDelPedido }) => HojaDelPedido),
 );
+const HojaDeLaCuenta = dynamic(() =>
+  import('@/componentes/cuenta/hoja-de-la-cuenta').then(({ HojaDeLaCuenta }) => HojaDeLaCuenta),
+);
 
 function ProductoEnLaUrl({ alCambiar }: { alCambiar: (id: string | null) => void }) {
   const id = useSearchParams().get('producto');
@@ -29,14 +34,17 @@ function ProductoEnLaUrl({ alCambiar }: { alCambiar: (id: string | null) => void
 
 export function CartaPublica({ carta }: { carta: DatosDeCarta }) {
   return (
-    <PedidoDeLaPestana key={carta.negocio.subdominio} subdominio={carta.negocio.subdominio}>
-      <CatalogoDeLaCarta carta={carta} />
-    </PedidoDeLaPestana>
+    <CuentaDelCliente key={carta.negocio.subdominio} subdominio={carta.negocio.subdominio}>
+      <PedidoDeLaPestana subdominio={carta.negocio.subdominio}>
+        <CatalogoDeLaCarta carta={carta} />
+      </PedidoDeLaPestana>
+    </CuentaDelCliente>
   );
 }
 
 function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
   const pedido = usePedido();
+  const cuenta = useCuenta();
   const [idAbierto, setIdAbierto] = useState<string | null>(null);
   const idAnterior = useRef<string | null>(null);
   const tarjeta = useRef<HTMLButtonElement>(null);
@@ -86,7 +94,7 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
       className="min-h-dvh"
     >
       <main className="pb-36">
-        <CabeceraDeCarta nombre={carta.negocio.nombre}>
+        <CabeceraDeCarta nombre={carta.negocio.nombre} accion={<BotonDeLaCuenta />}>
           <MesaDelQr mesa={pedido.mesa} />
         </CabeceraDeCarta>
         <NavegacionDeSecciones secciones={carta.secciones} />
@@ -142,6 +150,7 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
       )}
       <BarraDelPedido />
       {pedido.hojaAbierta && <HojaDelPedido />}
+      {cuenta.hojaAbierta && <HojaDeLaCuenta negocio={carta.negocio.nombre} />}
     </TemaDeCarta>
   );
 }

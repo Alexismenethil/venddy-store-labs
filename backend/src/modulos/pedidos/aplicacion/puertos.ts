@@ -1,6 +1,6 @@
 import type { Transaccion } from '../../../compartido/aplicacion/unidad-de-trabajo';
 import type { Mesa } from '../dominio/mesa';
-import type { LineaDePedido, Pedido } from '../dominio/pedido';
+import type { Consumo, LineaDePedido, Pedido } from '../dominio/pedido';
 import type { AvisoDeComanda } from './puertos-de-cocina';
 
 export interface BuscadorDeNegocio {
@@ -16,9 +16,21 @@ export interface PedidoGuardado {
   numero: number;
   estado: 'recibido' | 'en_preparacion' | 'listo' | 'entregado' | 'anulado';
   mesa: string;
+  cliente: { nombre: string };
+  consumo: Consumo;
   totalCentimos: number;
   recibidoEn: string;
   lineas: LineaDePedido[];
+}
+
+export interface DatosDelCliente {
+  nombre: string;
+  consumo: Consumo;
+  clienteId: string | null;
+}
+
+export interface IdentificacionDeClientes {
+  identificar(negocioId: string, token: string): Promise<string | null>;
 }
 
 export interface ClaveReclamada {
@@ -33,6 +45,7 @@ export interface RepositorioDePedidos {
     mesa: Mesa,
     pedido: Pedido,
     ubicaciones: ReadonlyMap<string, { estacionId: string; foto: string | null }>,
+    cliente: DatosDelCliente,
   ): Promise<{ pedido: PedidoGuardado; comandas: AvisoDeComanda[] }>;
   buscar(transaccion: Transaccion, pedidoId: string): Promise<PedidoGuardado | null>;
   reclamar(

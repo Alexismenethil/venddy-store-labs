@@ -35,6 +35,7 @@ export function crearAppDePrueba(cambios: Partial<DependenciasDeApp> = {}) {
       cartaTtlMs: 20_000,
       secretoDeSeguimiento: 'secreto-ficticio-para-pruebas-solamente',
       pedidosPorMinutoPorMesa: 10,
+      cuentasLocales: true,
     },
     bitacora: bitacoraSilenciosa(),
     prisma: crearClientePrisma(new Pool({ connectionString: URL_INACCESIBLE })),

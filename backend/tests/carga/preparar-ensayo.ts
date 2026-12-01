@@ -14,7 +14,9 @@ const URL_POR_DEFECTO =
   'postgresql://venddy_propietario:venddy_local_2026@localhost:5435/venddy_ensayo';
 const HOSTS_LOCALES = new Set(['localhost', '127.0.0.1', '[::1]', 'db']);
 const STOCK_DEL_ENSAYO = 1_000_000;
-const personalActivo = PERSONAL_DE_DEMOSTRACION.filter(({ activo = true }) => activo);
+const personalActivo = PERSONAL_DE_DEMOSTRACION.filter(
+  ({ activo = true, rol }, i, todos) => activo && todos.findIndex((otra) => otra.rol === rol) === i,
+);
 
 export interface OpcionesDelEnsayo {
   url: string;

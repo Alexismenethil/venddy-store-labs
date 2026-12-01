@@ -42,7 +42,11 @@ function enviar(app: ReturnType<typeof crearApi>, clave: string, datos = negocio
     .post(`${datos.ruta}/pedidos`)
     .set('Authorization', `Bearer ${datos.mesa.token}`)
     .set('Idempotency-Key', clave)
-    .send({ lineas: [{ ...datos.lineaTorta, cantidad }] });
+    .send({
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
+      lineas: [{ ...datos.lineaTorta, cantidad }],
+    });
 }
 
 async function resultadoEnSql() {
@@ -115,7 +119,7 @@ test('Pedido sin clave', async () => {
     const req = request(app)
       .post(`${negocio.ruta}/pedidos`)
       .set('Authorization', `Bearer ${negocio.mesa.token}`)
-      .send({ lineas: [negocio.lineaTorta] });
+      .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas: [negocio.lineaTorta] });
     const res = await (clave === undefined ? req : req.set('Idempotency-Key', clave));
     expect(res.status).toBe(400);
     expect(res.body.codigo).toBe('solicitud-invalida');
@@ -138,6 +142,8 @@ test('Mil reintentos concurrentes', async () => {
     clave: randomUUID(),
     subdominio: negocio.subdominio,
     resumenDeMesa: createHash('sha256').update(negocio.mesa.token).digest('hex'),
+    cliente: { nombre: 'Valeria' },
+    consumo: 'mesa' as const,
     lineas: [negocio.lineaTorta],
   };
   const pedidos = new Set<string>();

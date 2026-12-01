@@ -56,6 +56,8 @@ function pedir(cliente: ReturnType<typeof request>, negocio: AccesosDelNegocio, 
     .set('Authorization', `Bearer ${negocio.mesas[mesa]?.token}`)
     .set('Idempotency-Key', randomUUID())
     .send({
+      cliente: { nombre: 'Valeria' },
+      consumo: 'mesa',
       lineas: [{ productoId, tamanoId, cantidad: 1, saborIds: [], toppingIds: [], nota: '' }],
     });
 }
@@ -130,7 +132,7 @@ test('Datos del ensayo preparados', async () => {
     ['ensayo-01', 'ensayo-02'].map((subdominio) => ({
       subdominio,
       mesas: 3,
-      personal: 3,
+      personal: 4,
       abiertos: 1,
       cobrados: 4,
       ayer: 4,
@@ -194,7 +196,7 @@ test('Llegada a cocina medida', async () => {
   const medidor = new MedidorDeLlegada(origen);
   try {
     await medidor.conectar([
-      { subdominio: negocio.subdominio, token: persona(negocio, 'preparacion').token },
+      { subdominio: negocio.subdominio, token: persona(negocio, 'administrador').token },
     ]);
     for (const mesa of [0, 1, 2])
       expect((await pedir(request(servidor), negocio, mesa)).status).toBe(201);

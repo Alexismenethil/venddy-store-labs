@@ -21,6 +21,10 @@ jest.mock('@/lib/api-de-caja', () => ({
 }));
 
 jest.mock('@/lib/canal-de-cocina', () => ({ abrirCanalDeCocina: () => () => {} }));
+jest.mock('@/lib/api-de-reportes', () => ({
+  consultarReporte: jest.fn(() => new Promise(() => {})),
+}));
+jest.mock('@/lib/api-de-inventario', () => ({ consultarExistencias: async () => [] }));
 
 jest.mock('@/lib/api', () => ({
   ...jest.requireActual('@/lib/api'),
@@ -79,10 +83,18 @@ function montar(token?: string) {
   return render(<EspacioDelPersonal nombre="Dulce Portal" subdominio={subdominio} />);
 }
 
+const menu = () => screen.getByRole('navigation', { name: 'Secciones del panel' });
+
+async function irA(seccion: string) {
+  await screen.findByRole('navigation', { name: 'Secciones del panel' });
+  fireEvent.click(within(menu()).getByRole('button', { name: seccion }));
+}
+
 test('PIN incorrecto en la web', async () => {
   jest.mocked(iniciarSesionPersonal).mockRejectedValue(new ErrorDeLaApi(401));
   montar();
-  fireEvent.click(await screen.findByRole('button', { name: 'Luis' }));
+  fireEvent.click(await screen.findByRole('button', { name: /¿Quién entra\?/ }));
+  fireEvent.click(screen.getByRole('option', { name: /Luis/ }));
   for (const tecla of '582941') fireEvent.click(screen.getByRole('button', { name: tecla }));
   expect(await screen.findByText('PIN incorrecto')).toBeVisible();
   expect(screen.getByText('0 de 6 dígitos')).toBeInTheDocument();
@@ -92,21 +104,34 @@ test('PIN incorrecto en la web', async () => {
 test('Sesión perdida vuelve al ingreso', async () => {
   jest.mocked(listarMesas).mockRejectedValue(new ErrorDeLaApi(401));
   montar('sesion-revocada');
-  fireEvent.click(await screen.findByRole('button', { name: 'Mesas' }));
+  await irA('Mesas');
   expect(await screen.findByRole('heading', { name: 'Ingreso del personal' })).toBeVisible();
   expect(sessionStorage.getItem(clave)).toBeNull();
 });
 
 test('Panel según el rol', async () => {
   const { unmount } = montar('token-admin');
-  expect(await screen.findByRole('button', { name: 'Mesas' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Personal' })).toBeVisible();
-  expect(screen.getByRole('button', { name: /^Cocina$/ })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Estaciones' })).toBeVisible();
-  expect(screen.getByRole('button', { name: /^Caja$/ })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Carta' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Stock' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Reportes' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: /, Ana$/ })).toBeVisible();
+  expect(
+    within(menu())
+      .getAllByRole('button')
+      .map((boton) => boton.textContent),
+  ).toEqual([
+    'Inicio',
+    'Cocina',
+    'Caja',
+    'Carta',
+    'Stock',
+    'Clientes',
+    'Reportes',
+    'Mesas',
+    'Personal',
+    'Estaciones',
+  ]);
+  expect(within(menu()).getByRole('button', { name: 'Inicio' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   unmount();
   jest
     .mocked(consultarSesionPersonal)
@@ -114,12 +139,14 @@ test('Panel según el rol', async () => {
   montar('token-caja');
   expect(await screen.findByRole('heading', { name: 'Caja' })).toBeVisible();
   expect(await screen.findByRole('button', { name: 'Abrir turno' })).toBeVisible();
+  const vistas = screen.getByRole('navigation', { name: 'Vistas de caja' });
+  expect(
+    within(vistas)
+      .getAllByRole('button')
+      .map((boton) => boton.textContent),
+  ).toEqual(['Caja', 'Cocina']);
+  expect(screen.queryByRole('navigation', { name: 'Secciones del panel' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Mesas' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Personal' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /^Cocina$/ })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Estaciones' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Carta' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Stock' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Reportes' })).not.toBeInTheDocument();
 });
 
@@ -128,7 +155,7 @@ test('QR regenerado con confirmación', async () => {
     .mocked(regenerarCodigoMesa)
     .mockResolvedValue({ id: 'm4', nombre: 'Mesa 4', activa: true, token: 'nuevo' });
   montar('token-admin');
-  fireEvent.click(await screen.findByRole('button', { name: 'Mesas' }));
+  await irA('Mesas');
   const antes = await screen.findByRole('button', { name: 'Nuevo QR de Mesa 4' });
   fireEvent.click(antes);
   const aviso = screen.getByRole('dialog', { name: 'Regenerar código QR' });
@@ -158,7 +185,7 @@ test('Alta de personal en la web', async () => {
     return pedro;
   });
   montar('token-admin');
-  fireEvent.click(await screen.findByRole('button', { name: 'Personal' }));
+  await irA('Personal');
   fireEvent.click(screen.getByRole('button', { name: 'Nueva persona' }));
   const formulario = screen.getByRole('dialog', { name: 'Nueva persona' });
   fireEvent.change(within(formulario).getByLabelText('Nombre'), { target: { value: 'Pedro' } });
@@ -189,9 +216,8 @@ test('Preparación entra a la cocina', async () => {
   });
   montar('token-cocina');
   expect(await screen.findByRole('heading', { name: 'Cocina' })).toBeVisible();
-  expect(
-    screen.queryByRole('navigation', { name: 'Secciones del personal' }),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Secciones del panel' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Vistas de caja' })).not.toBeInTheDocument();
 });
 
 test('Sección asignada desde la web', async () => {
@@ -227,7 +253,7 @@ test('Sección asignada desde la web', async () => {
     secciones: [{ id: 'bebidas', nombre: 'Bebidas', estacionId: 'c' }],
   });
   montar('token-admin');
-  fireEvent.click(await screen.findByRole('button', { name: 'Estaciones' }));
+  await irA('Estaciones');
   const selector = await screen.findByLabelText('Estación para Bebidas');
   fireEvent.change(selector, { target: { value: 'c' } });
   await waitFor(() =>

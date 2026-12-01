@@ -56,6 +56,8 @@ npm run dev
 
 Web en `http://localhost:3000` y guía visual en `http://localhost:3000/guia-visual`. La web consulta la API en `API_URL`, `http://localhost:4000` por defecto (`frontend/.env.example`).
 
+Cada negocio tiene dos estaciones de ejemplo: la Cocina prepara la comida y la Barra solo las bebidas. Los comensales pueden entrar con su cuenta desde «Tu cuenta», en la carta. Sin `GOOGLE_CLIENT_ID` en `backend/.env`, la carta ofrece cuentas de prueba ficticias. Con el ID de un cliente OAuth de Google, muestra el botón oficial; cada subdominio debe estar registrado como origen autorizado en Google.
+
 Para ejecutar la API en Docker, primero levanta PostgreSQL y prepara el esquema y la semilla como se indica arriba. Desde la raíz, ejecuta `docker compose up --build -d`. La web se ejecuta desde `frontend/`.
 
 ## Verificación

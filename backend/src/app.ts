@@ -17,6 +17,8 @@ import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/s
 import { crearModuloAdministracion } from './modulos/administracion/administracion.modulo';
 import { crearModuloCaja } from './modulos/caja/caja.modulo';
 import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
+import type { VerificadorDeIdentidad } from './modulos/fidelidad';
+import { crearModuloFidelidad, verificadorDeClientes } from './modulos/fidelidad/fidelidad.modulo';
 import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
 import type { NotificadorDePedidos } from './modulos/pedidos';
 import { crearModuloPedidos } from './modulos/pedidos/pedidos.modulo';
@@ -31,7 +33,10 @@ export interface DependenciasDeApp {
     urlPublicaDeFotos?: string;
     secretoDeSeguimiento: string;
     pedidosPorMinutoPorMesa: number;
+    googleClientId?: string;
+    cuentasLocales?: boolean;
   };
+  verificadorDeClientes?: VerificadorDeIdentidad | null;
   notificadorDePedidos?: NotificadorDePedidos;
   canalDeTiempoReal?: CanalDeTiempoReal;
   bitacora: Logger;
@@ -97,6 +102,9 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     pedidosPorMinutoPorMesa: configuracion.pedidosPorMinutoPorMesa,
     notificador: dependencias.notificadorDePedidos,
     canalDeTiempoReal: dependencias.canalDeTiempoReal,
+    clientes: {
+      identificar: (negocioId, token) => fidelidad.identificacion.identificar(negocioId, token),
+    },
     proteccionDeCocina: {
       reglas: [administracion.autenticar, administracion.exigirPermiso('cambiar-preparacion')],
       acceso: accesoDeOperacion,
@@ -114,6 +122,20 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     },
   });
   app.use(pedidos.rutas);
+  const fidelidad = crearModuloFidelidad({
+    prisma,
+    negocios: plataforma.buscarNegocio,
+    pedidos: pedidos.pedidosDeClientes,
+    verificador:
+      dependencias.verificadorDeClientes === undefined
+        ? verificadorDeClientes(configuracion)
+        : dependencias.verificadorDeClientes,
+    proteccion: {
+      reglas: [administracion.autenticar, administracion.exigirPermiso('consultar-clientes')],
+      negocioAutenticado: administracion.negocioAutenticado,
+    },
+  });
+  app.use(fidelidad.rutas);
   const caja = crearModuloCaja(prisma, pedidos.cuentasPorCobrar, pedidos.cierreDePedidos, {
     turno: [administracion.autenticar, administracion.exigirPermiso('turno-y-arqueo')],
     cobro: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],

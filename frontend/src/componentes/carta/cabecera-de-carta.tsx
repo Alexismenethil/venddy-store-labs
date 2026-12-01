@@ -1,9 +1,22 @@
 import type { ReactNode } from 'react';
 import { inicial } from './foto-de-producto';
 
-export function CabeceraDeCarta({ nombre, children }: { nombre: string; children?: ReactNode }) {
+export function CabeceraDeCarta({
+  nombre,
+  accion,
+  children,
+}: {
+  nombre: string;
+  accion?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <header className="resplandor px-margen pt-12 pb-9 text-center sm:pt-20 sm:pb-12">
+    <header className="resplandor relative px-margen pt-12 pb-9 text-center sm:pt-20 sm:pb-12">
+      {accion && (
+        <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 sm:top-6 sm:right-6">
+          {accion}
+        </div>
+      )}
       <span
         aria-hidden="true"
         className="mx-auto grid size-16 place-items-center rounded-full bg-marca font-display text-[2rem] italic text-sobre-marca shadow-media ring-4 ring-superficie sm:size-20 sm:text-[2.5rem]"

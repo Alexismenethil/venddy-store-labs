@@ -3,6 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import { CanalDeTiempoReal } from '../../src/compartido/infraestructura/tiempo-real';
 import { capturarBitacora } from '../ayuda/app-de-prueba';
 import { entornoDeCocina } from '../ayuda/cocina-de-prueba';
+import { esperarHasta } from '../ayuda/entorno-de-pruebas';
 
 const canal = new CanalDeTiempoReal('http://localhost:3000', 50);
 const registro = capturarBitacora();
@@ -81,11 +82,15 @@ test('Conexión con una sesión revocada', async () => {
   expect(await error).toMatchObject({ message: 'sesion-no-valida' });
 });
 
-test('Conexión de caja rechazada', async () => {
-  const socket = cliente(await local.token(local.luis));
-  const error = evento(socket, 'connect_error');
-  socket.connect();
-  expect(await error).toMatchObject({ message: 'permiso-denegado' });
+test('Conexión de la caja a todas las estaciones', async () => {
+  const luis = await conectar(await local.token(local.luis));
+  const avisos: { comandaId: string }[] = [];
+  luis.on('comanda:nueva', (aviso: { comandaId: string }) => avisos.push(aviso));
+  const pedido = await local.pedido();
+  await esperarHasta(() => avisos.length === 2);
+  expect(avisos.map(({ comandaId }) => comandaId).sort()).toEqual(
+    [pedido.cocina, pedido.barra].sort(),
+  );
 });
 
 test('Aviso solo a la estación del pedido', async () => {

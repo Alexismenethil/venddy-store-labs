@@ -1,5 +1,11 @@
 import { ErrorDeDominio } from '../../../compartido/dominio/errores';
 
+export type Consumo = 'mesa' | 'llevar';
+
+export function nombreDelCliente(nombre: string): string {
+  return nombre.trim().replace(/\s+/g, ' ');
+}
+
 export interface LineaSolicitada {
   productoId: string;
   tamanoId: string;

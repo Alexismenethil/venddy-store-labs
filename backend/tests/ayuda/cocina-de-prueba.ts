@@ -59,7 +59,7 @@ export function entornoDeCocina(cambios: Partial<DependenciasDeApp> = {}) {
       const res = await negocio
         .autorizar('post', '/pedidos', negocio.mesa.token)
         .set('Idempotency-Key', randomUUID())
-        .send({ lineas });
+        .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas });
       expect(res.status).toBe(201);
       const id = res.body.id as string;
       const { rows } = await db.query<{ id: string; estacion_id: string }>(

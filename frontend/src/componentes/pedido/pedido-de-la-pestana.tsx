@@ -9,8 +9,10 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useCuentaOpcional } from '@/componentes/cuenta/cuenta-del-cliente';
 import {
   type ConfirmacionDePedido,
+  type Consumo,
   ErrorDeLaApi,
   type LineaRechazada,
   registrarPedido,
@@ -35,6 +37,11 @@ type Envio =
   | { estado: 'rechazado'; lineas: LineaRechazada[] }
   | { estado: 'confirmado'; pedido: ConfirmacionDePedido };
 
+export interface QuienPide {
+  nombre: string;
+  consumo: Consumo;
+}
+
 interface PedidoDePestana {
   lineas: LineaDeLaPestana[];
   pedidos: PedidoSeguido[];
@@ -46,7 +53,8 @@ interface PedidoDePestana {
   agregar: (linea: LineaDeLaPestana) => boolean;
   cambiarCantidad: (id: string, cantidad: number) => void;
   quitar: (id: string) => void;
-  enviar: () => Promise<void>;
+  enviar: (quien: QuienPide) => Promise<void>;
+  nombreRecordado: string;
   hojaAbierta: boolean;
   abrirHoja: (boton: HTMLButtonElement) => void;
   cerrarHoja: () => void;
@@ -82,6 +90,9 @@ export function PedidoDeLaPestana({
   children: ReactNode;
 }) {
   const clave = `venddy:pedido:${subdominio}`;
+  const claveDelNombre = `venddy:nombre:${subdominio}`;
+  const cuenta = useCuentaOpcional();
+  const [nombreRecordado, setNombreRecordado] = useState('');
   const [lineas, cambiar] = useReducer(reducir, []);
   const [cargado, setCargado] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -101,8 +112,9 @@ export function PedidoDeLaPestana({
     );
     intento.current = anterior.intento;
     cambiar({ tipo: 'cargar', lineas: anterior.lineas });
+    setNombreRecordado(leerGuardado('localStorage', claveDelNombre, ''));
     setCargado(true);
-  }, [clave]);
+  }, [clave, claveDelNombre]);
 
   useEffect(() => {
     if (cargado) guardar('sessionStorage', clave, { lineas, intento: intento.current });
@@ -132,20 +144,35 @@ export function PedidoDeLaPestana({
     return true;
   }
 
-  async function enviar() {
+  async function enviar({ nombre, consumo }: QuienPide) {
     if (enviando.current || mesa.estado !== 'valida' || lineas.length === 0) return;
     enviando.current = true;
     setEnvio({ estado: 'enviando' });
 
     try {
-      const cuerpo = { lineas: lineas.map(({ solicitud }) => solicitud) };
-      const huella = JSON.stringify({ mesa: mesa.nombre, ...cuerpo });
+      const sesion = cuenta?.sesion?.token;
+      const cuerpo = {
+        cliente: { nombre: nombre.trim().replace(/\s+/g, ' ') },
+        consumo,
+        lineas: lineas.map(({ solicitud }) => solicitud),
+      };
+      const huella = JSON.stringify({ mesa: mesa.nombre, cuenta: sesion ?? null, ...cuerpo });
       if (intento.current?.huella !== huella)
         intento.current = { huella, clave: crypto.randomUUID() };
       guardar('sessionStorage', clave, { lineas, intento: intento.current });
 
-      const pedido = await registrarPedido(subdominio, mesa.token, intento.current.clave, cuerpo);
+      const pedido = await registrarPedido(
+        subdominio,
+        mesa.token,
+        intento.current.clave,
+        cuerpo,
+        sesion,
+      );
       seguir(pedido);
+      if (!sesion) {
+        guardar('localStorage', claveDelNombre, cuerpo.cliente.nombre);
+        setNombreRecordado(cuerpo.cliente.nombre);
+      }
       intento.current = null;
       cambiar({ tipo: 'vaciar' });
       guardar('sessionStorage', clave, null);
@@ -174,6 +201,7 @@ export function PedidoDeLaPestana({
         envio,
         agregar,
         enviar,
+        nombreRecordado,
         hojaAbierta,
         cantidad: lineas.reduce((total, { solicitud }) => total + solicitud.cantidad, 0),
         total: lineas.reduce(

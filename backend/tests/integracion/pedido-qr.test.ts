@@ -31,12 +31,14 @@ afterAll(async () => {
   await Promise.all([duenio.end(), appPool.end()]);
 });
 
+const QUIEN = { cliente: { nombre: 'Valeria' }, consumo: 'mesa' };
+
 function enviar(lineas = [negocio.lineaCopa], clave = randomUUID(), token = negocio.mesa.token) {
   return request(app)
     .post(`${negocio.ruta}/pedidos`)
     .set('Authorization', `Bearer ${token}`)
     .set('Idempotency-Key', clave)
-    .send({ lineas });
+    .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas });
 }
 
 async function existencias() {
@@ -104,10 +106,46 @@ test('Pedido registrado', async () => {
   expect(res.body.seguimiento).toMatch(/^[a-zA-Z0-9_-]{43}$/);
 });
 
+test('Pedido con nombre para llevar', async () => {
+  const res = await request(app)
+    .post(`${negocio.ruta}/pedidos`)
+    .set('Authorization', `Bearer ${negocio.mesa.token}`)
+    .set('Idempotency-Key', randomUUID())
+    .send({
+      cliente: { nombre: '  Valeria   Ríos ' },
+      consumo: 'llevar',
+      lineas: [negocio.lineaCopa],
+    });
+  expect(res.status).toBe(201);
+  expect(res.body).toMatchObject({ cliente: { nombre: 'Valeria Ríos' }, consumo: 'llevar' });
+  const seguido = await request(app)
+    .get(`${negocio.ruta}/pedidos/${res.body.id}`)
+    .set('Authorization', `Bearer ${res.body.seguimiento}`);
+  expect(seguido.body).toMatchObject({ cliente: { nombre: 'Valeria Ríos' }, consumo: 'llevar' });
+});
+
+test('Pedido sin nombre', async () => {
+  for (const cuerpo of [
+    { consumo: 'mesa', lineas: [negocio.lineaCopa] },
+    { cliente: { nombre: '   ' }, consumo: 'mesa', lineas: [negocio.lineaCopa] },
+    { cliente: { nombre: ' V ' }, consumo: 'mesa', lineas: [negocio.lineaCopa] },
+    { cliente: { nombre: 'Valeria' }, consumo: 'delivery', lineas: [negocio.lineaCopa] },
+  ]) {
+    const res = await request(app)
+      .post(`${negocio.ruta}/pedidos`)
+      .set('Authorization', `Bearer ${negocio.mesa.token}`)
+      .set('Idempotency-Key', randomUUID())
+      .send(cuerpo);
+    expect(res.status).toBe(400);
+    expect(res.body.codigo).toBe('solicitud-invalida');
+  }
+  expect(await cantidadDePedidos()).toBe(0);
+});
+
 test('Precio enviado por el navegador', async () => {
   for (const cuerpo of [
-    { lineas: [{ ...negocio.lineaCopa, precioCentimos: 1 }] },
-    { lineas: [negocio.lineaCopa], totalCentimos: 1 },
+    { ...QUIEN, lineas: [{ ...negocio.lineaCopa, precioCentimos: 1 }] },
+    { ...QUIEN, lineas: [negocio.lineaCopa], totalCentimos: 1 },
   ]) {
     const res = await enviar().send(cuerpo);
     expect(res.status).toBe(400);
@@ -125,7 +163,7 @@ test('Número correlativo por negocio', async () => {
     .post(`${otro.ruta}/pedidos`)
     .set('Authorization', `Bearer ${otro.mesa.token}`)
     .set('Idempotency-Key', randomUUID())
-    .send({ lineas: [otro.lineaCopa] });
+    .send({ cliente: { nombre: 'Valeria' }, consumo: 'mesa', lineas: [otro.lineaCopa] });
   expect([res.body.numero, segundo.body.numero]).toEqual([8, 1]);
 });
 

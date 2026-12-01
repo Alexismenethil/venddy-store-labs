@@ -58,9 +58,9 @@ export class RepositorioDeEstacionesPrisma implements RepositorioDeEstaciones {
     return clienteDe(tx).estacion.findMany({
       where: {
         activa: true,
-        ...(persona.rol === 'administrador'
-          ? {}
-          : { personal: { some: { personalId: persona.id } } }),
+        ...(persona.rol === 'preparacion'
+          ? { personal: { some: { personalId: persona.id } } }
+          : {}),
       },
       select: DATOS,
       orderBy: { orden: 'asc' },

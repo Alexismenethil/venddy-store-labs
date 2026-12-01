@@ -6,7 +6,7 @@ import type { ConsultarPedidoCasoUso } from '../aplicacion/consultar-pedido.caso
 import type { RegistrarPedidoCasoUso } from '../aplicacion/registrar-pedido.caso-uso';
 import type { VerificarMesaCasoUso } from '../aplicacion/verificar-mesa.caso-uso';
 import { mesaNoValida } from '../dominio/mesa';
-import { type LineaSolicitada, PedidoRechazado } from '../dominio/pedido';
+import { type Consumo, type LineaSolicitada, PedidoRechazado } from '../dominio/pedido';
 
 const BASE = '/api/v1/negocios/:subdominio';
 
@@ -51,12 +51,19 @@ export function rutasDePedidos(dependencias: Dependencias) {
     res.set('cache-control', 'no-store').json(mesa);
   });
   rutas.post(`${BASE}/pedidos`, limitar, async (req, res) => {
-    const { lineas } = req.body as { lineas: LineaSolicitada[] };
+    const { lineas, cliente, consumo } = req.body as {
+      lineas: LineaSolicitada[];
+      cliente: { nombre: string };
+      consumo: Consumo;
+    };
     try {
       const { nuevo, pedido } = await registrarPedido.ejecutar({
         subdominio: String(req.params.subdominio),
         resumenDeMesa: resumirToken(req),
         clave: String(req.get('Idempotency-Key')).toLowerCase(),
+        cliente,
+        consumo,
+        sesionDeCliente: /^[A-Za-z0-9_-]{43}$/.exec(req.get('sesion-de-cliente') ?? '')?.[0],
         lineas: lineas.map((linea) => ({
           ...linea,
           productoId: linea.productoId.toLowerCase(),

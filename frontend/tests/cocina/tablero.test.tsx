@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { CocinaDelNegocio } from '@/componentes/cocina/cocina-del-negocio';
 import { tocarCampanilla } from '@/componentes/cocina/sonido';
 import { SesionDelPersonal } from '@/componentes/personal/sesion-del-personal';
@@ -35,6 +35,8 @@ const comanda: ComandaDeCocina = {
   estacionId: 'cocina',
   numero: 3,
   mesa: 'Mesa 4',
+  cliente: 'Valeria',
+  consumo: 'llevar',
   estado: 'pendiente',
   estadoPedido: 'recibido',
   creadaEn: ahora,
@@ -169,4 +171,12 @@ test('Aviso de anulación en la cocina', async () => {
   act(() => canal.aviso({ comandaId: comanda.id, numero: 3, estado: 'anulada' }));
   expect(await screen.findByText('Pedido N.º 3 anulado. No lo prepares.')).toBeVisible();
   await waitFor(() => expect(screen.queryByText('Capuchino')).not.toBeInTheDocument());
+});
+
+test('Comanda con el nombre del cliente', async () => {
+  montar();
+  const tarjeta = await screen.findByRole('article', { name: 'Comanda 3, Mesa 4, Valeria' });
+  expect(within(tarjeta).getByText('Valeria')).toBeVisible();
+  expect(within(tarjeta).getByText('Mesa 4')).toBeVisible();
+  expect(within(tarjeta).getByText('Para llevar')).toBeVisible();
 });

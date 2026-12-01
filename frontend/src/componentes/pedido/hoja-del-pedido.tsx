@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { inicial } from '@/componentes/carta/foto-de-producto';
 import { Precio } from '@/componentes/carta/precio';
 import {
+  IconoAnterior,
   IconoAviso,
   IconoBolsa,
   IconoCerrar,
@@ -16,6 +17,7 @@ import { MesaDelQr } from './mesa-del-qr';
 import { MisPedidos } from './mis-pedidos';
 import { usePedido } from './pedido-de-la-pestana';
 import { SelectorDeCantidad } from './selector-de-cantidad';
+import { nombreValido, UltimoPaso, useQuienPide } from './ultimo-paso';
 
 const RECHAZOS: Record<LineaRechazada['motivo'], string> = {
   'producto-no-disponible': 'Producto no disponible',
@@ -38,9 +40,26 @@ export function HojaDelPedido() {
     cambiarCantidad,
     quitar,
     enviar,
+    nombreRecordado,
     cerrarHoja,
   } = usePedido();
   const enviando = envio.estado === 'enviando';
+  const [paso, setPaso] = useState<'revisar' | 'confirmar'>('revisar');
+  const quien = useQuienPide(nombreRecordado);
+  const confirmando = paso === 'confirmar' && lineas.length > 0;
+
+  useEffect(() => {
+    if (envio.estado === 'rechazado' || envio.estado === 'confirmado') setPaso('revisar');
+  }, [envio.estado]);
+
+  function confirmar() {
+    if (!nombreValido(quien.quien.nombre)) {
+      quien.tocar();
+      quien.editar();
+      return;
+    }
+    void enviar(quien.quien);
+  }
 
   useEffect(() => {
     const dialogo = hoja.current;
@@ -61,15 +80,32 @@ export function HojaDelPedido() {
       className="hoja fixed inset-x-0 top-auto bottom-0 m-0 max-h-[94dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-superficie text-tinta shadow-hoja backdrop:bg-noche/55 backdrop:backdrop-blur-[3px] sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-[1.75rem]"
     >
       <header className="sticky top-0 z-10 bg-superficie flex items-start justify-between gap-4 px-6 pt-6 pb-4 sm:px-7">
-        <div>
-          {cantidad > 0 && (
-            <p className="rotulo text-marca-texto">
-              {cantidad} {cantidad === 1 ? 'producto seleccionado' : 'productos seleccionados'}
-            </p>
+        <div className="flex items-start gap-2">
+          {confirmando && (
+            <button
+              type="button"
+              disabled={enviando}
+              onClick={() => setPaso('revisar')}
+              aria-label="Volver a tu pedido"
+              className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full text-tinta transition-colors duration-200 hover:bg-tinta/5 focus-visible:outline-2 focus-visible:outline-acento"
+            >
+              <IconoAnterior className="size-5" />
+            </button>
           )}
-          <h2 id={titulo} className="mt-1 font-display text-tema text-tinta">
-            Tu pedido
-          </h2>
+          <div>
+            {confirmando ? (
+              <p className="rotulo text-marca-texto">Último paso</p>
+            ) : (
+              cantidad > 0 && (
+                <p className="rotulo text-marca-texto">
+                  {cantidad} {cantidad === 1 ? 'producto seleccionado' : 'productos seleccionados'}
+                </p>
+              )
+            )}
+            <h2 id={titulo} className="mt-1 font-display text-tema text-tinta">
+              {confirmando ? '¿A nombre de quién?' : 'Tu pedido'}
+            </h2>
+          </div>
         </div>
         <button
           type="button"
@@ -82,7 +118,15 @@ export function HojaDelPedido() {
       </header>
 
       <div className="space-y-5 px-6 pb-6 sm:px-7">
-        {lineas.length > 0 && (
+        {confirmando && (
+          <UltimoPaso
+            estado={quien}
+            mesa={mesa.estado === 'valida' ? mesa.nombre : 'Tu mesa'}
+            deshabilitado={enviando}
+            alConfirmar={confirmar}
+          />
+        )}
+        {!confirmando && lineas.length > 0 && (
           <>
             <MesaDelQr mesa={mesa} enPedido />
             <ul className="divide-y divide-linea">
@@ -185,7 +229,7 @@ export function HojaDelPedido() {
           </p>
         )}
 
-        <MisPedidos pedidos={pedidos} />
+        {!confirmando && <MisPedidos pedidos={pedidos} />}
 
         {!lineas.length && !pedidos.length && (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
@@ -221,12 +265,16 @@ export function HojaDelPedido() {
           <button
             type="button"
             disabled={enviando || mesa.estado !== 'valida'}
-            onClick={() => {
-              void enviar();
-            }}
+            onClick={confirmando ? confirmar : () => setPaso('confirmar')}
             className="flex h-14 w-full items-center justify-center gap-2.5 rounded-[1.2rem] bg-marca px-4 text-nota font-bold uppercase tracking-[0.08em] text-sobre-marca shadow-media transition-[scale,background-color] duration-300 ease-liquido hover:bg-marca/90 active:scale-[0.98] disabled:bg-tinta/12 disabled:text-tinta-suave disabled:shadow-none"
           >
-            {enviando ? 'Enviando…' : envio.estado === 'error' ? 'Reintentar' : 'Enviar pedido'}
+            {!confirmando
+              ? 'Continuar'
+              : enviando
+                ? 'Enviando…'
+                : envio.estado === 'error'
+                  ? 'Reintentar'
+                  : 'Enviar pedido'}
           </button>
         </footer>
       )}

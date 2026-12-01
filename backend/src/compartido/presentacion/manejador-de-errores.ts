@@ -9,6 +9,7 @@ const POR_TIPO_DE_DOMINIO: Record<TipoDeError, { estado: number; titulo: string 
   'regla-incumplida': { estado: 422, titulo: 'Regla de negocio incumplida' },
   'no-autenticado': { estado: 401, titulo: 'Autenticación requerida' },
   prohibido: { estado: 403, titulo: 'Operación no permitida' },
+  'no-disponible': { estado: 503, titulo: 'Servicio no disponible' },
 };
 
 const NO_ENCONTRADO = { codigo: 'recurso-no-encontrado', titulo: 'Recurso no encontrado' };

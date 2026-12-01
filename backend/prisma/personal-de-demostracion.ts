@@ -11,6 +11,7 @@ export const PERSONAL_DE_DEMOSTRACION: {
   { nombre: 'Ana', rol: 'administrador', pin: '384726' },
   { nombre: 'Luis', rol: 'caja', pin: '298415' },
   { nombre: 'María', rol: 'preparacion', pin: '653018' },
+  { nombre: 'Jorge', rol: 'preparacion', pin: '417263' },
   { nombre: 'Rosa', rol: 'preparacion', pin: '917052', activo: false },
 ];
 
@@ -18,14 +19,10 @@ export async function sembrarPersonal(
   tx: Prisma.TransactionClient,
   negocioId: string,
   id: (clave: string) => string,
-  subdominio: string,
 ): Promise<void> {
   const resumidor = new ResumidorDePinScrypt();
-  const personas = [...PERSONAL_DE_DEMOSTRACION];
-  if (subdominio === 'dulce-portal')
-    personas.push({ nombre: 'Jorge', rol: 'preparacion', pin: '417263' });
   const filas = await Promise.all(
-    personas.map(async ({ nombre, rol, pin, activo = true }) => ({
+    PERSONAL_DE_DEMOSTRACION.map(async ({ nombre, rol, pin, activo = true }) => ({
       id: id(`personal:${nombre}`),
       negocioId,
       nombre,

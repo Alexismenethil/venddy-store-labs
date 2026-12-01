@@ -45,7 +45,7 @@ export class RepositorioDeComandasPrisma implements RepositorioDeComandas {
     const comandas = await db.$queryRaw<FilaDeTablero[]>`
       WITH visibles AS (
         SELECT c.id, c.pedido_id, c.estacion_id, c.estado, c.creada_en, c.vista_en, c.lista_en,
-          p.numero, p.mesa_nombre, p.estado AS estado_pedido, e.nombre::text AS estacion
+          p.numero, p.mesa_nombre, p.cliente_nombre, p.consumo, p.estado AS estado_pedido, e.nombre::text AS estacion
         FROM comandas c JOIN pedidos p ON (p.negocio_id, p.id) = (c.negocio_id, c.pedido_id)
         JOIN estaciones e ON (e.negocio_id, e.id) = (c.negocio_id, c.estacion_id)
         WHERE c.estacion_id = ANY(${estaciones}::uuid[]) AND p.estado <> 'anulado'
@@ -57,7 +57,8 @@ export class RepositorioDeComandasPrisma implements RepositorioDeComandas {
         GROUP BY c.pedido_id
       )
       SELECT v.id, v.pedido_id AS "pedidoId", v.estacion_id AS "estacionId", v.numero,
-        v.mesa_nombre AS mesa, v.estado, v.estado_pedido AS "estadoPedido",
+        v.mesa_nombre AS mesa, v.cliente_nombre AS cliente, v.consumo::text AS consumo,
+        v.estado, v.estado_pedido AS "estadoPedido",
         v.creada_en AS "creadaEn", v.vista_en AS "vistaEn", v.lista_en AS "listaEn",
         array_remove(COALESCE(f.nombres, ARRAY[]::text[]), v.estacion) AS faltan
       FROM visibles v LEFT JOIN faltantes f USING (pedido_id) ORDER BY v.creada_en, v.id`;

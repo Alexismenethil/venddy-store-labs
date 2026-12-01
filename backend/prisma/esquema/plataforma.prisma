@@ -38,5 +38,7 @@ model Negocio {
   clavesDeCobro   ClaveDeCobro[]
   contadorDeNotas ContadorDeNotas?
 
+  clientes Cliente[]
+
   @@map("negocios")
 }

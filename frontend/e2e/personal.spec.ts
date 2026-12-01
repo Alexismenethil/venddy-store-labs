@@ -1,29 +1,32 @@
 import { expect, type Page, test } from '@playwright/test';
-import { PERSONAL_DEMOSTRACION } from './ayuda/personal';
+import { ingresarComo, irA, PERSONAL_DEMOSTRACION } from './ayuda/personal';
 
 async function ingresar(page: Page) {
   await page.goto('/personal');
   await expect(page.getByRole('heading', { name: 'Ingreso del personal' })).toBeVisible();
-  const { nombre, pin } = PERSONAL_DEMOSTRACION.administracion;
-  await page.getByRole('button', { name: nombre, exact: true }).click();
-  for (const digito of pin) await page.getByRole('button', { name: digito, exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+  await ingresarComo(page, PERSONAL_DEMOSTRACION.administracion);
+  await expect(page.getByRole('navigation', { name: 'Secciones principales' })).toBeVisible();
 }
 
 test('Ingreso desde la web', async ({ page }) => {
   await ingresar(page);
-  await expect(page.getByText('Ana', { exact: true }).filter({ visible: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Cocina' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /, Ana$/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Ana, Administración' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await expect(page.getByRole('heading', { name: /, Ana$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Más', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Todo el panel' })
+    .getByRole('button', { name: 'Cerrar sesión' })
+    .click();
   await expect(page.getByRole('heading', { name: 'Ingreso del personal' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /¿Quién entra\? Ana/ })).toBeVisible();
 });
 
 test('Mesa nueva lista para pedir', async ({ page }) => {
   await ingresar(page);
   const nombre = `Terraza 2-${Date.now().toString(36)}`;
-  await page.getByRole('button', { name: 'Mesas', exact: true }).click();
+  await irA(page, 'Mesas');
   await page.getByRole('button', { name: 'Nueva mesa' }).click();
   await page.getByLabel('Nombre de la mesa').fill(nombre);
   await page.getByRole('button', { name: 'Guardar mesa' }).click();
