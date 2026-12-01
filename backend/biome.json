@@ -1,7 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/dist", "!**/coverage", "!**/src/generated"]
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/coverage",
+      "!**/src/generated",
+      "!**/tests/carga/.ensayo",
+      "!**/tests/api/resultados"
+    ]
   },
   "formatter": {
     "enabled": true,

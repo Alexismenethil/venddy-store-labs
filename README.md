@@ -4,7 +4,7 @@
 Alexis Huamani Rivera · 27220106
 
 ## Descripción
-Plataforma multiempresa para negocios de comida: carta QR, pedidos, cocina, caja e inventario. Monolito modular con Clean Architecture.
+Plataforma multiempresa para negocios de comida: carta QR, pedidos, cocina, caja, inventario y reportes de ventas. Monolito modular con Clean Architecture.
 
 ## Caso de estudio
 Venddy Store · `venddy.store`.
@@ -25,7 +25,7 @@ Docente de laboratorio: Ing. Lizbeth Jaico Quispe.
 | `backend/prisma/` | Esquema de Prisma por módulo, cambios de esquema con el SQL de RLS y semilla de demostración. |
 | `frontend/` | Web Next.js 16 con React 19 y Tailwind CSS 4. `src/componentes/` tiene la carta y el tema; `src/app/guia-visual/` muestra la guía visual. Los tipos de la API se generan del contrato. |
 | `docker/`, `compose.yaml` | PostgreSQL 18 local con rol propietario y rol de aplicación; API con 0,5 CPU y 512 MB. |
-| `.github/workflows/` | CI: OpenSpec estricto; en backend y frontend, tipos, Biome y Jest (cobertura en el backend, compilación en el frontend); después, imagen Docker. |
+| `.github/workflows/` | CI: OpenSpec estricto; en backend y frontend, tipos, Biome y Jest con cobertura, y compilación de la web; recorridos con Newman, Playwright y Lighthouse; después, imagen Docker. |
 | `tecnologia/` | Demo Angular del Sprint 1. |
 
 ## Ejecución local
@@ -65,8 +65,38 @@ Para ejecutar la API en Docker, primero levanta PostgreSQL y prepara el esquema 
 | `backend/` | `npm test` | Pruebas de unidad, integración con PostgreSQL y arquitectura. |
 | `backend/` | `npm run test:cobertura` | Lo anterior con cobertura mínima de 80 %. |
 | `backend/` | `npm run verificar` | Tipos, Biome, pruebas con cobertura y compilación. |
+| `backend/` | `npm run recorridos:api` | Recorridos de la API con Newman contra la API en marcha (`API_URL`, `http://localhost:4000` por defecto). |
 | `frontend/` | `npm run verificar` | Tipos, Biome, pruebas y compilación de la web. |
+| `frontend/` | `npm run test:cobertura` | Pruebas de la web con cobertura mínima de 80 % en líneas, sentencias y ramas. |
+| `frontend/` | `npm run e2e` | Recorridos en Chromium con Playwright, con la API y la web en marcha. |
+| `frontend/` | `npm run lighthouse` | LCP y accesibilidad de las dos cartas en la compilación de producción. |
 | `frontend/` | `npm run tipos:api` | Regenera los tipos de la web desde el contrato OpenAPI. |
 | raíz | `openspec validate --all --strict` | Especificaciones. |
 
-Cada escenario de `openspec/` tiene una prueba con el mismo nombre en `backend/tests/` o `frontend/tests/`, y una prueba de arquitectura falla si falta alguna.
+Cada escenario de `openspec/` tiene una prueba con el mismo nombre en `backend/tests/`, `frontend/tests/` o `frontend/e2e/`, o una carpeta de la colección de Newman en `backend/tests/api/`. Una prueba de arquitectura falla si falta alguna.
+
+## Ensayo de carga
+
+El ensayo sube por escalones hasta 2 000 usuarios virtuales con el perfil de carga del Sprint 1. Usa la API en Docker con 0,5 CPU y 512 MB y una base `venddy_ensayo` con 20 negocios y 30 días de historial. Requiere [k6](https://grafana.com/docs/k6/latest/) y PostgreSQL levantado con `docker compose up -d --wait db`.
+
+```bash
+cd backend
+npm run ensayo:preparar
+npm run ensayo -- base
+```
+
+Cada corrida dura unos 17 minutos y deja en `backend/tests/carga/.ensayo/<corrida>/` el resumen por escalón, las muestras de CPU y memoria, las llegadas a cocina y la comprobación de integridad. Para comparar con las mismas condiciones, prepara la base antes de cada corrida:
+
+```bash
+CARTA_TTL_MS=0 npm run ensayo -- sin-cache
+CPUS_DEL_ENSAYO=1 MEMORIA_DEL_ENSAYO=1G npm run ensayo -- un-cpu
+npm run ensayo:comparar -- tests/carga/.ensayo/base tests/carga/.ensayo/un-cpu
+```
+
+Cada corrida guarda sus resultados antes de devolver el código de k6. El código 99 indica que algún umbral falló y los reportes permiten identificarlo.
+
+El reporte de ventas se mide aparte: una consulta por segundo durante 2 minutos del reporte de los últimos 30 días, con la misma API y la misma base. El resumen queda en `backend/tests/carga/.ensayo/reportes/`.
+
+```bash
+npm run ensayo:reportes
+```

@@ -1018,6 +1018,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/reportes/ventas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar las ventas cobradas de un rango de fechas */
+        get: operations["consultarReporteDeVentas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/reportes/ventas.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Descargar los comprobantes del rango en CSV */
+        get: operations["exportarReporteDeVentas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1765,6 +1803,75 @@ export interface components {
             movimientos: components["schemas"]["MovimientoDeExistencia"][];
             antes: string | null;
         };
+        Variacion: number | null;
+        ReporteDeVentas: {
+            /** Format: date */
+            desde: string;
+            /** Format: date */
+            hasta: string;
+            /** @constant */
+            zonaHoraria: "America/Lima";
+            resumen: {
+                ventasCentimos: number;
+                comprobantes: number;
+                ticketPromedioCentimos: number;
+                unidades: number;
+            };
+            referencia: {
+                /** Format: date */
+                desde: string;
+                /** Format: date */
+                hasta: string;
+                ventasCentimos: number;
+                comprobantes: number;
+                ticketPromedioCentimos: number;
+                variaciones: {
+                    ventas: components["schemas"]["Variacion"];
+                    comprobantes: components["schemas"]["Variacion"];
+                    ticketPromedio: components["schemas"]["Variacion"];
+                };
+            };
+            porDia: {
+                /** Format: date */
+                fecha: string;
+                ventasCentimos: number;
+                comprobantes: number;
+            }[];
+            porHora: {
+                hora: number;
+                ventasCentimos: number;
+                comprobantes: number;
+            }[];
+            mediosDePago: {
+                /** @enum {string} */
+                medio: "efectivo" | "yape" | "plin" | "tarjeta" | "transferencia";
+                montoCentimos: number;
+                cobros: number;
+            }[];
+            productos: {
+                /** Format: uuid */
+                productoId: string;
+                nombre: string;
+                unidades: number;
+                importeCentimos: number;
+            }[];
+            anulados: {
+                pedidos: number;
+                totalCentimos: number;
+            };
+            turnos: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                abiertoEn: string;
+                cerradoEn: string | null;
+                fondoCentimos: number;
+                esperadoCentimos: number | null;
+                contadoCentimos: number | null;
+                diferenciaCentimos: number | null;
+                cobros: number;
+            }[];
+        };
     };
     responses: {
         /** @description Credenciales no válidas (credenciales-no-validas). */
@@ -1897,6 +2004,15 @@ export interface components {
         };
         /** @description La solicitud no cumple el contrato. */
         SolicitudInvalida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Rango de fechas inválido, futuro o de más de 92 días (rango-no-valido). */
+        RangoNoValido: {
             headers: {
                 [name: string]: unknown;
             };
@@ -4302,6 +4418,76 @@ export interface operations {
             401: components["responses"]["SesionNoValida"];
             403: components["responses"]["PermisoDenegado"];
             404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarReporteDeVentas: {
+        parameters: {
+            query: {
+                desde: string;
+                hasta: string;
+            };
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reporte del rango en America/Lima. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description El reporte no se almacena. */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReporteDeVentas"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            422: components["responses"]["RangoNoValido"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    exportarReporteDeVentas: {
+        parameters: {
+            query: {
+                desde: string;
+                hasta: string;
+            };
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Un comprobante por fila, en UTF-8 con BOM. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["IdSolicitud"];
+                    /** @description El archivo no se almacena. */
+                    "Cache-Control"?: string;
+                    /** @description Nombre del archivo, `ventas-<subdominio>-<desde>-<hasta>.csv`. */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            422: components["responses"]["RangoNoValido"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };

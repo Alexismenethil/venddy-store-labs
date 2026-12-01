@@ -43,3 +43,7 @@ sustentacion/
 # Archivos de catálogo del almacenamiento local
 /fotos-locales/
 /backend/fotos-locales/
+
+# Resultados locales de los ensayos
+/backend/tests/carga/.ensayo/
+/backend/tests/api/resultados/

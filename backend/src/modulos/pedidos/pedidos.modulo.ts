@@ -21,6 +21,7 @@ import { ContratosDeCajaPrisma } from './infraestructura/contratos-de-caja.prism
 import { FirmaDeSeguimientoHmac } from './infraestructura/credenciales';
 import { NotificadorEnBitacora } from './infraestructura/notificador-en-bitacora';
 import { NotificadorSocketIo } from './infraestructura/notificador-socket-io';
+import { ProductosVendidosPrisma } from './infraestructura/productos-vendidos.prisma';
 import { RepositorioDeComandasPrisma } from './infraestructura/repositorio-de-comandas.prisma';
 import { RepositorioDeCorreccionesPrisma } from './infraestructura/repositorio-de-correcciones.prisma';
 import { RepositorioDeEstacionesPrisma } from './infraestructura/repositorio-de-estaciones.prisma';
@@ -133,5 +134,6 @@ export function crearModuloPedidos(deps: Dependencias) {
     cocina,
     cuentasPorCobrar: contratosDeCaja,
     cierreDePedidos: contratosDeCaja,
+    productosVendidos: new ProductosVendidosPrisma(),
   };
 }

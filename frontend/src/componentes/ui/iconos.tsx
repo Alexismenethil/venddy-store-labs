@@ -114,3 +114,33 @@ export const IconoNota = (props: Props) => (
     <path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6m-6 4h3" />
   </Trazo>
 );
+
+export const IconoDescargar = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+  </Trazo>
+);
+
+export const IconoActualizar = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" />
+  </Trazo>
+);
+
+export const IconoSube = (props: Props) => (
+  <Trazo {...props}>
+    <path d="m3 17 6-6 4 4 8-8m-6 0h6v6" />
+  </Trazo>
+);
+
+export const IconoBaja = (props: Props) => (
+  <Trazo {...props}>
+    <path d="m3 7 6 6 4-4 8 8m-6 0h6v-6" />
+  </Trazo>
+);
+
+export const IconoGrafico = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M4 20h16M7 16v-5m5 5V7m5 9v-8" />
+  </Trazo>
+);

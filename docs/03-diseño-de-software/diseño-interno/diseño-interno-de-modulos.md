@@ -23,19 +23,28 @@ El pedido pasa por recibido, en preparación, listo y entregado. La pantalla de 
 ## Módulos en el backend
 
 ```text
-backend/src/modulos/
-├── catalogo/          Oferta vigente de los productos de la carta
-├── inventario/
-│   ├── aplicacion/    Contrato de reserva de existencias
-│   ├── infraestructura/  Descuento, reserva y movimientos en Prisma
-│   └── index.ts       Contrato que usa Pedidos
-└── pedidos/
-    ├── dominio/       Mesa, pedido, líneas e importes
-    ├── aplicacion/    Verificar mesa, registrar y consultar pedido
-    ├── infraestructura/  Repositorios Prisma, firma HMAC y aviso en bitácora
-    ├── presentacion/  Rutas QR y límite por mesa
-    ├── pedidos.modulo.ts
-    └── index.ts
+backend/src/
+├── compartido/        Unidad de trabajo, errores, contrato, seguridad, salud y canal en tiempo real
+└── modulos/
+    ├── plataforma/    Negocio por subdominio y su estado
+    ├── catalogo/      Carta pública, caché, temas, administración del catálogo y fotos
+    ├── inventario/    Existencias, reservas, ajustes y su historial
+    ├── pedidos/       Mesa, pedido por QR, seguimiento, cocina por estaciones y correcciones
+    ├── caja/          Turno, cobro, nota de venta y arqueo
+    ├── reportes/      Ventas del período, comparación y CSV
+    └── administracion/  Personal, PIN, sesiones, permisos y mesas
+```
+
+Cada módulo tiene `dominio`, `aplicacion`, `infraestructura` y `presentacion`, un `*.modulo.ts` que lo arma y un `index.ts` con lo que otros módulos pueden usar. Pedidos, por ejemplo:
+
+```text
+backend/src/modulos/pedidos/
+├── dominio/           Mesa, pedido, líneas, comandas e importes
+├── aplicacion/        Registrar y consultar el pedido, operar la cocina y corregir pedidos
+├── infraestructura/   Repositorios Prisma, firma HMAC y avisos en bitácora y Socket.IO
+├── presentacion/      Rutas QR, cocina y correcciones; límite por mesa
+├── pedidos.modulo.ts
+└── index.ts
 ```
 
 [Dependencias permitidas](../../02-arquitectura-software/enfoque-aquitectonico.md).
@@ -170,3 +179,19 @@ Las rutas siguientes usan el prefijo `/api/v1/negocios/{subdominio}`. Todas exig
 | GET | `/inventario/{id}/movimientos` | Ajustar stock |
 
 Las fotos publicadas se sirven como archivos estáticos desde `/fotos/negocios/{negocioId}/{tipo}/{id}.webp`.
+
+## Reportes de ventas
+
+`backend/src/modulos/reportes/` no tiene tablas propias. Lee las ventas por los puertos `VentasDelPeriodo`, que implementa Caja, y `ProductosVendidos`, que implementa Pedidos. Ambos se exportan desde el `index.ts` de su módulo. El dominio valida el período y arma el reporte sin importar otros módulos: la aplicación le pasa los medios de pago y el formato de la nota.
+
+- **Período:** fechas locales de Lima, hasta hoy y de 92 días como máximo. Un día se compara con el mismo día de la semana anterior y un rango con el bloque de igual largo que lo precede.
+- **Lectura:** una unidad de trabajo de solo lectura bajo RLS. Las consultas agrupan en PostgreSQL y devuelven totales; no cargan cobros uno por uno.
+- **Ventas:** solo cobros. Los pedidos anulados se informan aparte y las unidades retiradas no suman.
+- **CSV:** una fila por comprobante, con BOM, `\r\n` y celdas que no pueden ejecutarse como fórmula.
+
+| Método | Ruta | Permiso | Respuestas específicas |
+|---|---|---|---|
+| GET | `/reportes/ventas?desde&hasta` | Consultar reportes | 200, 400, 401, 403, 422 |
+| GET | `/reportes/ventas.csv?desde&hasta` | Consultar reportes | 200, 400, 401, 403, 422 |
+
+Las dos rutas responden con `Cache-Control: no-store`. El CSV llega como `attachment; filename=ventas-<subdominio>-<desde>-<hasta>.csv`.

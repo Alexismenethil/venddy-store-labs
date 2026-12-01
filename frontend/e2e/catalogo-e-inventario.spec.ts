@@ -90,18 +90,19 @@ test('Conteo desde la web', async ({ page, request }) => {
   const articulo = existencias.find((e) => e.nombre === nombre);
   if (!articulo) throw new Error('Falta el topping de la semilla de Café Alameda.');
   const ruta = `${API}/inventario/${articulo.id}`;
+  const nota = `Conteo del turno ${randomUUID().slice(0, 6)}`;
   try {
     await abrirPanel(page, 'Stock');
     await page.getByRole('button', { name: `Ajustar ${nombre}` }).click();
     const hoja = page.getByRole('dialog', { name: nombre });
     await hoja.getByLabel('Cantidad').fill('91');
-    await hoja.getByLabel(/Nota/).fill('Conteo del turno');
+    await hoja.getByLabel(/Nota/).fill(nota);
     const respuesta = page.waitForResponse((res) => res.url() === `${ruta}/ajustes`);
     await hoja.getByRole('button', { name: 'Confirmar ajuste' }).click();
     expect((await respuesta).status()).toBe(201);
     await expect(page.getByRole('button', { name: `Ajustar ${nombre}` })).toContainText('91');
     await page.getByRole('button', { name: `Historial de ${nombre}` }).click();
-    await expect(page.getByRole('dialog').getByText('Conteo del turno')).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(nota)).toBeVisible();
   } finally {
     const restaurar = await request.post(`${ruta}/ajustes`, {
       headers: { ...headers, 'Idempotency-Key': randomUUID() },

@@ -44,7 +44,7 @@ export async function sembrar(prisma: ClientePrisma): Promise<void> {
   );
 }
 
-async function sembrarNegocio(
+export async function sembrarNegocio(
   transaccion: Prisma.TransactionClient,
   negocio: NegocioDeDemostracion,
 ): Promise<void> {
@@ -165,18 +165,13 @@ async function sembrarNegocio(
     skipDuplicates: true,
   });
 
-  const existencias =
-    negocio.subdominio === 'dulce-portal'
-      ? [
-          { productoId: productoId('torta-de-chocolate'), cantidad: 12 },
-          { toppingId: id('topping:fresas'), cantidad: 100 },
-        ]
-      : [
-          { productoId: productoId('capuchino'), cantidad: 100 },
-          { toppingId: id('topping:shot'), cantidad: 100 },
-        ];
   await transaccion.existencia.createMany({
-    data: existencias.map((existencia) => ({ negocioId, ...existencia })),
+    data: negocio.existencias.map(({ producto, topping, cantidad }) => ({
+      negocioId,
+      productoId: producto ? productoId(producto) : null,
+      toppingId: topping ? id(`topping:${topping}`) : null,
+      cantidad,
+    })),
     skipDuplicates: true,
   });
 }

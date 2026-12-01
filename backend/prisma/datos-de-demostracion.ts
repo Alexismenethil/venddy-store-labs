@@ -20,6 +20,7 @@ export interface NegocioDeDemostracion {
   sabores: { clave: string; nombre: string }[];
   toppings: { clave: string; nombre: string; precio: number }[];
   secciones: { clave: string; nombre: string; productos: ProductoDeDemostracion[] }[];
+  existencias: { producto?: string; topping?: string; cantidad: number }[];
 }
 
 const TODOS_LOS_SABORES = ['fresa', 'lucuma', 'chocolate', 'vainilla', 'maracuya'];
@@ -157,6 +158,10 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
         ],
       },
     ],
+    existencias: [
+      { producto: 'torta-de-chocolate', cantidad: 12 },
+      { topping: 'fresas', cantidad: 100 },
+    ],
   },
   {
     subdominio: 'cafe-alameda',
@@ -262,6 +267,10 @@ export const NEGOCIOS_DE_DEMOSTRACION: NegocioDeDemostracion[] = [
           },
         ],
       },
+    ],
+    existencias: [
+      { producto: 'capuchino', cantidad: 100 },
+      { topping: 'shot', cantidad: 100 },
     ],
   },
 ];

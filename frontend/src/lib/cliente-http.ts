@@ -29,11 +29,7 @@ export function opcionesDePersonal(method: string, token?: string, datos?: objec
   };
 }
 
-export async function solicitar<T>(
-  ruta: string,
-  opciones: RequestInit = {},
-  plazoMs = PLAZO_MS,
-): Promise<T> {
+async function pedir(ruta: string, opciones: RequestInit, plazoMs: number) {
   const respuesta = await fetch(
     new URL(ruta, typeof window === 'undefined' ? API_URL : API_PUBLICA),
     {
@@ -50,5 +46,22 @@ export async function solicitar<T>(
       reintentar > 0 ? reintentar : undefined,
     );
   }
+  return respuesta;
+}
+
+export async function solicitar<T>(
+  ruta: string,
+  opciones: RequestInit = {},
+  plazoMs = PLAZO_MS,
+): Promise<T> {
+  const respuesta = await pedir(ruta, opciones, plazoMs);
   return (respuesta.status === 204 ? undefined : await respuesta.json()) as T;
+}
+
+export async function solicitarArchivo(
+  ruta: string,
+  opciones: RequestInit = {},
+  plazoMs = PLAZO_MS,
+): Promise<Blob> {
+  return (await pedir(ruta, opciones, plazoMs)).blob();
 }

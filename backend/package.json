@@ -22,7 +22,12 @@
     "postinstall": "prisma generate",
     "esquema:aplicar": "prisma migrate deploy",
     "esquema:nuevo": "prisma migrate dev --create-only",
-    "semilla": "prisma db seed"
+    "semilla": "prisma db seed",
+    "ensayo:preparar": "tsx tests/carga/preparar-ensayo.ts",
+    "ensayo": "bash tests/carga/ejecutar-ensayo.sh",
+    "ensayo:comparar": "tsx tests/carga/resumir-ensayo.ts --comparar",
+    "ensayo:reportes": "bash tests/carga/ejecutar-reportes.sh",
+    "recorridos:api": "npx --yes newman@6.2.3 run tests/api/venddy.postman_collection.json -e tests/api/local.postman_environment.json --env-var \"apiUrl=${API_URL:-http://localhost:4000}\" --reporters cli,junit --reporter-junit-export tests/api/resultados/newman.xml"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

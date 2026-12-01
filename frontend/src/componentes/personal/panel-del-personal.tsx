@@ -6,6 +6,7 @@ import { inicial } from '@/componentes/carta/foto-de-producto';
 import { CatalogoDelNegocio } from '@/componentes/catalogo/catalogo-del-negocio';
 import { CocinaDelNegocio } from '@/componentes/cocina/cocina-del-negocio';
 import { InventarioDelNegocio } from '@/componentes/inventario/inventario-del-negocio';
+import { ReportesDelNegocio } from '@/componentes/reportes/reportes-del-negocio';
 import type { SesionDePersonal } from '@/lib/api';
 import { EstacionesDelNegocioVista } from './estaciones-del-negocio';
 import { botonSimple, panel, roles } from './estilos';
@@ -18,6 +19,7 @@ const SECCIONES = [
   { id: 'caja', nombre: 'Caja' },
   { id: 'carta', nombre: 'Carta' },
   { id: 'stock', nombre: 'Stock' },
+  { id: 'reportes', nombre: 'Reportes' },
   { id: 'mesas', nombre: 'Mesas' },
   { id: 'personal', nombre: 'Personal' },
   { id: 'estaciones', nombre: 'Estaciones' },
@@ -126,6 +128,7 @@ export function PanelDelPersonal({
             {vista === 'estaciones' && <EstacionesDelNegocioVista />}
             {vista === 'carta' && <CatalogoDelNegocio />}
             {vista === 'stock' && <InventarioDelNegocio />}
+            {vista === 'reportes' && <ReportesDelNegocio nombre={nombre} />}
           </>
         ) : (
           <section className={`${panel} max-w-xl p-7`}>

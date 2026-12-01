@@ -1,5 +1,11 @@
 services:
   api:
     environment:
-      LIMITE_POR_MINUTO: "2400"
+      DATABASE_URL: postgresql://venddy_app:venddy_app_local_2026@db:5432/${BASE_DEL_ENSAYO:-venddy_ensayo}
+      LIMITE_POR_MINUTO: "100000"
       CARTA_TTL_MS: ${CARTA_TTL_MS:-20000}
+    deploy:
+      resources:
+        limits:
+          cpus: ${CPUS_DEL_ENSAYO:-0.5}
+          memory: ${MEMORIA_DEL_ENSAYO:-512M}

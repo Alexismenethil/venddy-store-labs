@@ -29,7 +29,13 @@ export function leerNombresDePruebas(raicesDePruebas: string[]): Set<string> {
         nombre.replace(/\\(.)/g, '$1'),
       ),
     );
-  return new Set(nombres);
+  const carpetas = raicesDePruebas
+    .flatMap((raiz) => listar(raiz, (ruta) => ruta.endsWith('.postman_collection.json')))
+    .flatMap((ruta) => {
+      const { item = [] } = JSON.parse(readFileSync(ruta, 'utf8')) as { item?: { name: string }[] };
+      return item.map(({ name }) => name);
+    });
+  return new Set([...nombres, ...carpetas]);
 }
 
 export function revisarTrazabilidad(raizOpenspec: string, raicesDePruebas: string[]): Escenario[] {

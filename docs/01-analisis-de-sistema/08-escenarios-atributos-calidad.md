@@ -22,19 +22,19 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 
 | Escenario | Verificación | Estado |
 |---|---|---|
-| EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en PostgreSQL (carta) |
-| EQ02 | Pruebas por rol y operación. | Medido para ingreso, personal y mesas. |
-| EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en PostgreSQL |
-| EQ04 | k6 con un umbral por operación; Lighthouse móvil. | Medidos la lectura de carta, su LCP y la confirmación de pedidos. |
-| EQ05 | Prueba de dependencias, `git diff --stat` y conteo de líneas. | Medido en el demo |
-| EQ06 | Mismas pruebas en el entorno objetivo antes de publicar. | Por validar |
-| EQ07 | Monitor externo cada 5 min; simulacro de caída. | Por validar |
-| EQ08 | Simulacro de restauración cronometrado. | Por validar |
-| EQ09 | Fallas provocadas y revisión de logs. | Por validar |
-| EQ10 | CI y comparación del esquema antes y después. | Por validar |
-| EQ11 | k6 por escalones hasta romper los límites de EQ04. | Por validar |
+| EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en carta, pedidos, cocina, caja, catálogo y stock. RLS forzado en todas las tablas de negocio. |
+| EQ02 | Pruebas por rol y operación; Newman contra la API en marcha. | Medido en ingreso, personal, mesas, cocina, caja, catálogo y stock. |
+| EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en pedidos, cobros y ajustes de stock, y bajo carga con la comprobación de integridad. |
+| EQ04 | k6 por escalones con un umbral por operación; k6 del reporte de 30 días; Lighthouse móvil. | Medidos carta, confirmación, llegada a cocina, errores y memoria por escalones, el reporte de 30 días y el LCP en cada avance. |
+| EQ05 | Prueba de dependencias, de capas y de tamaño de archivos en cada ejecución. | Medido en cada cambio del CI. |
+| EQ06 | Mismas pruebas en el entorno objetivo antes de publicar. | Sprint 3. La colección de Newman ya acepta la URL pública. |
+| EQ07 | Monitor externo cada 5 min; simulacro de caída. | Sprint 3, con la URL pública. |
+| EQ08 | Simulacro de restauración cronometrado. | Sprint 3, con la base gestionada. |
+| EQ09 | Fallas provocadas y revisión de logs. | Parcial: `idSolicitud` en cada respuesta y bitácora sin secretos. La alerta, en el Sprint 3. |
+| EQ10 | CI y comparación del esquema antes y después. | Medido: la imagen depende de todas las comprobaciones y RLS se revisa después de cada cambio de esquema. |
+| EQ11 | k6 por escalones hasta romper los límites de EQ04. | Medido hasta 2 000 usuarios con 0,5 CPU y con 1 CPU. |
 | EQ12 | Bloquear el canal y cronometrar la relectura. | Medido en Café Alameda. |
-| EQ13 | Tarea observada y Lighthouse; cinco personas hallan problemas, no dan una estadística. | Lighthouse medido en ambas cartas. Prueba con personas pendiente. |
+| EQ13 | Tarea observada y Lighthouse; cinco personas hallan problemas, no dan una estadística. | Lighthouse en cada avance. La guía de la prueba con personas está en [09-prueba-observada.md](09-prueba-observada.md) y falta realizarla. |
 
 ## Perfil de carga
 
@@ -170,3 +170,98 @@ Lighthouse ejecutó tres corridas por carta con el perfil móvil del proyecto.
 |---|---|---|---|
 | Dulce Portal | 2242 / 2057 / 2089 | 2089 ms | 100/100 |
 | Café Alameda | 1699 / 2042 / 1720 | 1720 ms | 100/100 |
+
+### Avance 9 · Validación y cierre
+
+Ensayo del 01/12/2026 con k6 2.4.0 sobre macOS ARM64 y Docker 29.3.1:
+- **API:** la del avance 9, sobre la base `31421aa` con los cambios del avance aún sin commit. Corrió compilada en Docker; PostgreSQL 18.7 corrió sin límites en el mismo anfitrión.
+- **Datos:** cada corrida empezó sobre `venddy_ensayo` recién preparada: 20 negocios de 15 mesas y 30 días de historial cobrado, unos 72 000 pedidos, más los dos negocios de la demostración.
+- **Usuarios:** siguen el perfil del Sprint 1, con pausas entre acciones, y con 480 usuarios produjeron 28 solicitudes/s. Cada escalón sostuvo su carga 2 min después de 30 s de subida.
+- **Configuración:** solo subió el límite por IP, porque todos los usuarios virtuales comparten una. El nivel de bitácora y el límite por mesa fueron los de producción.
+
+Corrida `base`, con 0,5 CPU, 512 MB y caché de 20 s:
+
+| Usuarios | Solicitudes/s | Carta p95 | Confirmar p95 | Llegada a cocina p95 | Errores | CPU máx. | Memoria máx. | EQ04 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 120 | 7,0 | 26 ms | 400 ms | 18 ms | 0,00 % | 30,9 % | 108 MiB | Cumple |
+| 240 | 14,1 | 21 ms | 248 ms | 18 ms | 0,00 % | 30,0 % | 113 MiB | Cumple |
+| 480 | 28,0 | 15 ms | 53 ms | 18 ms | 0,00 % | 27,2 % | 115 MiB | Cumple |
+| 960 (pico doble) | 56,2 | 18 ms | 304 ms | 58 ms | 0,00 % | 47,0 % | 148 MiB | Cumple |
+| 1 500 | 87,5 | 57 ms | 165 ms | 73 ms | 0,00 % | 50,6 % | 126 MiB | Cumple |
+| 2 000 | 117,0 | 104 ms | 279 ms | 13 ms | 0,00 % | 48,8 % | 129 MiB | Cumple |
+
+Ningún escalón incumplió los límites de EQ04 hasta 2 000 usuarios. Con 120 usuarios, el p95 de confirmación sale de unos cuatro pedidos: es casi el máximo, no un p95 estable.
+
+Comparación con la misma base, escalón por escalón, en la forma «`base` → otra corrida»:
+
+| Usuarios | Sin caché: carta p95 | Sin caché: confirmar p95 | 1 CPU y 1 GB: carta p95 | 1 CPU y 1 GB: confirmar p95 |
+|---|---:|---:|---:|---:|
+| 480 | 15 ms → 31 ms | 53 ms → 132 ms | 15 ms → 12 ms | 53 ms → 41 ms |
+| 960 | 18 ms → 29 ms | 304 ms → 88 ms | 18 ms → 8 ms | 304 ms → 38 ms |
+| 1 500 | 57 ms → 1 738 ms | 165 ms → 1 576 ms | 57 ms → 6 ms | 165 ms → 34 ms |
+| 2 000 | 104 ms → 279 ms | 279 ms → 344 ms | 104 ms → 65 ms | 279 ms → 360 ms |
+
+- **Sin caché:** el punto de quiebre fue 1 500 usuarios, por la carta y la confirmación. A 2 000 usuarios el p95 volvió bajo el límite; se informa tal cual.
+- **Con 1 CPU y 1 GB (EQ11):** ningún escalón se quebró. Hasta 1 500 usuarios la carta bajó a 6 a 12 ms.
+- **CPU:** `docker stats` mostró lecturas puntuales por encima del límite, 65,3 % con 0,5 CPU y 114,6 % con 1 CPU. Son ventanas de muestreo, no más CPU de la asignada.
+- **Memoria:** el máximo fue 149 MiB, frente al límite de 512 MB.
+- **Errores:** cero en las tres corridas.
+- **Integridad:** aprobó al final de cada corrida, con 22 negocios, 72 251 pedidos y 72 220 cobros revisados y ninguna regla incumplida.
+- **Llegada a cocina:** el medidor recibió las 251 comandas de cada corrida.
+- **Índices:** los de `indices_de_consulta` se agregaron después de estas corridas, por el análisis de planes de [base de datos y caché](../03-diseño-de-software/diseño-interno/base-de-datos-y-cache.md).
+
+Otras evidencias del cierre:
+- **Newman:** la colección pasó con sus 5 carpetas, 40 solicitudes y 113 comprobaciones sobre una base recién sembrada. Repetida sobre la base de desarrollo, dejó la carta, el stock y el turno como estaban.
+- **Consultas:** la revisión de planes recorrió las 121 consultas que envía la API en los recorridos de integración. Ninguna recorre una tabla completa ni todos los datos del negocio en una tabla que crece.
+
+Verificación final del 01/12/2026:
+- **Pruebas:** backend con 327 pruebas y 90,5 % de líneas; frontend con 106 pruebas y 82,1 % de líneas, sobre el mínimo nuevo de 80 %.
+- **Recorridos:** Playwright pasó 18 de 18. Newman pasó contra la API compilada.
+- **Lighthouse:** tres corridas por carta con el perfil móvil del proyecto.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2147 / 2135 / 2118 | 2135 ms | 100/100 |
+| Café Alameda | 1965 / 1940 / 1938 | 1940 ms | 100/100 |
+
+### Avance 10 · Reportes de ventas
+
+Medición del 01/12/2026 con `npm run ensayo:reportes`: la API en Docker con 0,5 CPU y 512 MB sobre `venddy_ensayo`, con 22 negocios y unos 72 000 pedidos.
+
+| Escenario | Medición | Resultado |
+|---|---|---|
+| EQ04 | Reporte de los últimos 30 días de un negocio al azar: 1 consulta/s durante 2 min, 120 consultas | p95 de 89 ms frente al límite de 3 s; mediana de 56 ms; p99 de 143 ms; máximo de 333 ms; 0 % de errores y ninguna iteración descartada. |
+| EQ04 | Planes del reporte con `EXPLAIN (ANALYZE, BUFFERS)` y el rol de aplicación | 30 días de `ensayo-01`, con 3 487 cobros: unos 23 ms en la base. Un día: unos 2 ms, por los índices de fecha. Detalle en [base de datos y caché](../03-diseño-de-software/diseño-interno/base-de-datos-y-cache.md). |
+| EQ01 | «Reporte con las ventas de un solo negocio» | Cada negocio ve solo sus cobros. |
+| EQ02 | «Reporte sin permiso» | Caja recibe 403 `permiso-denegado`. |
+| EQ03 | «CSV que cuadra con el reporte» | Las filas del CSV suman el total del reporte. |
+
+Chromium mostró Reportes sin desbordamiento horizontal en Océano y Carbón a 390 y 1280 px, con los datos de `ensayo-01` y `ensayo-02`. En el teléfono los períodos van en una rejilla de tres por dos. Cada barra del gráfico mostró su ficha con el puntero y con las flechas.
+
+Verificación del 01/12/2026:
+- **Pruebas:** backend con 355 pruebas y 90,2 % de líneas; frontend con 132 pruebas, 84,0 % de líneas y 83,1 % de ramas.
+- **Recorridos:** Playwright pasó 19 de 19, con «Reporte del día desde la web». Newman pasó 37 solicitudes y 106 comprobaciones contra la API compilada.
+- **Lighthouse:** tres corridas por carta con el perfil móvil del proyecto.
+
+| Carta | Tres corridas de LCP (ms) | EQ04 (≤ 2500 ms) | EQ13 (≥ 90/100) |
+|---|---|---|---|
+| Dulce Portal | 2114 / 2115 / 2113 | 2114 ms | 100/100 |
+| Café Alameda | 2027 / 1989 / 1967 | 1989 ms | 100/100 |
+
+### Estado al cierre del Sprint 2
+
+| Escenario | Resultado | Estado |
+|---|---|---|
+| EQ01 | Cero accesos cruzados en carta, pedidos, cocina, caja, catálogo y stock; RLS forzado en todas las tablas de negocio. | Cumple |
+| EQ02 | Matriz de 18 decisiones correcta y cero operaciones aceptadas tras revocar. | Cumple |
+| EQ03 | Mil reintentos dieron un pedido y un cobro; cero stock negativo con mermas y pedidos simultáneos; integridad aprobada después de 2 000 usuarios. | Cumple |
+| EQ04 | Carta, confirmación, llegada a cocina, errores y memoria cumplen hasta 2 000 usuarios con 0,5 CPU. El reporte de 30 días responde con p95 de 89 ms y la medición final de LCP queda debajo de 2,5 s en ambas cartas. | Cumple |
+| EQ05 | Cero dependencias prohibidas y ningún archivo de más de 300 líneas, en cada cambio del CI. | Cumple |
+| EQ06 | Necesita el entorno objetivo. | Sprint 3 |
+| EQ07 | Necesita la URL pública y su monitor. | Sprint 3 |
+| EQ08 | Necesita la base gestionada y su copia. | Sprint 3 |
+| EQ09 | `idSolicitud` en cada respuesta y bitácora sin secretos; falta la alerta. | Parcial |
+| EQ10 | La imagen depende de todas las comprobaciones y RLS se revisa después de cada cambio de esquema; falta ver Actions en verde con el PR hacia `main`. | Parcial |
+| EQ11 | El pico doble cumple con 0,5 CPU; sin quiebre hasta 2 000 usuarios; con 1 CPU la carta baja a 8 ms en el pico doble. | Cumple |
+| EQ12 | Comanda perdida visible en unos 25 s, por debajo de 30 s. | Cumple |
+| EQ13 | Accesibilidad 100 en Lighthouse; la prueba con cinco personas está preparada y falta realizarla. | Parcial |

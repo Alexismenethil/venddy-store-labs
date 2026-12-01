@@ -1,0 +1,191 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fechaDeHoy,
+  moverDias,
+  nombreDelDia,
+  nombreDelPeriodo,
+} from '@/componentes/reportes/fechas';
+import { ReportesDelNegocio } from '@/componentes/reportes/reportes-del-negocio';
+import { consultarReporte, descargarReporte, type ReporteDeVentas } from '@/lib/api-de-reportes';
+import { reporteDePrueba } from '../ayuda/reportes';
+
+jest.mock('@/lib/api-de-reportes');
+jest.mock('@/componentes/personal/sesion-del-personal', () => ({
+  useSesionDelPersonal: () => ({ subdominio: 'cafe-alameda', ejecutar }),
+  mensajeDelPersonal: (error: Error) => error.message,
+}));
+
+const ejecutar = (peticion: (token: string) => unknown) => peticion('token-admin');
+const hoy = fechaDeHoy();
+const semana = { desde: moverDias(hoy, -6), hasta: hoy };
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  jest
+    .mocked(consultarReporte)
+    .mockImplementation(async (_subdominio, _token, periodo) => reporteDePrueba(periodo));
+});
+
+test('Período elegido con un toque', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  expect(await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' })).toBeVisible();
+  expect(consultarReporte).toHaveBeenCalledWith('cafe-alameda', 'token-admin', {
+    desde: hoy,
+    hasta: hoy,
+  });
+  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  await waitFor(() =>
+    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', semana),
+  );
+  expect(screen.getByRole('button', { name: '7 días' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(nombreDelPeriodo(semana))).toBeVisible();
+  expect(await screen.findByRole('img', { name: /^Ventas por día/ })).toBeInTheDocument();
+});
+
+test('Reporte que cambia sin saltos', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  const cifra = await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  let entregar: (reporte: ReporteDeVentas) => void = () => {};
+  jest.mocked(consultarReporte).mockImplementationOnce(
+    () =>
+      new Promise((resolver) => {
+        entregar = resolver;
+      }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Ayer' }));
+  const contenido = cifra.closest('[aria-busy]');
+  await waitFor(() => expect(contenido).toHaveAttribute('aria-busy', 'true'));
+  expect(cifra).toBeInTheDocument();
+  expect(contenido).toHaveClass('opacity-55');
+  const ayer = moverDias(hoy, -1);
+  entregar(
+    reporteDePrueba(
+      { desde: ayer, hasta: ayer },
+      {
+        resumen: {
+          ventasCentimos: 9000,
+          comprobantes: 3,
+          ticketPromedioCentimos: 3000,
+          unidades: 4,
+        },
+      },
+    ),
+  );
+  expect(await screen.findByText('S/ 90.00', { selector: '.reporte-cifra' })).toBeVisible();
+  expect(contenido).toHaveAttribute('aria-busy', 'false');
+});
+
+test('Cifra comparada con la referencia', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  expect(await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' })).toBeVisible();
+  const cifra = screen.getByText('S/ 150.00', { selector: '.reporte-cifra' }).parentElement;
+  expect(cifra).toHaveTextContent('+25 %');
+  expect(within(cifra as HTMLElement).getByText('vs. S/ 120.00')).toBeVisible();
+});
+
+test('Período sin referencia', async () => {
+  jest.mocked(consultarReporte).mockImplementation(async (_s, _t, periodo) =>
+    reporteDePrueba(periodo, {
+      referencia: {
+        desde: moverDias(periodo.desde, -7),
+        hasta: moverDias(periodo.hasta, -7),
+        ventasCentimos: 0,
+        comprobantes: 0,
+        ticketPromedioCentimos: 0,
+        variaciones: { ventas: null, comprobantes: null, ticketPromedio: null },
+      },
+    }),
+  );
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  expect(await screen.findByText(/No hubo ventas para comparar/)).toBeVisible();
+  expect(screen.queryByText(/^[+−]\d+\s%$/)).not.toBeInTheDocument();
+});
+
+test('Gráfico con su tabla', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  expect(
+    await screen.findByRole('img', { name: 'Ventas por día, S/ 150.00 en total' }),
+  ).toBeInTheDocument();
+  const tabla = screen.getByRole('table', { name: 'Ventas por día' });
+  const filas = within(tabla).getAllByRole('row').slice(1);
+  expect(filas).toHaveLength(7);
+  for (let i = 0; i < 7; i++)
+    expect(filas[i]).toHaveTextContent(nombreDelDia(moverDias(semana.desde, i)));
+  expect(filas[0]).toHaveTextContent('S/ 150.00');
+  expect(
+    screen.getByRole('button', {
+      name: `${nombreDelDia(semana.desde)}: S/ 150.00, 5 comprobantes`,
+    }),
+  ).toHaveAttribute('tabindex', '0');
+});
+
+test('Faltante de caja resaltado', async () => {
+  jest.mocked(consultarReporte).mockImplementation(async (_s, _t, periodo) =>
+    reporteDePrueba(periodo, {
+      turnos: [
+        {
+          id: 't1',
+          abiertoEn: `${hoy}T13:00:00Z`,
+          cerradoEn: `${hoy}T22:00:00Z`,
+          fondoCentimos: 10000,
+          esperadoCentimos: 19000,
+          contadoCentimos: 18800,
+          diferenciaCentimos: -200,
+          cobros: 3,
+        },
+      ],
+    }),
+  );
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  const marca = await screen.findByText(/Faltante/);
+  const fila = marca.closest('li');
+  expect(fila).toHaveClass('reporte-turno-con-faltante');
+  expect(fila).toHaveTextContent('Faltante −S/ 2.00');
+  expect(fila).toHaveTextContent('Contado S/ 188.00');
+});
+
+test('Reporte sin ventas', async () => {
+  jest.mocked(consultarReporte).mockImplementation(async (_s, _t, periodo) =>
+    reporteDePrueba(periodo, {
+      resumen: { ventasCentimos: 0, comprobantes: 0, ticketPromedioCentimos: 0, unidades: 0 },
+      porHora: Array.from({ length: 24 }, (_, hora) => ({
+        hora,
+        ventasCentimos: 0,
+        comprobantes: 0,
+      })),
+      mediosDePago: [],
+      productos: [],
+    }),
+  );
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  expect(await screen.findByRole('heading', { name: 'Todavía no hay ventas hoy' })).toBeVisible();
+  expect(screen.queryByRole('img', { name: /^Ventas por/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Descargar CSV/ })).toBeDisabled();
+});
+
+test('Descarga del reporte', async () => {
+  const nombre = `ventas-cafe-alameda-${semana.desde}-${semana.hasta}.csv`;
+  const archivo = new Blob(['fecha,hora'], { type: 'text/csv' });
+  jest.mocked(descargarReporte).mockResolvedValue({ nombre, archivo });
+  const descargados: string[] = [];
+  const clic = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    descargados.push(this.download);
+  });
+  Object.assign(URL, {
+    createObjectURL: jest.fn(() => 'blob:reporte'),
+    revokeObjectURL: jest.fn(),
+  });
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  await screen.findByRole('img', { name: /^Ventas por día/ });
+  fireEvent.click(screen.getByRole('button', { name: /Descargar CSV/ }));
+  await waitFor(() => expect(descargados).toEqual([nombre]));
+  expect(descargarReporte).toHaveBeenCalledWith('cafe-alameda', 'token-admin', semana);
+  expect(URL.createObjectURL).toHaveBeenCalledWith(archivo);
+  clic.mockRestore();
+});

@@ -15,6 +15,7 @@
     "lint": "biome check .",
     "formatear": "biome check --write .",
     "test": "jest",
+    "test:cobertura": "jest --coverage",
     "e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "tipos:api": "npx --yes openapi-typescript@7.13.0 ../backend/openapi/openapi.yaml -o src/lib/tipos-api.ts",

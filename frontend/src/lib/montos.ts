@@ -14,5 +14,6 @@ export function textoDeSoles(centimos: number) {
 }
 
 export function soles(centimos: number) {
-  return `${centimos < 0 ? '−' : ''}S/ ${textoDeSoles(Math.abs(centimos))}`;
+  const [enteros, decimales] = textoDeSoles(Math.abs(centimos)).split('.');
+  return `${centimos < 0 ? '−' : ''}S/ ${enteros?.replace(/\B(?=(\d{3})+$)/g, ',')}.${decimales}`;
 }

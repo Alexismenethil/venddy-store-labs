@@ -45,11 +45,35 @@ describe('Escenarios con prueba', () => {
     }
   });
 
+  test('Escenario cubierto por la colección de la API', () => {
+    const raiz = mkdtempSync(path.join(tmpdir(), 'venddy-trazabilidad-'));
+    try {
+      mkdirSync(path.join(raiz, 'openspec', 'specs', 'demo'), { recursive: true });
+      mkdirSync(path.join(raiz, 'api'));
+      writeFileSync(
+        path.join(raiz, 'openspec', 'specs', 'demo', 'spec.md'),
+        '#### Scenario: Recorrido por la API\n#### Scenario: Solicitud suelta\n',
+      );
+      writeFileSync(
+        path.join(raiz, 'api', 'demo.postman_collection.json'),
+        JSON.stringify({
+          item: [{ name: 'Recorrido por la API', item: [{ name: 'Solicitud suelta' }] }],
+        }),
+      );
+
+      expect(revisarTrazabilidad(path.join(raiz, 'openspec'), [path.join(raiz, 'api')])).toEqual([
+        { escenario: 'Solicitud suelta', especificacion: 'specs/demo/spec.md' },
+      ]);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
   test('Escenarios del repositorio cubiertos', () => {
     const escenariosUnicos = new Set(
       leerEscenarios(RAIZ_OPENSPEC).map(({ escenario }) => escenario),
     );
-    expect(escenariosUnicos.size).toBeGreaterThanOrEqual(318);
+    expect(escenariosUnicos.size).toBeGreaterThanOrEqual(366);
     expect(revisarTrazabilidad(RAIZ_OPENSPEC, RAICES_DE_PRUEBAS)).toEqual([]);
   });
 });

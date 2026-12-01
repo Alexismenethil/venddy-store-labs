@@ -34,6 +34,7 @@ model TurnoDeCaja {
 
   @@unique([negocioId, id])
   @@index([negocioId, cerradoEn])
+  @@index([negocioId, abiertoEn])
   @@map("turnos_de_caja")
 }
 
@@ -71,6 +72,7 @@ model Cobro {
   @@unique([negocioId, id])
   @@unique([negocioId, numero])
   @@index([negocioId, turnoId, creadoEn])
+  @@index([negocioId, creadoEn])
   @@map("cobros")
 }
 

@@ -42,7 +42,7 @@ rules:
   specs:
     - Cada requisito describe un solo comportamiento observable y usa SHALL o MUST en su texto.
     - Cada escenario usa GIVEN, WHEN y THEN y tiene un nombre único en todo el proyecto.
-    - Cada escenario debe poder automatizarse; su prueba Jest o Playwright lleva exactamente el mismo nombre.
+    - Cada escenario debe poder automatizarse; su prueba Jest o Playwright, o su carpeta de la colección de Newman, lleva exactamente el mismo nombre.
     - En la API, indicar ruta, código HTTP y el código del problema cuando corresponda.
   design:
     - Ubicar cada pieza en su módulo y responsabilidad (dominio, aplicacion, infraestructura, presentacion).

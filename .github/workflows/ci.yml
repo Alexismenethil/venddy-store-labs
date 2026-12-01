@@ -49,6 +49,9 @@ jobs:
         run: npx biome ci .
       - name: Pruebas con cobertura
         run: npm run test:cobertura
+      - name: Resumir cobertura
+        if: always()
+        run: node ../.github/scripts/resumen-de-cobertura.mjs API coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
       - name: Publicar cobertura
         if: always()
         uses: actions/upload-artifact@v7
@@ -81,13 +84,22 @@ jobs:
         run: npm run typecheck
       - name: Lint y formato
         run: npx biome ci .
-      - name: Pruebas
-        run: npm test
+      - name: Pruebas con cobertura
+        run: npm run test:cobertura
+      - name: Resumir cobertura
+        if: always()
+        run: node ../.github/scripts/resumen-de-cobertura.mjs Web coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage/
       - name: Compilar
         run: npm run build
 
   recorridos:
-    name: Carta (Playwright y Lighthouse)
+    name: Recorridos (Newman, Playwright y Lighthouse)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -122,7 +134,7 @@ jobs:
           npm ci
           npm run build
           npx playwright install --with-deps chromium
-      - name: Ejecutar los recorridos y medir la carta
+      - name: Ejecutar los recorridos de la API y de la web y medir la carta
         run: |
           (cd backend && exec node --env-file=.env dist/servidor.js) > "$RUNNER_TEMP/venddy-api.log" 2>&1 &
           api_pid=$!
@@ -133,6 +145,7 @@ jobs:
           curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:4000/salud/listo
           curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 --max-time 5 --output /dev/null http://127.0.0.1:3000/
 
+          (cd backend && npm run recorridos:api)
           cd frontend
           npm run e2e
           CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")" npm run lighthouse
@@ -143,6 +156,7 @@ jobs:
           name: diagnosticos-carta
           include-hidden-files: true
           path: |
+            backend/tests/api/resultados/
             frontend/playwright-report/
             frontend/.lighthouseci/
             ${{ runner.temp }}/venddy-api.log

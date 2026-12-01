@@ -6,6 +6,7 @@ import { OperarCobros } from './aplicacion/cobro.casos-de-uso';
 import { OperarTurno } from './aplicacion/turno.casos-de-uso';
 import { RepositorioDeCobrosPrisma } from './infraestructura/repositorio-de-cobros.prisma';
 import { RepositorioDeTurnosPrisma } from './infraestructura/repositorio-de-turnos.prisma';
+import { VentasDelPeriodoPrisma } from './infraestructura/ventas-del-periodo.prisma';
 import { type ProteccionDeCaja, rutasDeCaja } from './presentacion/caja.rutas';
 
 export function crearModuloCaja(
@@ -17,7 +18,7 @@ export function crearModuloCaja(
   const trabajo = new UnidadDeTrabajoPrisma(prisma);
   const turnos = new RepositorioDeTurnosPrisma();
   const cobros = new RepositorioDeCobrosPrisma();
-  return rutasDeCaja(
+  const rutas = rutasDeCaja(
     new OperarTurno(trabajo, turnos),
     new OperarCobros({
       trabajo,
@@ -29,4 +30,5 @@ export function crearModuloCaja(
     }),
     proteccion,
   );
+  return { rutas, ventas: new VentasDelPeriodoPrisma() };
 }

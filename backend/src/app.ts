@@ -21,6 +21,7 @@ import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
 import type { NotificadorDePedidos } from './modulos/pedidos';
 import { crearModuloPedidos } from './modulos/pedidos/pedidos.modulo';
 import { crearModuloPlataforma } from './modulos/plataforma/plataforma.modulo';
+import { crearModuloReportes } from './modulos/reportes/reportes.modulo';
 
 export interface DependenciasDeApp {
   configuracion: OpcionesDeSeguridad & {
@@ -113,11 +114,16 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     },
   });
   app.use(pedidos.rutas);
+  const caja = crearModuloCaja(prisma, pedidos.cuentasPorCobrar, pedidos.cierreDePedidos, {
+    turno: [administracion.autenticar, administracion.exigirPermiso('turno-y-arqueo')],
+    cobro: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],
+    acceso: accesoDeOperacion,
+  });
+  app.use(caja.rutas);
   app.use(
-    crearModuloCaja(prisma, pedidos.cuentasPorCobrar, pedidos.cierreDePedidos, {
-      turno: [administracion.autenticar, administracion.exigirPermiso('turno-y-arqueo')],
-      cobro: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],
-      acceso: accesoDeOperacion,
+    crearModuloReportes(prisma, caja.ventas, pedidos.productosVendidos, {
+      reglas: [administracion.autenticar, administracion.exigirPermiso('consultar-reportes')],
+      negocioAutenticado: administracion.negocioAutenticado,
     }),
   );
   dependencias.canalDeTiempoReal?.configurarAutorizacion(async (subdominio, token) => {

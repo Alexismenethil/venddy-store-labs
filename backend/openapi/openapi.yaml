@@ -30,6 +30,8 @@ tags:
     description: Carta, opciones, fotos y apariencia para administradores.
   - name: Inventario
     description: Control, ajustes e historial de existencias.
+  - name: Reportes
+    description: Ventas cobradas por rango de fechas, con su comparación y exportación.
 
 paths:
   /salud/en-vivo:
@@ -2550,6 +2552,109 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/reportes/ventas:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Reportes
+      operationId: consultarReporteDeVentas
+      summary: Consultar las ventas cobradas de un rango de fechas
+      security:
+        - sesionDePersonal: []
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Reporte del rango en America/Lima.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: El reporte no se almacena.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReporteDeVentas"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "422":
+          $ref: "#/components/responses/RangoNoValido"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/reportes/ventas.csv:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Reportes
+      operationId: exportarReporteDeVentas
+      summary: Descargar los comprobantes del rango en CSV
+      security:
+        - sesionDePersonal: []
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Un comprobante por fila, en UTF-8 con BOM.
+          headers:
+            x-request-id:
+              $ref: "#/components/headers/IdSolicitud"
+            Cache-Control:
+              description: El archivo no se almacena.
+              schema:
+                type: string
+            Content-Disposition:
+              description: Nombre del archivo, `ventas-<subdominio>-<desde>-<hasta>.csv`.
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "422":
+          $ref: "#/components/responses/RangoNoValido"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
     sesionDePersonal:
@@ -4570,6 +4675,147 @@ components:
               format: uuid
             - type: "null"
 
+    Variacion:
+      anyOf:
+        - type: number
+        - type: "null"
+    ReporteDeVentas:
+      type: object
+      additionalProperties: false
+      required:
+        - desde
+        - hasta
+        - zonaHoraria
+        - resumen
+        - referencia
+        - porDia
+        - porHora
+        - mediosDePago
+        - productos
+        - anulados
+        - turnos
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        zonaHoraria: { type: string, const: America/Lima }
+        resumen:
+          type: object
+          additionalProperties: false
+          required: [ventasCentimos, comprobantes, ticketPromedioCentimos, unidades]
+          properties:
+            ventasCentimos: { type: integer, minimum: 0 }
+            comprobantes: { type: integer, minimum: 0 }
+            ticketPromedioCentimos: { type: integer, minimum: 0 }
+            unidades: { type: integer, minimum: 0 }
+        referencia:
+          type: object
+          additionalProperties: false
+          required:
+            [desde, hasta, ventasCentimos, comprobantes, ticketPromedioCentimos, variaciones]
+          properties:
+            desde: { type: string, format: date }
+            hasta: { type: string, format: date }
+            ventasCentimos: { type: integer, minimum: 0 }
+            comprobantes: { type: integer, minimum: 0 }
+            ticketPromedioCentimos: { type: integer, minimum: 0 }
+            variaciones:
+              type: object
+              additionalProperties: false
+              required: [ventas, comprobantes, ticketPromedio]
+              properties:
+                ventas: { $ref: "#/components/schemas/Variacion" }
+                comprobantes: { $ref: "#/components/schemas/Variacion" }
+                ticketPromedio: { $ref: "#/components/schemas/Variacion" }
+        porDia:
+          type: array
+          maxItems: 92
+          items:
+            type: object
+            additionalProperties: false
+            required: [fecha, ventasCentimos, comprobantes]
+            properties:
+              fecha: { type: string, format: date }
+              ventasCentimos: { type: integer, minimum: 0 }
+              comprobantes: { type: integer, minimum: 0 }
+        porHora:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items:
+            type: object
+            additionalProperties: false
+            required: [hora, ventasCentimos, comprobantes]
+            properties:
+              hora: { type: integer, minimum: 0, maximum: 23 }
+              ventasCentimos: { type: integer, minimum: 0 }
+              comprobantes: { type: integer, minimum: 0 }
+        mediosDePago:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [medio, montoCentimos, cobros]
+            properties:
+              medio:
+                type: string
+                enum: [efectivo, yape, plin, tarjeta, transferencia]
+              montoCentimos: { type: integer, minimum: 0 }
+              cobros: { type: integer, minimum: 0 }
+        productos:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [productoId, nombre, unidades, importeCentimos]
+            properties:
+              productoId: { type: string, format: uuid }
+              nombre: { type: string }
+              unidades: { type: integer, minimum: 0 }
+              importeCentimos: { type: integer, minimum: 0 }
+        anulados:
+          type: object
+          additionalProperties: false
+          required: [pedidos, totalCentimos]
+          properties:
+            pedidos: { type: integer, minimum: 0 }
+            totalCentimos: { type: integer, minimum: 0 }
+        turnos:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - abiertoEn
+              - cerradoEn
+              - fondoCentimos
+              - esperadoCentimos
+              - contadoCentimos
+              - diferenciaCentimos
+              - cobros
+            properties:
+              id: { type: string, format: uuid }
+              abiertoEn: { type: string, format: date-time }
+              cerradoEn:
+                anyOf:
+                  - { type: string, format: date-time }
+                  - type: "null"
+              fondoCentimos: { type: integer, minimum: 0 }
+              esperadoCentimos:
+                anyOf:
+                  - { type: integer, minimum: 0 }
+                  - type: "null"
+              contadoCentimos:
+                anyOf:
+                  - { type: integer, minimum: 0 }
+                  - type: "null"
+              diferenciaCentimos:
+                anyOf:
+                  - type: integer
+                  - type: "null"
+              cobros: { type: integer, minimum: 0 }
+
   responses:
     CredencialesNoValidas:
       description: Credenciales no válidas (credenciales-no-validas).
@@ -4679,6 +4925,12 @@ components:
 
     SolicitudInvalida:
       description: La solicitud no cumple el contrato.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+    RangoNoValido:
+      description: Rango de fechas inválido, futuro o de más de 92 días (rango-no-valido).
       content:
         application/problem+json:
           schema:

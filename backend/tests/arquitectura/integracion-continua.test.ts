@@ -4,6 +4,9 @@ import { parse } from 'yaml';
 
 interface Paso {
   run?: string;
+  uses?: string;
+  if?: string;
+  with?: { name?: string; path?: string };
 }
 
 interface Trabajo {
@@ -23,6 +26,10 @@ const TEXTO_DEL_FLUJO = readFileSync(
 );
 const flujo: Flujo = parse(TEXTO_DEL_FLUJO);
 const configuracionJest = require('../../jest.config.js');
+const CONFIGURACION_JEST_WEB = readFileSync(
+  path.resolve(__dirname, '..', '..', '..', 'frontend', 'jest.config.js'),
+  'utf8',
+);
 
 describe('Comprobaciones en cada cambio', () => {
   test('Disparadores del flujo', () => {
@@ -57,7 +64,7 @@ describe('Comprobaciones en cada cambio', () => {
       'git diff --exit-code src/lib/tipos-api.ts',
       'npm run typecheck',
       'biome ci',
-      'npm test',
+      'npm run test:cobertura',
       'npm run build',
     ]) {
       expect(comandos).toContain(comando);
@@ -74,10 +81,28 @@ describe('Comprobaciones en cada cambio', () => {
       'next start',
       '/salud/listo',
       'playwright install',
+      'npm run recorridos:api',
       'npm run e2e',
       'npm run lighthouse',
     ]) {
       expect(comandos).toContain(comando);
+    }
+  });
+});
+
+describe('Cobertura visible', () => {
+  test('Cobertura visible en cada ejecución', () => {
+    for (const [trabajo, artefacto] of [
+      ['backend', 'cobertura-backend'],
+      ['frontend', 'cobertura-frontend'],
+    ] as const) {
+      const pasos = flujo.jobs[trabajo]?.steps ?? [];
+      const resumen = pasos.find((paso) => paso.run?.includes('resumen-de-cobertura.mjs'));
+      const publicacion = pasos.find((paso) => paso.with?.name === artefacto);
+      expect(resumen?.run).toContain('coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"');
+      expect(resumen?.if).toBe('always()');
+      expect(publicacion?.uses).toMatch(/^actions\/upload-artifact@/);
+      expect(publicacion?.if).toBe('always()');
     }
   });
 });
@@ -98,5 +123,13 @@ describe('Cobertura mínima', () => {
       expect(global[medida]).toBeGreaterThanOrEqual(80);
     }
     expect(configuracionJest.collectCoverageFrom).toContain('!src/generated/**');
+  });
+
+  test('Umbral de cobertura del frontend', () => {
+    expect(CONFIGURACION_JEST_WEB).toContain(
+      'coverageThreshold: { global: { lines: 80, statements: 80, branches: 80 } }',
+    );
+    expect(CONFIGURACION_JEST_WEB).toContain("'!src/lib/tipos-api.ts'");
+    expect(CONFIGURACION_JEST_WEB).toContain("'json-summary'");
   });
 });
