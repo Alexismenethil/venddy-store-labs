@@ -2,8 +2,10 @@
 
 import { encode } from 'uqr';
 import type { MesaConToken } from '@/lib/api';
+import { rutaDeCartaDelNegocio } from '@/lib/subdominio';
 import { botonMarca, botonSimple } from './estilos';
 import { HojaDelPersonal } from './hoja-del-personal';
+import { useSesionDelPersonal } from './sesion-del-personal';
 
 export function CodigoQr({
   mesa,
@@ -14,7 +16,8 @@ export function CodigoQr({
   nombre: string;
   alCerrar: () => void;
 }) {
-  const url = new URL('/', window.location.origin);
+  const { subdominio } = useSesionDelPersonal();
+  const url = new URL(rutaDeCartaDelNegocio(subdominio), window.location.origin);
   url.hash = `mesa=${mesa.token}`;
   const { data, size } = encode(url.href, { border: 4 });
   const puntos = data

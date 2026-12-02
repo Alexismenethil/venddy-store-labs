@@ -19,7 +19,9 @@ import {
 } from '@/componentes/ui/iconos';
 import type { SesionDePersonal } from '@/lib/api';
 import { unirClases } from '@/lib/clases';
+import { rutaDeCartaDelNegocio } from '@/lib/subdominio';
 import { roles } from './estilos';
+import { useSesionDelPersonal } from './sesion-del-personal';
 
 type Icono = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -71,6 +73,7 @@ export function MenuLateral({
   ir,
   salir,
 }: Navegacion & { nombre: string; persona: Persona; salir: () => void }) {
+  const { subdominio } = useSesionDelPersonal();
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-marca px-4 py-6 text-sobre-marca lg:flex">
       <div className="px-2">
@@ -115,7 +118,7 @@ export function MenuLateral({
         </div>
         <div className="mt-3 grid grid-cols-2 gap-1.5">
           <a
-            href="/"
+            href={rutaDeCartaDelNegocio(subdominio)}
             target="_blank"
             rel="noopener"
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[0.8rem] bg-sobre-marca/10 text-nota font-semibold transition-colors hover:bg-sobre-marca/20 focus-visible:outline-2 focus-visible:outline-sobre-marca"

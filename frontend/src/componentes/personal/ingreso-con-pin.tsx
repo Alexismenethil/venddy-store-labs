@@ -5,6 +5,7 @@ import { inicial } from '@/componentes/carta/foto-de-producto';
 import { guardar, leerGuardado } from '@/componentes/pedido/almacenamiento';
 import { ErrorDeLaApi, listarAcceso, type PersonaParaIngreso } from '@/lib/api';
 import { unirClases } from '@/lib/clases';
+import { rutaDeCartaDelNegocio } from '@/lib/subdominio';
 import { botonSimple, panel } from './estilos';
 import { SelectorDePersona } from './selector-de-persona';
 import { useSesionDelPersonal } from './sesion-del-personal';
@@ -103,7 +104,7 @@ export function IngresoConPin({ nombre }: { nombre: string }) {
         </h1>
         <span aria-hidden="true" className="filete mx-auto mt-5 max-w-48 lg:mx-0 lg:mt-7" />
         <a
-          href="/"
+          href={rutaDeCartaDelNegocio(subdominio)}
           className="mt-4 inline-flex min-h-11 items-center text-apoyo font-semibold text-marca-texto underline underline-offset-4 lg:mt-6"
         >
           Volver a la carta

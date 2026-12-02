@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { IconoSiguiente } from '@/componentes/ui/iconos';
+import { negociosPorRuta } from '@/lib/subdominio';
 
 const SUBDOMINIO = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -9,6 +10,7 @@ export function urlDelPanel(
   subdominio: string,
   { protocol, host }: { protocol: string; host: string },
 ) {
+  if (negociosPorRuta()) return `${protocol}//${host}/personal/${encodeURIComponent(subdominio)}`;
   return `${protocol}//${subdominio}.${host.replace(/^www\./, '')}/personal`;
 }
 
@@ -57,7 +59,7 @@ export function IngresoAlNegocio({
           id={`${id}-dominio`}
           className="hidden shrink-0 pr-3 text-[0.95rem] text-tinta-suave sm:inline"
         >
-          .{dominio}
+          {negociosPorRuta() ? ` en ${dominio}` : `.${dominio}`}
         </span>
         <button
           type="submit"

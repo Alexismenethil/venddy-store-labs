@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import Inicio from '@/app/page';
 import { IngresoAlNegocio, urlDelPanel } from '@/componentes/portada/ingreso-al-negocio';
+import { rutaDeCartaDelNegocio } from '@/lib/subdominio';
 
 beforeEach(() => {
   Object.defineProperties(HTMLDialogElement.prototype, {
@@ -37,6 +38,21 @@ test('Portada sin enlaces a cartas', () => {
   const destinos = screen.getAllByRole('link').map((enlace) => enlace.getAttribute('href') ?? '');
   expect(destinos.length).toBeGreaterThan(0);
   for (const destino of destinos) expect(destino).toMatch(/^(#|\/)/);
+});
+
+test('Ingreso y carta bajo el dominio raíz cuando se habilitan las rutas por negocio', () => {
+  const entorno = jest.replaceProperty(process, 'env', {
+    ...process.env,
+    NEXT_PUBLIC_NEGOCIOS_POR_RUTA: '1',
+  });
+  try {
+    expect(urlDelPanel('dulce-portal', { protocol: 'https:', host: 'venddy.store' })).toBe(
+      'https://venddy.store/personal/dulce-portal',
+    );
+    expect(rutaDeCartaDelNegocio('dulce-portal')).toBe('/carta/dulce-portal');
+  } finally {
+    entorno.restore();
+  }
 });
 
 test('Ingreso al negocio desde la portada', () => {
