@@ -26,19 +26,21 @@ test('Sección actual marcada', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Secciones de la carta' });
-  await expect(nav.getByRole('link', { name: 'Crepes dulces' })).toHaveAttribute(
-    'aria-current',
-    'true',
-  );
+  const pestanas = nav.getByRole('link');
+  const primera = pestanas.nth(0);
+  const segunda = pestanas.nth(1);
+  const tercera = pestanas.nth(2);
+  await expect(primera).toHaveAttribute('aria-current', 'true');
 
-  const bebidas = page.getByRole('region', { name: 'Bebidas' });
-  await bebidas.evaluate((seccion) => seccion.scrollIntoView({ block: 'start' }));
-  await expect(nav.getByRole('link', { name: 'Bebidas' })).toHaveAttribute('aria-current', 'true');
-  await expect(nav.getByRole('link', { name: 'Crepes dulces' })).not.toHaveAttribute(
-    'aria-current',
-  );
+  const seccion = page.getByRole('region', {
+    name: (await segunda.textContent()) ?? '',
+    exact: true,
+  });
+  await seccion.evaluate((elemento) => elemento.scrollIntoView({ block: 'start' }));
+  await expect(segunda).toHaveAttribute('aria-current', 'true');
+  await expect(primera).not.toHaveAttribute('aria-current');
 
-  await nav.getByRole('link', { name: 'Helados' }).click();
-  await expect(nav.getByRole('link', { name: 'Helados' })).toHaveAttribute('aria-current', 'true');
+  await tercera.click();
+  await expect(tercera).toHaveAttribute('aria-current', 'true');
   await expect(page).toHaveURL(/#seccion-/);
 });

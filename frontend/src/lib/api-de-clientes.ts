@@ -50,10 +50,15 @@ export async function consultarMisPedidos(
 export function listarClientes(
   subdominio: string,
   token: string,
-  buscar = '',
+  {
+    buscar = '',
+    pagina = 1,
+    tamano = 20,
+  }: { buscar?: string; pagina?: number; tamano?: number } = {},
 ): Promise<ClientesDelNegocio> {
-  const consulta = buscar.trim() ? `?buscar=${encodeURIComponent(buscar.trim())}` : '';
-  return solicitar(ruta(subdominio, consulta), opcionesDePersonal('GET', token));
+  const consulta = new URLSearchParams({ pagina: String(pagina), tamano: String(tamano) });
+  if (buscar.trim()) consulta.set('buscar', buscar.trim());
+  return solicitar(ruta(subdominio, `?${consulta}`), opcionesDePersonal('GET', token));
 }
 
 export function credencialDePrueba(correo: string, nombre: string): string {

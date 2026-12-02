@@ -1,7 +1,7 @@
 import { ErrorDeDominio } from '../../../compartido/dominio/errores';
 
 export const ZONA_HORARIA = 'America/Lima';
-export const DIAS_MAXIMOS = 92;
+export const DIAS_MAXIMOS = 366;
 const DIA_MS = 86_400_000;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -12,7 +12,12 @@ export interface Periodo {
 
 const numeroDeDia = (fecha: string) => Date.parse(`${fecha}T00:00:00Z`) / DIA_MS;
 const fechaDelDia = (dia: number) => new Date(dia * DIA_MS).toISOString().slice(0, 10);
-const esFecha = (texto: string) => FECHA.test(texto) && fechaDelDia(numeroDeDia(texto)) === texto;
+
+function esFecha(texto: string): boolean {
+  if (!FECHA.test(texto)) return false;
+  const dia = numeroDeDia(texto);
+  return Number.isFinite(dia) && fechaDelDia(dia) === texto;
+}
 
 const formatoLocal = new Intl.DateTimeFormat('en-CA', {
   timeZone: ZONA_HORARIA,
@@ -56,11 +61,27 @@ export function diasDe(periodo: Periodo): string[] {
   return Array.from({ length: largoDe(periodo) }, (_, i) => fechaDelDia(inicio + i));
 }
 
+const esFinDeMes = (fecha: string) => fechaDelDia(numeroDeDia(fecha) + 1).endsWith('-01');
+
+function moverMeses(fecha: string, meses: number, alFinal: boolean): string {
+  const [anio = 0, mes = 1, dia = 1] = fecha.split('-').map(Number);
+  const destino = new Date(Date.UTC(anio, mes - 1 + meses, 1));
+  const tope = new Date(
+    Date.UTC(destino.getUTCFullYear(), destino.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  destino.setUTCDate(alFinal ? tope : Math.min(dia, tope));
+  return destino.toISOString().slice(0, 10);
+}
+
 export function referenciaDe(periodo: Periodo): Periodo {
-  const largo = largoDe(periodo);
-  const salto = largo === 1 ? 7 : largo;
+  if (largoDe(periodo) <= 7)
+    return {
+      desde: fechaDelDia(numeroDeDia(periodo.desde) - 7),
+      hasta: fechaDelDia(numeroDeDia(periodo.hasta) - 7),
+    };
+  const meses = largoDe(periodo) <= 31 ? 1 : 12;
   return {
-    desde: fechaDelDia(numeroDeDia(periodo.desde) - salto),
-    hasta: fechaDelDia(numeroDeDia(periodo.hasta) - salto),
+    desde: moverMeses(periodo.desde, -meses, false),
+    hasta: moverMeses(periodo.hasta, -meses, esFinDeMes(periodo.hasta)),
   };
 }

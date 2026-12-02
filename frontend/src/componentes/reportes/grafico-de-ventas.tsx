@@ -3,10 +3,10 @@
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import type { ReporteDeVentas } from '@/lib/api-de-reportes';
 import { soles } from '@/lib/montos';
-import { inicialDelDia, nombreDelDia } from './fechas';
+import { inicialDelDia, inicialDelMes, mesDe, nombreDelDia } from './fechas';
 import { cifraCorta, comprobantes, hora, marcasDelEje, solesCortos } from './formato';
 
-interface Barra {
+export interface Barra {
   clave: string;
   eje: string;
   titulo: string;
@@ -16,30 +16,55 @@ interface Barra {
 
 interface Serie {
   titulo: string;
-  unidad: 'hora' | 'dia';
+  unidad: 'hora' | 'dia' | 'mes';
   barras: Barra[];
 }
 
 const ARRIBA = 20;
 const EJE = 24;
 
-export function serieDelReporte(reporte: ReporteDeVentas): Serie {
-  if (reporte.desde === reporte.hasta) {
-    const activas = reporte.porHora.filter((h) => h.ventasCentimos > 0);
-    const inicio = Math.min(8, activas[0]?.hora ?? 8);
-    const fin = Math.max(20, activas.at(-1)?.hora ?? 20);
-    return {
-      titulo: 'Ventas por hora',
-      unidad: 'hora',
-      barras: reporte.porHora.slice(inicio, fin + 1).map((h) => ({
-        clave: String(h.hora),
-        eje: String(h.hora),
-        titulo: `De ${hora(h.hora)} a ${hora((h.hora + 1) % 24)}`,
-        valor: h.ventasCentimos,
-        detalle: comprobantes(h.comprobantes),
-      })),
-    };
+export function serieDeHoras(reporte: ReporteDeVentas): Serie {
+  const activas = reporte.porHora.filter((h) => h.ventasCentimos > 0);
+  const inicio = Math.min(8, activas[0]?.hora ?? 8);
+  const fin = Math.max(20, activas.at(-1)?.hora ?? 20);
+  return {
+    titulo: 'Ventas por hora',
+    unidad: 'hora',
+    barras: reporte.porHora.slice(inicio, fin + 1).map((h) => ({
+      clave: String(h.hora),
+      eje: String(h.hora),
+      titulo: `De ${hora(h.hora)} a ${hora((h.hora + 1) % 24)}`,
+      valor: h.ventasCentimos,
+      detalle: comprobantes(h.comprobantes),
+    })),
+  };
+}
+
+function serieDeMeses(reporte: ReporteDeVentas): Serie {
+  const meses = new Map<string, { valor: number; cuantos: number }>();
+  for (const { fecha, ventasCentimos, comprobantes: cuantos } of reporte.porDia) {
+    const mes = meses.get(fecha.slice(0, 7)) ?? { valor: 0, cuantos: 0 };
+    meses.set(fecha.slice(0, 7), {
+      valor: mes.valor + ventasCentimos,
+      cuantos: mes.cuantos + cuantos,
+    });
   }
+  return {
+    titulo: 'Ventas por mes',
+    unidad: 'mes',
+    barras: [...meses].map(([mes, { valor, cuantos }]) => ({
+      clave: mes,
+      eje: inicialDelMes(`${mes}-01`),
+      titulo: mesDe(`${mes}-01`),
+      valor,
+      detalle: comprobantes(cuantos),
+    })),
+  };
+}
+
+export function serieDelReporte(reporte: ReporteDeVentas, porMes = false): Serie {
+  if (reporte.desde === reporte.hasta) return serieDeHoras(reporte);
+  if (porMes || reporte.porDia.length > 62) return serieDeMeses(reporte);
   const pocos = reporte.porDia.length <= 7;
   return {
     titulo: 'Ventas por día',
@@ -54,7 +79,7 @@ export function serieDelReporte(reporte: ReporteDeVentas): Serie {
   };
 }
 
-function useTamano() {
+export function useTamano() {
   const ref = useRef<HTMLDivElement>(null);
   const [tamano, setTamano] = useState({ ancho: 0, alto: 0 });
   useEffect(() => {
@@ -118,7 +143,8 @@ export function GraficoDeVentas({ titulo, unidad, barras }: Serie) {
       <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-nota">
         <span className="font-semibold text-tinta">{titulo}</span>
         <span className="text-tinta-suave">
-          {unidad === 'hora' ? 'Pico' : 'Mejor día'}: {barras[mejor]?.titulo.toLowerCase()}
+          {{ hora: 'Pico', dia: 'Mejor día', mes: 'Mejor mes' }[unidad]}:{' '}
+          {barras[mejor]?.titulo.toLowerCase()}
         </span>
       </figcaption>
       <div ref={caja} className="relative h-44 sm:h-52 lg:h-56">
@@ -238,7 +264,7 @@ export function GraficoDeVentas({ titulo, unidad, barras }: Serie) {
           <caption>{titulo}</caption>
           <thead>
             <tr>
-              <th scope="col">{unidad === 'hora' ? 'Hora' : 'Día'}</th>
+              <th scope="col">{{ hora: 'Hora', dia: 'Día', mes: 'Mes' }[unidad]}</th>
               <th scope="col">Ventas</th>
               <th scope="col">Comprobantes</th>
             </tr>

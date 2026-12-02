@@ -83,7 +83,9 @@ beforeEach(() => {
   jest.mocked(listarMesas).mockResolvedValue([]);
   jest.mocked(listarClientes).mockResolvedValue({
     resumen: { total: 0, nuevos: 0, frecuentes: 0 },
+    destacados: [],
     clientes: [],
+    pagina: { numero: 1, tamano: 20, total: 0, paginas: 0 },
   });
   jest
     .mocked(consultarReporte)
@@ -271,6 +273,28 @@ test('Inicio con el día del negocio', async () => {
   expect(within(stock).queryByText('Torta')).not.toBeInTheDocument();
   fireEvent.click(within(stock).getByRole('button', { name: /Ver stock/ }));
   expect(await screen.findByRole('heading', { name: 'Stock' })).toBeVisible();
+});
+
+test('Inicio con indicadores y gráficos', async () => {
+  jest.mocked(listarClientes).mockResolvedValue({
+    resumen: { total: 24, nuevos: 3, frecuentes: 7 },
+    destacados: [],
+    clientes: [],
+    pagina: { numero: 1, tamano: 1, total: 24, paginas: 24 },
+  });
+  montar('token-admin');
+  const indicadores = ['Ventas de hoy', 'Pedidos de hoy', 'Ticket promedio', 'Clientes'];
+  for (const nombre of indicadores)
+    expect(await screen.findByRole('article', { name: nombre })).toBeVisible();
+  expect(
+    await within(screen.getByRole('article', { name: 'Ticket promedio' })).findByText('+25 %'),
+  ).toBeVisible();
+  expect(within(screen.getByRole('article', { name: 'Clientes' })).getByText('24')).toBeVisible();
+  const horas = await screen.findByRole('article', { name: 'Horas pico' });
+  expect(within(horas).getByRole('img', { name: /^Ventas por hora/ })).toBeInTheDocument();
+  const medios = screen.getByRole('region', { name: 'Medios de pago' });
+  expect(medios.querySelector('img[data-medio="yape"]')).not.toBeNull();
+  expect(screen.getByRole('img', { name: 'Capuchino' })).toBeVisible();
 });
 
 test('Inicio sin ventas todavía', async () => {

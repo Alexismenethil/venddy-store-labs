@@ -2,6 +2,7 @@ import { horaDeCocina } from '@/componentes/cocina/estado-del-tablero';
 import { botonSimple } from '@/componentes/personal/estilos';
 import type { Cobro } from '@/lib/api-de-caja';
 import { soles } from '@/lib/montos';
+import { LogoDeMedio } from './logo-de-medio';
 import { nombreDelMedio } from './medios-de-pago';
 
 export function CobrosDelTurno({
@@ -40,8 +41,16 @@ export function CobrosDelTurno({
             <p className="mt-1 text-apoyo text-tinta-suave">
               {cobro.mesa} · {horaDeCocina(cobro.creadoEn)}
             </p>
-            <p className="text-nota text-tinta-suave">
-              {cobro.pagos.map(({ medio }) => nombreDelMedio(medio)).join(' · ')}
+            <p className="mt-1.5 flex flex-wrap gap-1.5 text-nota text-tinta-suave">
+              {cobro.pagos.map(({ medio }) => (
+                <span
+                  key={medio}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-fondo py-0.5 pr-2.5 pl-1 font-semibold"
+                >
+                  <LogoDeMedio medio={medio} className="size-5" />
+                  {nombreDelMedio(medio)}
+                </span>
+              ))}
             </p>
             <button
               type="button"

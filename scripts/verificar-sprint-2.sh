@@ -30,6 +30,10 @@ omitir() {
   fallas=1
 }
 
+calidad_estatica() {
+  npm --prefix "$1" run typecheck && npm --prefix "$1" run lint
+}
+
 medir_cartas() {
   local navegador
   navegador="$(node -p "require('./frontend/node_modules/@playwright/test').chromium.executablePath()")" || return 1
@@ -38,6 +42,8 @@ medir_cartas() {
 
 ejecutar openspec 'OpenSpec · especificaciones y criterios de aceptación' \
   openspec validate --all --strict --no-interactive
+ejecutar calidad-web 'TypeScript y Biome · web' calidad_estatica frontend
+ejecutar calidad-backend 'TypeScript y Biome · backend' calidad_estatica backend
 ejecutar web 'Jest web · componentes y cobertura' \
   npm --prefix frontend run test:cobertura -- --runInBand
 

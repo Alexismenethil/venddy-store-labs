@@ -119,9 +119,29 @@ test('Unidades retiradas fuera del ranking', async () => {
   expect((await local.cobrar([pedido.id], 2400)).status).toBe(201);
   const { productos, resumen } = (await reporte(local, hoy(), hoy())).body;
   expect(productos).toEqual([
-    { productoId: local.torta, nombre: 'Torta de chocolate', unidades: 2, importeCentimos: 2400 },
+    {
+      productoId: local.torta,
+      nombre: 'Torta de chocolate',
+      unidades: 2,
+      importeCentimos: 2400,
+      foto: null,
+    },
   ]);
   expect(resumen.unidades).toBe(2);
+});
+
+test('Productos vendidos con su foto', async () => {
+  const local = await caja.crear();
+  expect((await local.abrir()).status).toBe(201);
+  const pedido = await local.pedidoTortas(1);
+  const foto = '/demo/productos/torta-de-chocolate.webp';
+  await local.propietario.query('UPDATE lineas_de_pedido SET foto = $1 WHERE pedido_id = $2', [
+    foto,
+    pedido.id,
+  ]);
+  expect((await local.cobrar([pedido.id], 1200)).status).toBe(201);
+  const { productos } = (await reporte(local, hoy(), hoy())).body;
+  expect(productos).toEqual([expect.objectContaining({ productoId: local.torta, foto })]);
 });
 
 test('Anulados fuera de las ventas', async () => {
@@ -201,10 +221,10 @@ test('Rango invertido', async () => {
   esperarProblema(await reporte(local, hoy(), moverDias(hoy(), -10)), 422, 'rango-no-valido');
 });
 
-test('Rango de más de 92 días', async () => {
+test('Rango de más de un año', async () => {
   const local = await caja.crear();
-  esperarProblema(await reporte(local, moverDias(hoy(), -92), hoy()), 422, 'rango-no-valido');
-  expect((await reporte(local, moverDias(hoy(), -91), hoy())).status).toBe(200);
+  esperarProblema(await reporte(local, moverDias(hoy(), -366), hoy()), 422, 'rango-no-valido');
+  expect((await reporte(local, moverDias(hoy(), -365), hoy())).status).toBe(200);
 });
 
 test('Reporte sin permiso', async () => {

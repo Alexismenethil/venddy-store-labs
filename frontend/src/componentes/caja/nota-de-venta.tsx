@@ -5,6 +5,7 @@ import { botonMarca, botonSimple } from '@/componentes/personal/estilos';
 import { IconoCheck, IconoNota } from '@/componentes/ui/iconos';
 import type { NotaDeVenta as Nota } from '@/lib/api-de-caja';
 import { soles } from '@/lib/montos';
+import { LogoDeMedio } from './logo-de-medio';
 import { nombreDelMedio } from './medios-de-pago';
 
 const fechaDeNota = new Intl.DateTimeFormat('es-PE', {
@@ -71,7 +72,10 @@ export function NotaDeVenta({
           {nota.pagos.map(({ medio, montoCentimos, recibidoCentimos }) => (
             <div key={medio}>
               <div className="flex justify-between gap-2">
-                <dt>{nombreDelMedio(medio)}</dt>
+                <dt className="flex items-center gap-1.5">
+                  <LogoDeMedio medio={medio} className="size-4" />
+                  {nombreDelMedio(medio)}
+                </dt>
                 <dd>{soles(montoCentimos)}</dd>
               </div>
               {recibidoCentimos !== undefined && (

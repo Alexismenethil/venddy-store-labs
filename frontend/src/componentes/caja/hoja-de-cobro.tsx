@@ -2,8 +2,10 @@
 
 import { useRef, useState } from 'react';
 import { botonMarca, botonSimple } from '@/componentes/personal/estilos';
+import { IconoCheck } from '@/componentes/ui/iconos';
 import type { CuentaPorCobrar, MedioDePago, SolicitudDeCobro } from '@/lib/api-de-caja';
 import { centimosDesdeSoles, soles, textoDeSoles } from '@/lib/montos';
+import { LogoDeMedio } from './logo-de-medio';
 import { MEDIOS, nombreDelMedio } from './medios-de-pago';
 import { CampoDeMonto } from './turno-de-caja';
 
@@ -147,27 +149,25 @@ export function HojaDeCobro({ cuenta, ocupado, problema, cobrar }: Props) {
             </button>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {MEDIOS.map(({ id, nombre, icono }) => (
+            {MEDIOS.map(({ id, nombre }) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={id === medio}
                 onClick={() => elegir(id)}
-                className="grid min-h-16 place-content-center justify-items-center gap-1 rounded-xl border border-linea bg-fondo px-1 py-2 text-nota font-bold aria-pressed:border-marca aria-pressed:bg-marca aria-pressed:text-sobre-marca"
+                className="group relative grid min-h-20 place-content-center justify-items-center gap-1.5 rounded-2xl border border-linea bg-superficie px-1 py-2.5 text-nota font-bold text-tinta-suave shadow-suave transition-[border-color,box-shadow,color,translate] duration-200 hover:-translate-y-0.5 hover:border-marca/40 aria-pressed:border-marca aria-pressed:text-tinta aria-pressed:shadow-media aria-pressed:ring-2 aria-pressed:ring-marca/20"
               >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="size-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={icono} />
-                </svg>
+                <LogoDeMedio
+                  medio={id}
+                  className="size-9 transition-transform duration-200 group-hover:scale-105"
+                />
                 {nombre}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 hidden size-4.5 place-items-center rounded-full bg-marca text-sobre-marca group-aria-pressed:grid"
+                >
+                  <IconoCheck className="size-3" strokeWidth={3} />
+                </span>
               </button>
             ))}
           </div>

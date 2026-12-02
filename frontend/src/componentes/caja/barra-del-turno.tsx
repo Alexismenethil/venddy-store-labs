@@ -1,5 +1,6 @@
 import { inicial } from '@/componentes/carta/foto-de-producto';
 import { horaDeCocina } from '@/componentes/cocina/estado-del-tablero';
+import { IconoCaja, IconoMoneda, IconoRecibo, IconoSalir } from '@/componentes/ui/iconos';
 import type { TurnoDeCaja } from '@/lib/api-de-caja';
 import { soles } from '@/lib/montos';
 
@@ -14,7 +15,7 @@ interface Props {
 }
 
 const boton =
-  'min-h-11 rounded-xl border border-current/30 px-3 text-apoyo font-semibold hover:bg-sobre-marca/10 sm:px-4';
+  'inline-flex min-h-11 items-center gap-2 rounded-xl border border-current/30 px-3 text-apoyo font-semibold hover:bg-sobre-marca/10 sm:px-4';
 
 export function BarraDelTurno({
   nombre,
@@ -58,20 +59,24 @@ export function BarraDelTurno({
         <div className="flex flex-wrap items-center gap-2">
           {turno && (
             <button type="button" onClick={alMovimiento} className={boton}>
+              <IconoMoneda className="size-4" />
               Movimiento
             </button>
           )}
           <button type="button" onClick={alHistorial} className={boton}>
+            <IconoRecibo className="size-4" />
             Cobros del turno
           </button>
           {turno && (
             <button type="button" onClick={alCierre} className={boton}>
+              <IconoCaja className="size-4" />
               Cerrar turno
             </button>
           )}
           <span className="ml-auto text-nota font-semibold xl:ml-1">{persona}</span>
           {alSalir && (
             <button type="button" onClick={alSalir} className={boton}>
+              <IconoSalir className="size-4" />
               Cerrar sesión
             </button>
           )}

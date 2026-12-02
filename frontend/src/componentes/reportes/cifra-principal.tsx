@@ -1,13 +1,17 @@
 import type { CSSProperties } from 'react';
 import type { ReporteDeVentas } from '@/lib/api-de-reportes';
 import { soles } from '@/lib/montos';
-import { diasDe, nombreCorto, nombreDelDia } from './fechas';
+import { diasDe, type Eleccion, fechaDeHoy, mesDe, nombreCorto, nombreDelDia } from './fechas';
 import { Variacion } from './piezas';
-import type { Eleccion } from './use-reporte';
 
 function etiquetaDe(reporte: ReporteDeVentas, eleccion: Eleccion) {
-  if (eleccion === 'hoy') return 'Ventas de hoy';
-  if (reporte.desde === reporte.hasta) return `Ventas del ${nombreDelDia(reporte.desde)}`;
+  if (reporte.desde === reporte.hasta)
+    return reporte.desde === fechaDeHoy()
+      ? 'Ventas de hoy'
+      : `Ventas del ${nombreDelDia(reporte.desde)}`;
+  if (eleccion === 'semana') return 'Ventas de la semana';
+  if (eleccion === 'mes') return `Ventas de ${mesDe(reporte.desde).split(' ')[0]?.toLowerCase()}`;
+  if (eleccion === 'anio') return `Ventas de ${reporte.desde.slice(0, 4)}`;
   return `Ventas de ${diasDe(reporte)} días`;
 }
 

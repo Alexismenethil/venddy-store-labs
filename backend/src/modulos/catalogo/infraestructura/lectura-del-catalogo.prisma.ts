@@ -76,15 +76,11 @@ export function noEncontrado(tipo: 'seccion' | 'producto' | 'opcion'): ErrorDelR
 }
 
 export async function aparienciaDe(db: TransaccionDeNegocio, negocioId: string) {
-  const negocio = await db.negocio.findUniqueOrThrow({
-    where: { id: negocioId },
-    select: { tipo: true },
-  });
   const registro = await db.temaDeCarta.findUnique({ where: { negocioId } });
   const preferencias = registro ? preferenciasDe(registro) : {};
   return {
     preferencias,
-    ...resolverTema(preferencias, negocio.tipo),
+    ...resolverTema(preferencias),
     fotoDeFondo: registro?.fotoDeFondo ?? null,
   };
 }

@@ -5,12 +5,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { inicial } from '@/componentes/carta/foto-de-producto';
 import { Precio } from '@/componentes/carta/precio';
 import {
+  IconoActualizar,
   IconoAnterior,
   IconoAviso,
   IconoBolsa,
   IconoCerrar,
   IconoCheck,
+  IconoEnviar,
   IconoPapelera,
+  IconoSiguiente,
 } from '@/componentes/ui/iconos';
 import type { LineaRechazada } from '@/lib/api';
 import { MesaDelQr } from './mesa-del-qr';
@@ -268,13 +271,24 @@ export function HojaDelPedido() {
             onClick={confirmando ? confirmar : () => setPaso('confirmar')}
             className="flex h-14 w-full items-center justify-center gap-2.5 rounded-[1.2rem] bg-marca px-4 text-nota font-bold uppercase tracking-[0.08em] text-sobre-marca shadow-media transition-[scale,background-color] duration-300 ease-liquido hover:bg-marca/90 active:scale-[0.98] disabled:bg-tinta/12 disabled:text-tinta-suave disabled:shadow-none"
           >
-            {!confirmando
-              ? 'Continuar'
-              : enviando
-                ? 'Enviando…'
-                : envio.estado === 'error'
-                  ? 'Reintentar'
-                  : 'Enviar pedido'}
+            {!confirmando ? (
+              <>
+                Continuar
+                <IconoSiguiente className="size-4" strokeWidth={2.6} />
+              </>
+            ) : enviando ? (
+              'Enviando…'
+            ) : envio.estado === 'error' ? (
+              <>
+                <IconoActualizar className="size-4" strokeWidth={2.6} />
+                Reintentar
+              </>
+            ) : (
+              <>
+                <IconoEnviar className="size-4" strokeWidth={2.4} />
+                Enviar pedido
+              </>
+            )}
           </button>
         </footer>
       )}

@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
+  desplazar,
   fechaDeHoy,
   moverDias,
   nombreDelDia,
-  nombreDelPeriodo,
+  periodoDe,
+  tituloDe,
 } from '@/componentes/reportes/fechas';
 import { ReportesDelNegocio } from '@/componentes/reportes/reportes-del-negocio';
 import { consultarReporte, descargarReporte, type ReporteDeVentas } from '@/lib/api-de-reportes';
@@ -17,7 +19,15 @@ jest.mock('@/componentes/personal/sesion-del-personal', () => ({
 
 const ejecutar = (peticion: (token: string) => unknown) => peticion('token-admin');
 const hoy = fechaDeHoy();
-const semana = { desde: moverDias(hoy, -6), hasta: hoy };
+const semana = periodoDe('semana', desplazar('semana', hoy, -1), hoy);
+
+async function semanaAnterior() {
+  fireEvent.click(screen.getByRole('button', { name: 'Semanal' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Período anterior' }));
+  await waitFor(() =>
+    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', semana),
+  );
+}
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -33,13 +43,83 @@ test('Período elegido con un toque', async () => {
     desde: hoy,
     hasta: hoy,
   });
-  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Semanal' }));
+  const estaSemana = periodoDe('semana', hoy, hoy);
   await waitFor(() =>
-    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', semana),
+    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', estaSemana),
   );
-  expect(screen.getByRole('button', { name: '7 días' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByText(nombreDelPeriodo(semana))).toBeVisible();
-  expect(await screen.findByRole('img', { name: /^Ventas por día/ })).toBeInTheDocument();
+  expect(estaSemana.hasta).toBe(hoy);
+  expect(screen.getByRole('button', { name: 'Semanal' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(tituloDe('semana', hoy, estaSemana))).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Período siguiente' })).toBeDisabled();
+});
+
+test('Mes anterior con la flecha', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  fireEvent.click(screen.getByRole('button', { name: 'Mensual' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }));
+  const anterior = periodoDe('mes', desplazar('mes', hoy, -1), hoy);
+  await waitFor(() =>
+    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', anterior),
+  );
+  expect(anterior.desde.endsWith('-01')).toBe(true);
+  expect(moverDias(anterior.hasta, 1)).toBe(`${hoy.slice(0, 7)}-01`);
+  const siguiente = screen.getByRole('button', { name: 'Período siguiente' });
+  expect(siguiente).toBeEnabled();
+  fireEvent.click(siguiente);
+  await waitFor(() =>
+    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', {
+      desde: `${hoy.slice(0, 7)}-01`,
+      hasta: hoy,
+    }),
+  );
+});
+
+test('Año por meses', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  fireEvent.click(screen.getByRole('button', { name: 'Anual' }));
+  await waitFor(() =>
+    expect(consultarReporte).toHaveBeenLastCalledWith('cafe-alameda', 'token-admin', {
+      desde: `${hoy.slice(0, 4)}-01-01`,
+      hasta: hoy,
+    }),
+  );
+  const tabla = await screen.findByRole('table', { name: 'Ventas por mes' });
+  const filas = within(tabla).getAllByRole('row').slice(1);
+  expect(filas).toHaveLength(Number(hoy.slice(5, 7)));
+  expect(filas[0]).toHaveTextContent(`Enero ${hoy.slice(0, 4)}`);
+  expect(filas[0]).toHaveTextContent('S/ 150.00');
+});
+
+test('Horas de más venta', async () => {
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+  await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  await semanaAnterior();
+  const horas = await screen.findByRole('region', { name: 'Horas de más venta' });
+  expect(within(horas).getByRole('img', { name: /^Ventas por hora/ })).toBeInTheDocument();
+  expect(within(horas).getByText(/Pico: de 13:00 a 14:00/)).toBeVisible();
+  const tabla = within(horas).getByRole('table', { name: 'Ventas por hora' });
+  expect(within(tabla).getByRole('row', { name: /De 13:00 a 14:00 S\/ 150\.00/ })).toBeVisible();
+});
+
+test('Medios y productos con imagen', async () => {
+  const { container } = render(<ReportesDelNegocio nombre="Café Alameda" />);
+  await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
+  const medios = screen.getByRole('region', { name: 'Medios de pago' });
+  expect(
+    within(medios).getByRole('img', { name: 'Medios de pago: Efectivo 60 %, Yape 40 %' }),
+  ).toBeInTheDocument();
+  expect(medios.querySelector('img[data-medio="yape"]')).not.toBeNull();
+  expect(within(medios).getByText('40 %')).toBeVisible();
+  expect(container.querySelector('img[data-medio="plin"]')).toBeNull();
+  const productos = screen.getByRole('region', { name: 'Productos más vendidos' });
+  expect(within(productos).getByRole('img', { name: 'Capuchino' })).toHaveAttribute(
+    'src',
+    expect.stringContaining('capuchino'),
+  );
+  expect(productos.querySelector('.reporte-barra')).toHaveStyle({ width: '100%' });
 });
 
 test('Reporte que cambia sin saltos', async () => {
@@ -52,7 +132,7 @@ test('Reporte que cambia sin saltos', async () => {
         entregar = resolver;
       }),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Ayer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }));
   const contenido = cifra.closest('[aria-busy]');
   await waitFor(() => expect(contenido).toHaveAttribute('aria-busy', 'true'));
   expect(cifra).toBeInTheDocument();
@@ -104,7 +184,7 @@ test('Período sin referencia', async () => {
 test('Gráfico con su tabla', async () => {
   render(<ReportesDelNegocio nombre="Café Alameda" />);
   await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
-  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  await semanaAnterior();
   expect(
     await screen.findByRole('img', { name: 'Ventas por día, S/ 150.00 en total' }),
   ).toBeInTheDocument();
@@ -187,7 +267,7 @@ test('Descarga del reporte', async () => {
   });
   render(<ReportesDelNegocio nombre="Café Alameda" />);
   await screen.findByText('S/ 150.00', { selector: '.reporte-cifra' });
-  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  await semanaAnterior();
   await screen.findByRole('img', { name: /^Ventas por día/ });
   fireEvent.click(screen.getByRole('button', { name: /Descargar CSV/ }));
   await waitFor(() => expect(descargados).toEqual([nombre]));

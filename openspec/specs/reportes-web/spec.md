@@ -7,17 +7,27 @@ Mostrar al administrador cómo vende su negocio en una vista clara: cuánto, con
 ## Requirements
 
 ### Requirement: Reportes en el panel
-La sección Reportes SHALL abrir con el reporte de hoy y ofrecer Hoy, Ayer, 7 días, 30 días y Este mes, además de un rango propio. Al cambiar de período, el reporte anterior MUST quedar atenuado y marcado como ocupado hasta que llegue el nuevo.
+La sección Reportes SHALL abrir con el reporte diario de hoy y ofrecer las escalas Diario, Semanal, Mensual y Anual, cada una con flechas para ir al período anterior o al siguiente sin pasar de hoy, además de un Rango propio de hasta un año. La semana MUST ir de lunes a domingo, el período en curso MUST llegar hasta hoy y el año MUST verse por meses. Al cambiar de período, el reporte anterior MUST quedar atenuado y marcado como ocupado hasta que llegue el nuevo.
 
 #### Scenario: Período elegido con un toque
 - **GIVEN** el reporte de hoy en pantalla
-- **WHEN** Ana toca «7 días»
-- **THEN** la web pide los últimos siete días y muestra ese rango
+- **WHEN** Ana toca «Semanal»
+- **THEN** la web pide desde el lunes de esta semana hasta hoy y titula el reporte con esas fechas
 
 #### Scenario: Reporte que cambia sin saltos
 - **GIVEN** un reporte en pantalla
 - **WHEN** Ana pide otro período
 - **THEN** el reporte anterior queda atenuado y ocupado hasta que llega el nuevo
+
+#### Scenario: Mes anterior con la flecha
+- **GIVEN** el reporte mensual de diciembre
+- **WHEN** Ana toca «Período anterior»
+- **THEN** la web pide del 1 al 30 de noviembre y deja avanzar de nuevo hasta diciembre
+
+#### Scenario: Año por meses
+- **GIVEN** el reporte anual en pantalla
+- **WHEN** se muestra el gráfico
+- **THEN** las ventas aparecen por mes, con su tabla de meses
 
 ### Requirement: Cifra comparada
 La cifra principal SHALL mostrar las ventas del período y su variación frente a la referencia, con el monto de la referencia. Si la referencia no tuvo ventas, MUST decirlo sin mostrar un porcentaje.
@@ -41,12 +51,17 @@ El gráfico de ventas por día, o por hora cuando el período es un día, SHALL 
 - **THEN** tiene un nombre accesible y su tabla lista los siete días con sus ventas
 
 ### Requirement: Medios, productos y caja
-La vista SHALL mostrar los medios de pago con su parte del total, los productos más vendidos y los turnos con su arqueo. Un turno con faltante MUST verse resaltado.
+La vista SHALL mostrar los medios de pago en una dona, con su logo, su monto y su parte del total, los productos más vendidos con su foto y una barra proporcional a su importe, y los turnos con su arqueo. Un turno con faltante MUST verse resaltado.
 
 #### Scenario: Faltante de caja resaltado
 - **GIVEN** un turno con una diferencia de −S/ 2.00
 - **WHEN** se muestra la caja del período
 - **THEN** la fila del turno lo marca como faltante
+
+#### Scenario: Medios y productos con imagen
+- **GIVEN** un reporte con cobros por Yape y en efectivo y un Capuchino con foto
+- **WHEN** se muestra el reporte
+- **THEN** la dona y su leyenda muestran cada medio con su logo y su porcentaje, y el Capuchino aparece con su foto y su barra
 
 ### Requirement: Período sin ventas
 Un período sin cobros SHALL mostrar un estado vacío que lo explique, sin gráficos en cero, y MUST mostrar la tendencia de ventas de los últimos 14 días para que la vista no quede vacía.
@@ -68,3 +83,11 @@ Un período sin cobros SHALL mostrar un estado vacío que lo explique, sin gráf
 - **GIVEN** un cobro hecho hoy en Café Alameda
 - **WHEN** Ana abre Reportes
 - **THEN** ve las ventas de hoy con ese cobro y descarga su CSV
+
+### Requirement: Horas de más venta
+Para un período de más de un día, la vista SHALL mostrar las ventas por hora con la hora de más venta destacada, con un nombre accesible y su tabla equivalente.
+
+#### Scenario: Horas de más venta
+- **GIVEN** un reporte de siete días con más ventas a las 13 h
+- **WHEN** se muestra el reporte
+- **THEN** el gráfico por hora destaca las 13 h y su tabla lista las horas con ventas

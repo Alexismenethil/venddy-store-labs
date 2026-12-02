@@ -11,6 +11,7 @@ export interface ProductoVendido {
   nombre: string;
   unidades: number;
   importeCentimos: number;
+  foto: string | null;
 }
 
 export interface PedidosAnulados {

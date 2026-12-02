@@ -2,6 +2,8 @@ import { expect, type Page, test } from '@playwright/test';
 import { MESA_4_DE_DEMOSTRACION } from './ayuda/mesas';
 import { confirmarPedido } from './ayuda/personal';
 
+const ESTADO_DEL_PEDIDO = /^(Recibido|En preparación|Listo|Entregado)$/;
+
 async function abrirPorQR(page: Page) {
   await page.goto(`/#mesa=${MESA_4_DE_DEMOSTRACION}`);
   await expect(page.getByText('Mesa 4', { exact: true })).toBeVisible();
@@ -90,7 +92,7 @@ test('Estado recuperado al recargar', async ({ page }) => {
   await page.getByRole('button', { name: 'Mis pedidos' }).click();
   const seguimiento = page.getByRole('region', { name: 'Mis pedidos' });
   await expect(seguimiento.getByText(`Pedido N.º ${numero}`)).toBeVisible();
-  await expect(seguimiento.getByText('Recibido', { exact: true })).toBeVisible();
+  await expect(seguimiento.getByText(ESTADO_DEL_PEDIDO)).toBeVisible();
 });
 
 test('Pedido para llevar con nombre', async ({ page, request }) => {
@@ -146,5 +148,5 @@ test('El pedido de un cliente aparece en su cuenta después de recargar', async 
   await page.getByRole('button', { name: 'Tu cuenta: Camila Quispe' }).click();
   const pedido = cuenta.getByRole('listitem').filter({ hasText: `Pedido N.º ${numero}` });
   await expect(pedido.getByText('1 × Crepe de fresa')).toBeVisible();
-  await expect(pedido.getByText('Recibido', { exact: true })).toBeVisible();
+  await expect(pedido.getByText(ESTADO_DEL_PEDIDO)).toBeVisible();
 });

@@ -185,7 +185,7 @@ Las fotos publicadas se sirven como archivos estáticos desde `/fotos/negocios/{
 
 `backend/src/modulos/reportes/` no tiene tablas propias. Lee las ventas por los puertos `VentasDelPeriodo`, que implementa Caja, y `ProductosVendidos`, que implementa Pedidos. Ambos se exportan desde el `index.ts` de su módulo. El dominio valida el período y arma el reporte sin importar otros módulos: la aplicación le pasa los medios de pago y el formato de la nota.
 
-- **Período:** fechas locales de Lima, hasta hoy y de 92 días como máximo. Un día se compara con el mismo día de la semana anterior y un rango con el bloque de igual largo que lo precede.
+- **Período:** fechas locales de Lima, hasta hoy y de un año (366 días) como máximo. La referencia sigue el calendario: hasta 7 días se comparan con la semana anterior, hasta 31 con el mes anterior y más días con el año anterior.
 - **Lectura:** una unidad de trabajo de solo lectura bajo RLS. Las consultas agrupan en PostgreSQL y devuelven totales; no cargan cobros uno por uno.
 - **Ventas:** solo cobros. Los pedidos anulados se informan aparte y las unidades retiradas no suman.
 - **CSV:** una fila por comprobante, con BOM, `\r\n` y celdas que no pueden ejecutarse como fórmula.
@@ -213,6 +213,6 @@ Las dos rutas responden con `Cache-Control: no-store`. El CSV llega como `attach
 | GET | `/clientes/sesion` | Sesión de cliente | 200, 401, 404 |
 | DELETE | `/clientes/sesion` | Sesión de cliente | 204, 401, 404 |
 | GET | `/clientes/sesion/pedidos` | Sesión de cliente | 200, 401, 404 |
-| GET | `/clientes?buscar` | Consultar clientes | 200, 400, 401, 403 |
+| GET | `/clientes?buscar&pagina&tamano` | Consultar clientes por páginas, con resumen y destacados | 200, 400, 401, 403 |
 
 Todas responden con `Cache-Control: no-store`. Google Identity no acepta orígenes con comodín: cada subdominio con cuentas de Google debe registrarse como origen autorizado del cliente OAuth.

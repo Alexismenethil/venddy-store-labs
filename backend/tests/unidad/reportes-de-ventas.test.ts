@@ -24,10 +24,11 @@ describe('período del reporte', () => {
 
   test.each([
     ['2026-02-30', '2026-03-01'],
+    ['2026-13-01', HOY],
     ['2026-12-1', HOY],
     [HOY, '2026-11-30'],
     ['2026-12-01', '2026-12-02'],
-    ['2026-08-31', HOY],
+    ['2025-11-30', HOY],
   ])('rechaza %s → %s con rango-no-valido', (desde, hasta) => {
     expect(() => validarPeriodo({ desde, hasta }, HOY)).toThrow(
       expect.objectContaining({ codigo: 'rango-no-valido' }),
@@ -42,6 +43,28 @@ describe('período del reporte', () => {
     expect(referenciaDe({ desde: '2026-11-25', hasta: HOY })).toEqual({
       desde: '2026-11-18',
       hasta: '2026-11-24',
+    });
+  });
+
+  test('Mes comparado con el anterior', () => {
+    expect(referenciaDe({ desde: '2026-11-01', hasta: '2026-11-30' })).toEqual({
+      desde: '2026-10-01',
+      hasta: '2026-10-31',
+    });
+    expect(referenciaDe({ desde: '2026-03-01', hasta: '2026-03-15' })).toEqual({
+      desde: '2026-02-01',
+      hasta: '2026-02-15',
+    });
+  });
+
+  test('Año comparado con el anterior', () => {
+    expect(referenciaDe({ desde: '2025-01-01', hasta: '2025-12-31' })).toEqual({
+      desde: '2024-01-01',
+      hasta: '2024-12-31',
+    });
+    expect(referenciaDe({ desde: '2024-01-01', hasta: '2024-02-29' })).toEqual({
+      desde: '2023-01-01',
+      hasta: '2023-02-28',
     });
   });
 

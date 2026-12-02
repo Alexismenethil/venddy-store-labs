@@ -17,10 +17,17 @@ const enRango = (
 export class ProductosVendidosPrisma implements ProductosVendidos {
   async productos(tx: Transaccion, periodo: PeriodoDePedidos, limite: number) {
     const filas = await clienteDe(tx).$queryRaw<
-      { productoId: string; nombre: string; unidades: number; importe: bigint }[]
+      {
+        productoId: string;
+        nombre: string;
+        unidades: number;
+        importe: bigint;
+        foto: string | null;
+      }[]
     >`
       SELECT l.producto_id AS "productoId",
         (array_agg(l.producto ORDER BY p.cobrado_en DESC))[1] AS nombre,
+        (array_agg(l.foto ORDER BY p.cobrado_en DESC) FILTER (WHERE l.foto IS NOT NULL))[1] AS foto,
         sum(l.cantidad - l.cantidad_retirada)::int AS unidades, sum(l.subtotal_centimos)::int8 AS importe
       FROM pedidos p JOIN lineas_de_pedido l ON l.negocio_id = p.negocio_id AND l.pedido_id = p.id
       WHERE p.cobrado_en IS NOT NULL AND ${enRango(periodo, Prisma.sql`p.cobrado_en`)}

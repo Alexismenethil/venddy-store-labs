@@ -117,3 +117,85 @@
     scale: 1 0;
   }
 }
+
+.dona-tajada {
+  transition:
+    opacity 180ms ease,
+    stroke-width 180ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reporte-barra {
+    transform-origin: left;
+    animation: reporte-avanza 0.7s var(--ease-suave) backwards;
+  }
+
+  .dona-tajada {
+    animation: dona-gira 0.8s var(--ease-suave) backwards;
+  }
+}
+
+@keyframes reporte-avanza {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes dona-gira {
+  from {
+    stroke-dasharray: 0 252;
+  }
+}
+
+.reporte-grafico .area-inicio {
+  stop-color: var(--barra-destacada);
+  stop-opacity: 0.26;
+}
+
+.reporte-grafico .area-fin {
+  stop-color: var(--barra-destacada);
+  stop-opacity: 0;
+}
+
+.reporte-grafico .area-linea {
+  fill: none;
+  stroke: var(--barra-destacada);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.reporte-grafico .area-punto {
+  fill: var(--tema-superficie);
+  stroke: var(--barra-destacada);
+  stroke-width: 2.5px;
+}
+
+.reporte-grafico .area-guia {
+  stroke: var(--tema-linea);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reporte-grafico .area-linea {
+    stroke-dasharray: 2400;
+    animation: area-traza 1.2s var(--ease-suave) backwards;
+  }
+
+  .reporte-grafico .area-relleno {
+    animation: area-aparece 1s var(--ease-suave) backwards;
+  }
+}
+
+@keyframes area-traza {
+  from {
+    stroke-dashoffset: 2400;
+  }
+}
+
+@keyframes area-aparece {
+  from {
+    opacity: 0;
+  }
+}

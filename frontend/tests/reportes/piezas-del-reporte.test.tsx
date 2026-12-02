@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { CajaDelPeriodo } from '@/componentes/reportes/caja-del-periodo';
 import {
+  desplazar,
   diasDe,
   moverDias,
   nombreCorto,
-  periodoDelAtajo,
+  periodoDe,
+  puedeAvanzar,
   revisarRango,
+  tituloDe,
 } from '@/componentes/reportes/fechas';
 import {
   cifraCorta,
@@ -56,15 +59,17 @@ test('formatea cifras, porcentajes y marcas del eje', () => {
   expect(soles(-200)).toBe('−S/ 2.00');
 });
 
-test('arma los períodos de cada atajo y revisa el rango propio', () => {
-  expect(periodoDelAtajo('treinta', '2026-12-01')).toEqual({
-    desde: '2026-11-02',
-    hasta: '2026-12-01',
-  });
-  expect(periodoDelAtajo('mes', '2026-12-15')).toEqual({
-    desde: '2026-12-01',
-    hasta: '2026-12-15',
-  });
+test('arma los períodos de cada escala y revisa el rango propio', () => {
+  const hoy = '2026-12-03';
+  expect(periodoDe('semana', hoy, hoy)).toEqual({ desde: '2026-11-30', hasta: hoy });
+  expect(periodoDe('mes', '2026-11-14', hoy)).toEqual({ desde: '2026-11-01', hasta: '2026-11-30' });
+  expect(periodoDe('anio', hoy, hoy)).toEqual({ desde: '2026-01-01', hasta: hoy });
+  expect(desplazar('mes', '2026-01-20', -1)).toBe('2025-12-01');
+  expect(desplazar('semana', hoy, -1)).toBe('2026-11-23');
+  expect(puedeAvanzar('dia', hoy, hoy)).toBe(false);
+  expect(puedeAvanzar('mes', '2026-11-01', hoy)).toBe(true);
+  expect(tituloDe('semana', hoy, periodoDe('semana', hoy, hoy))).toBe('Semana del 30 nov al 6 dic');
+  expect(tituloDe('mes', hoy, periodoDe('mes', hoy, hoy))).toBe('Diciembre 2026');
   expect(diasDe({ desde: '2026-11-01', hasta: '2026-11-30' })).toBe(30);
   expect(revisarRango({ desde: '', hasta: '2026-11-30' }, '2026-12-01')).toBe(
     'Elige las dos fechas.',
@@ -72,8 +77,8 @@ test('arma los períodos de cada atajo y revisa el rango propio', () => {
   expect(revisarRango({ desde: '2026-11-30', hasta: '2026-12-02' }, '2026-12-01')).toBe(
     'El reporte llega hasta hoy.',
   );
-  expect(revisarRango({ desde: '2026-08-01', hasta: '2026-12-01' }, '2026-12-01')).toBe(
-    'Elige 92 días o menos.',
+  expect(revisarRango({ desde: '2025-11-30', hasta: '2026-12-01' }, '2026-12-01')).toBe(
+    'Elige un rango de hasta un año.',
   );
   expect(revisarRango({ desde: '2026-11-01', hasta: '2026-11-30' }, '2026-12-01')).toBeNull();
   expect(nombreCorto({ desde: '2026-11-17', hasta: '2026-11-23' })).toBe('17 nov – 23 nov');
@@ -142,7 +147,9 @@ test('indicadores, medios y productos sin referencia ni ventas por hora', () => 
         variaciones: { ventas: null, comprobantes: null, ticketPromedio: null },
       },
       mediosDePago: [{ medio: 'yape', montoCentimos: 1500, cobros: 1 }],
-      productos: [{ productoId: 'p1', nombre: 'Capuchino', unidades: 1, importeCentimos: 1500 }],
+      productos: [
+        { productoId: 'p1', nombre: 'Capuchino', unidades: 1, importeCentimos: 1500, foto: null },
+      ],
     },
   );
   render(

@@ -45,7 +45,7 @@ describe('Tema Venddy por defecto', () => {
     expect(tema).toMatchObject({
       paleta: 'venddy',
       tipografia: { id: 'editorial' },
-      formaDeFoto: 'arco',
+      formaDeFoto: 'redondeada',
       estiloDeFondo: 'liso',
     });
     expect(ajustes).toEqual([]);
@@ -53,7 +53,7 @@ describe('Tema Venddy por defecto', () => {
 });
 
 test('Restaurante sin preferencias', () => {
-  expect(resolverTema({}, 'restaurante').tema).toMatchObject({
+  expect(resolverTema({}).tema).toMatchObject({
     paleta: 'venddy',
     tipografia: { id: 'editorial' },
     estiloDeFondo: 'liso',
@@ -62,13 +62,13 @@ test('Restaurante sin preferencias', () => {
 });
 
 test('Elección parcial del negocio', () => {
-  expect(resolverTema({ paleta: 'oceano' }, 'cafeteria').tema).toMatchObject({
+  expect(resolverTema({ paleta: 'oceano' }).tema).toMatchObject({
     paleta: 'oceano',
     tipografia: { id: 'editorial' },
     estiloDeFondo: 'liso',
-    formaDeFoto: 'arco',
+    formaDeFoto: 'redondeada',
   });
-  expect(resolverTema({ formaDeFoto: 'recta' }, 'restaurante').tema.formaDeFoto).toBe('recta');
+  expect(resolverTema({ formaDeFoto: 'recta' }).tema.formaDeFoto).toBe('recta');
 });
 
 describe('Paletas predefinidas', () => {

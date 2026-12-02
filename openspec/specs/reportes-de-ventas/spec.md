@@ -20,7 +20,7 @@ Dar al administrador de cada negocio las ventas cobradas de un rango de fechas, 
 - **THEN** el cobro cuenta en ese día y no en el siguiente
 
 ### Requirement: Comparación con la referencia
-Un rango de un día SHALL compararse con el mismo día de la semana anterior, y uno de varios días con el período anterior de igual duración. La respuesta MUST traer las fechas de la referencia con sus ventas, comprobantes y ticket promedio.
+Un rango de hasta siete días SHALL compararse con los mismos días de la semana anterior; uno de hasta 31 días, con las mismas fechas del mes anterior; y uno más largo, con las mismas fechas del año anterior. Si el rango termina el último día de un mes, la referencia MUST terminar el último día de su mes. La respuesta MUST traer las fechas de la referencia con sus ventas, comprobantes y ticket promedio.
 
 #### Scenario: Día comparado con la semana pasada
 - **GIVEN** un martes
@@ -31,6 +31,16 @@ Un rango de un día SHALL compararse con el mismo día de la semana anterior, y 
 - **GIVEN** un rango de siete días
 - **WHEN** Ana lo consulta
 - **THEN** la referencia son los siete días inmediatamente anteriores
+
+#### Scenario: Mes comparado con el anterior
+- **GIVEN** noviembre del 1 al 30
+- **WHEN** Ana consulta ese mes
+- **THEN** la referencia va del 1 al 31 de octubre
+
+#### Scenario: Año comparado con el anterior
+- **GIVEN** el año 2025 completo
+- **WHEN** Ana lo consulta
+- **THEN** la referencia es el año 2024 completo
 
 ### Requirement: Ventas por día y por hora
 La respuesta SHALL traer cada día del rango, en cero si no hubo cobros, y las 24 horas locales con lo cobrado en cada una.
@@ -49,12 +59,17 @@ La respuesta SHALL sumar lo cobrado con cada medio de pago, sin el vuelto.
 - **THEN** el efectivo suma S/ 30.00 y Yape S/ 20.00
 
 ### Requirement: Productos más vendidos
-La respuesta SHALL listar hasta diez productos ordenados por importe, con sus unidades. MUST contar solo los pedidos cobrados y descontar las unidades retiradas.
+La respuesta SHALL listar hasta diez productos ordenados por importe, con sus unidades y la foto con la que se vendieron por última vez, o `null` si no tenían. MUST contar solo los pedidos cobrados y descontar las unidades retiradas.
 
 #### Scenario: Unidades retiradas fuera del ranking
 - **GIVEN** un pedido de tres Capuchinos con uno retirado antes de cobrarlo
 - **WHEN** Ana consulta el reporte
 - **THEN** el Capuchino suma dos unidades con su importe cobrado
+
+#### Scenario: Productos vendidos con su foto
+- **GIVEN** un Capuchino con foto cobrado hoy
+- **WHEN** Ana consulta el reporte de hoy
+- **THEN** el Capuchino trae la dirección de su foto
 
 ### Requirement: Anulados aparte
 Los pedidos anulados en el rango SHALL informarse aparte, con su cantidad y su importe, y MUST NOT sumarse a las ventas.
@@ -85,17 +100,6 @@ La respuesta SHALL listar los turnos abiertos en el rango con fondo, efectivo es
 - **WHEN** Ana descarga el CSV
 - **THEN** la celda de la mesa empieza con un apóstrofo
 
-### Requirement: Rango válido
-`desde` y `hasta` SHALL ser fechas `AAAA-MM-DD`, con `desde` anterior o igual a `hasta`, `hasta` no posterior a hoy en Lima y 92 días como máximo. Un rango que no cumple MUST responder 422 con `rango-no-valido`.
-
-#### Scenario: Rango invertido
-- **WHEN** Ana consulta desde hoy hasta hace diez días
-- **THEN** la API responde 422 con `rango-no-valido`
-
-#### Scenario: Rango de más de 92 días
-- **WHEN** Ana consulta un rango de 93 días
-- **THEN** la API responde 422 con `rango-no-valido`
-
 ### Requirement: Reporte del negocio con permiso
 Las rutas de reportes SHALL exigir `consultar-reportes` y MUST incluir solo los datos del negocio de la sesión.
 
@@ -108,3 +112,14 @@ Las rutas de reportes SHALL exigir `consultar-reportes` y MUST incluir solo los 
 - **GIVEN** cobros de hoy en Café Alameda y en Dulce Portal
 - **WHEN** Ana de Café Alameda consulta el reporte de hoy
 - **THEN** el reporte suma solo los cobros de Café Alameda
+
+### Requirement: Rango de hasta un año
+`desde` y `hasta` SHALL ser fechas `AAAA-MM-DD`, con `desde` anterior o igual a `hasta`, `hasta` no posterior a hoy en Lima y 366 días como máximo. Un rango que no cumple MUST responder 422 con `rango-no-valido`.
+
+#### Scenario: Rango invertido
+- **WHEN** Ana consulta desde hoy hasta hace diez días
+- **THEN** la API responde 422 con `rango-no-valido`
+
+#### Scenario: Rango de más de un año
+- **WHEN** Ana consulta un rango de 367 días
+- **THEN** la API responde 422 con `rango-no-valido`

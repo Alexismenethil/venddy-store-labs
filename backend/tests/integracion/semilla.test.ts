@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import request from 'supertest';
+import { sembrarHistorial } from '../../prisma/historial-de-demostracion';
 import { MESAS_DE_DEMOSTRACION } from '../../prisma/mesas-de-demostracion';
 import { idFijo, SUBDOMINIOS_DE_DEMOSTRACION, sembrar } from '../../prisma/semilla';
 import {
@@ -125,5 +126,40 @@ describe('Semilla de demostración', () => {
     } finally {
       await eliminarNegocios(pool, [ajeno]);
     }
+  });
+});
+
+describe('Historial de demostración', () => {
+  const conteo = async () => {
+    const { rows } = await pool.query<{ pedidos: number; cobros: number }>(
+      `select (select count(*)::int from pedidos where negocio_id = $1) as pedidos,
+              (select count(*)::int from cobros where negocio_id = $1) as cobros`,
+      [idFijo('negocio:dulce-portal')],
+    );
+    return rows[0];
+  };
+
+  test('Historial de ventas de demostración', async () => {
+    await sembrar(prisma);
+    expect(await sembrarHistorial(prisma)).toEqual(SUBDOMINIOS_DE_DEMOSTRACION);
+    const { rows } = await pool.query<{ dias: number; medios: number; clientes: number }>(
+      `select
+         (select count(distinct (c.creado_en at time zone 'America/Lima')::date)::int from cobros c
+          where c.negocio_id = $1 and c.creado_en >= now() - interval '30 days') as dias,
+         (select count(distinct p.medio)::int from pagos_de_cobro p where p.negocio_id = $1) as medios,
+         (select count(distinct cliente_id)::int from pedidos where negocio_id = $1) as clientes`,
+      [idFijo('negocio:dulce-portal')],
+    );
+    expect(rows[0]?.dias).toBeGreaterThanOrEqual(28);
+    expect(rows[0]?.medios).toBeGreaterThan(1);
+    expect(rows[0]?.clientes).toBeGreaterThan(10);
+  });
+
+  test('Historial sembrado una sola vez', async () => {
+    await sembrar(prisma);
+    await sembrarHistorial(prisma);
+    const antes = await conteo();
+    expect(await sembrarHistorial(prisma)).toEqual([]);
+    expect(await conteo()).toEqual(antes);
   });
 });

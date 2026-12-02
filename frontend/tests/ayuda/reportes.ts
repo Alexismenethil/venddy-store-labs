@@ -41,8 +41,20 @@ export function reporteDePrueba(
       { medio: 'transferencia', montoCentimos: 0, cobros: 0 },
     ],
     productos: [
-      { productoId: 'p1', nombre: 'Capuchino', unidades: 6, importeCentimos: 9000 },
-      { productoId: 'p2', nombre: 'Torta de chocolate', unidades: 3, importeCentimos: 6000 },
+      {
+        productoId: 'p1',
+        nombre: 'Capuchino',
+        unidades: 6,
+        importeCentimos: 9000,
+        foto: '/demo/productos/capuchino.webp',
+      },
+      {
+        productoId: 'p2',
+        nombre: 'Torta de chocolate',
+        unidades: 3,
+        importeCentimos: 6000,
+        foto: null,
+      },
     ],
     anulados: { pedidos: 0, totalCentimos: 0 },
     turnos: [],

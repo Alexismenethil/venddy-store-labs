@@ -253,3 +253,29 @@ export const IconoCorazon = (props: Props) => (
     <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z" />
   </Trazo>
 );
+
+export const IconoCalendario = (props: Props) => (
+  <Trazo {...props}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+    <path d="M3.5 10h17M8 3v4m8-4v4" />
+  </Trazo>
+);
+
+export const IconoEnviar = (props: Props) => (
+  <Trazo {...props}>
+    <path d="m21 3-9.5 9.5M21 3l-6.5 18-3-8.5L3 9.5Z" />
+  </Trazo>
+);
+
+export const IconoFuego = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.3 2.4-5.4 3.8-7.4.4 1.9 1.4 3 2.6 3.6C11.8 7.1 13 4.4 15 3c.3 3 3.9 5.8 3.9 11.2C18.9 18.2 15.9 21 12 21Z" />
+  </Trazo>
+);
+
+export const IconoMoneda = (props: Props) => (
+  <Trazo {...props}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.6 5.8 4.3 0 1.4-1.3 2.2-3 2.2-1.4 0-2.5-.6-3-1.5M12 6.3v1.5m0 8.4v1.5" />
+  </Trazo>
+);

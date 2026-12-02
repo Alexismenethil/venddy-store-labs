@@ -310,7 +310,7 @@ export function OpcionesDeProducto({
           disabled={!habilitado || faltaSabor}
           className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[1.2rem] bg-marca px-4 text-nota font-bold uppercase tracking-[0.08em] text-sobre-marca shadow-media transition-[scale,background-color] duration-300 ease-liquido hover:bg-marca/90 active:scale-[0.97] disabled:bg-tinta/12 disabled:text-tinta-suave disabled:shadow-none"
         >
-          <IconoMas className="hidden size-4.5 sm:block" strokeWidth={2.4} />
+          <IconoMas className="size-4.5" strokeWidth={2.4} />
           Agregar al pedido
         </button>
       </footer>

@@ -23,9 +23,19 @@ export interface FichaDeCliente extends ClienteDeLaCuenta {
   ultimoIngresoEn: string;
 }
 
+export interface PaginaPedida {
+  numero: number;
+  tamano: number;
+}
+
 export interface RepositorioDeClientes {
   guardar(tx: Transaccion, negocioId: string, identidad: Identidad): Promise<ClienteDeLaCuenta>;
-  listar(tx: Transaccion, buscar: string | undefined, limite: number): Promise<FichaDeCliente[]>;
+  listar(
+    tx: Transaccion,
+    buscar: string | undefined,
+    pagina: PaginaPedida,
+  ): Promise<{ fichas: FichaDeCliente[]; total: number }>;
+  fichas(tx: Transaccion, ids: readonly string[]): Promise<FichaDeCliente[]>;
   contar(tx: Transaccion, nuevosDesde: Date): Promise<{ total: number; nuevos: number }>;
 }
 

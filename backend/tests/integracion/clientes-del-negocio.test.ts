@@ -51,10 +51,15 @@ test('Clientes con sus pedidos', async () => {
   const lista = await clientes(caso);
   expect(lista.resumen).toEqual({ total: 2, nuevos: 2, frecuentes: 0 });
   expect(lista.clientes.map(({ nombre }: { nombre: string }) => nombre)).toEqual([
+    'Diego Paredes',
+    'Valeria Ríos',
+  ]);
+  expect(lista.pagina).toEqual({ numero: 1, tamano: 20, total: 2, paginas: 1 });
+  expect(lista.destacados.map(({ nombre }: { nombre: string }) => nombre)).toEqual([
     'Valeria Ríos',
     'Diego Paredes',
   ]);
-  expect(lista.clientes[0]).toMatchObject({
+  expect(lista.destacados[0]).toMatchObject({
     correo: 'valeria@correo.test',
     pedidos: 2,
     pedidosRecientes: 2,
@@ -91,7 +96,7 @@ test('Cliente frecuente', async () => {
   const lista = await clientes(caso);
   expect(lista.resumen.frecuentes).toBe(1);
   expect(
-    lista.clientes.map(({ nombre, frecuente }: { nombre: string; frecuente: boolean }) => [
+    lista.destacados.map(({ nombre, frecuente }: { nombre: string; frecuente: boolean }) => [
       nombre,
       frecuente,
     ]),
@@ -99,4 +104,37 @@ test('Cliente frecuente', async () => {
     ['Valeria Ríos', true],
     ['Diego Paredes', false],
   ]);
+});
+
+test('Clientes por páginas', async () => {
+  const caso = await entorno.crear();
+  await enContexto(caso.propietario, caso.negocioId, (db) =>
+    db.query(
+      `insert into clientes (negocio_id, proveedor, sujeto, correo, nombre, ultimo_ingreso_en)
+       select $1, 'local', 'cliente-' || g, 'cliente' || g || '@correo.test', 'Cliente ' || g,
+         now() - make_interval(mins => g)
+       from generate_series(1, 25) as g`,
+      [caso.negocioId],
+    ),
+  );
+  const tercera = await clientes(caso, '?pagina=3&tamano=10');
+  expect(tercera.pagina).toEqual({ numero: 3, tamano: 10, total: 25, paginas: 3 });
+  expect(tercera.clientes.map(({ nombre }: { nombre: string }) => nombre)).toEqual([
+    'Cliente 21',
+    'Cliente 22',
+    'Cliente 23',
+    'Cliente 24',
+    'Cliente 25',
+  ]);
+  const buscados = await clientes(caso, '?buscar=cliente2&tamano=2');
+  expect(buscados.pagina).toEqual({ numero: 1, tamano: 2, total: 7, paginas: 4 });
+});
+
+test('Página de clientes no válida', async () => {
+  const caso = await entorno.crear();
+  for (const consulta of ['?pagina=0', '?tamano=51']) {
+    const respuesta = await caso.autorizar('get', `/clientes${consulta}`, await caso.token());
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.codigo).toBe('solicitud-invalida');
+  }
 });

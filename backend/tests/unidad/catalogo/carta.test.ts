@@ -129,7 +129,7 @@ describe('Tema guardado por negocio', () => {
   test('Negocio sin tema guardado', async () => {
     const carta = await consultar(datos([producto()])).ejecutar();
 
-    expect(carta.tema).toMatchObject({ estiloDeFondo: 'liso', formaDeFoto: 'arco' });
+    expect(carta.tema).toMatchObject({ estiloDeFondo: 'liso', formaDeFoto: 'redondeada' });
   });
 });
 

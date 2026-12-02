@@ -2,11 +2,19 @@
 
 import { type ComponentType, type SVGProps, useEffect, useState } from 'react';
 import { Avatar } from '@/componentes/cuenta/avatar';
+import { botonSimple } from '@/componentes/personal/estilos';
 import {
   mensajeDelPersonal,
   useSesionDelPersonal,
 } from '@/componentes/personal/sesion-del-personal';
-import { IconoBuscar, IconoCorazon, IconoCorona, IconoUsuario } from '@/componentes/ui/iconos';
+import {
+  IconoAnterior,
+  IconoBuscar,
+  IconoCorazon,
+  IconoCorona,
+  IconoSiguiente,
+  IconoUsuario,
+} from '@/componentes/ui/iconos';
 import {
   type ClienteDelNegocio,
   type ClientesDelNegocio as Lista,
@@ -16,6 +24,7 @@ import { unirClases } from '@/lib/clases';
 import { soles } from '@/lib/montos';
 
 const PAUSA_MS = 350;
+const TAMANO = 20;
 const DIA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' });
 const FECHA = new Intl.DateTimeFormat('es-PE', {
   timeZone: 'America/Lima',
@@ -37,39 +46,38 @@ export function ultimaVisita(iso: string | null, ahora = new Date()): string {
 export function ClientesDelNegocio() {
   const { subdominio, ejecutar } = useSesionDelPersonal();
   const [general, setGeneral] = useState<Lista | null>(null);
-  const [encontrados, setEncontrados] = useState<ClienteDelNegocio[] | null>(null);
+  const [actual, setActual] = useState<Lista | null>(null);
   const [busqueda, setBusqueda] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const texto = busqueda.trim();
+    const buscar = busqueda.trim();
     let vivo = true;
+    setCargando(true);
     const reloj = window.setTimeout(
       () => {
-        ejecutar((token) => listarClientes(subdominio, token, texto))
+        ejecutar((token) => listarClientes(subdominio, token, { buscar, pagina, tamano: TAMANO }))
           .then((lista) => {
             if (!vivo) return;
             setError('');
-            if (texto) setEncontrados(lista.clientes);
-            else {
-              setGeneral(lista);
-              setEncontrados(null);
-            }
+            setActual(lista);
+            setGeneral((previa) => (buscar && previa ? previa : lista));
           })
-          .catch((e) => vivo && setError(mensajeDelPersonal(e)));
+          .catch((e) => vivo && setError(mensajeDelPersonal(e)))
+          .finally(() => vivo && setCargando(false));
       },
-      texto ? PAUSA_MS : 0,
+      buscar ? PAUSA_MS : 0,
     );
     return () => {
       vivo = false;
       window.clearTimeout(reloj);
     };
-  }, [busqueda, ejecutar, subdominio]);
+  }, [busqueda, pagina, ejecutar, subdominio]);
 
-  const podio = general?.clientes
-    .filter(({ pedidosRecientes }) => pedidosRecientes > 0)
-    .slice(0, 3);
-  const lista = busqueda.trim() ? encontrados : general?.clientes;
+  const podio = general?.destacados;
+  const lista = actual?.clientes;
 
   return (
     <section aria-labelledby="titulo-clientes" className="space-y-8">
@@ -79,7 +87,8 @@ export function ClientesDelNegocio() {
           Clientes
         </h2>
         <p className="mt-2 max-w-2xl text-lectura text-tinta-suave">
-          Quienes entran con su cuenta desde la carta, ordenados por cuántas veces vuelven.
+          Quienes entran con su cuenta desde la carta: los que más vuelven y todos, del más reciente
+          al más antiguo.
         </p>
       </header>
 
@@ -124,13 +133,50 @@ export function ClientesDelNegocio() {
                 <input
                   type="search"
                   value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
+                  onChange={(e) => {
+                    setBusqueda(e.target.value);
+                    setPagina(1);
+                  }}
                   placeholder="Nombre o correo"
                   className="min-w-0 flex-1 bg-transparent text-apoyo text-tinta outline-none placeholder:text-tinta-suave/70"
                 />
               </label>
             </div>
-            <ListaDeClientes clientes={lista ?? null} busqueda={busqueda.trim()} />
+            <div
+              aria-busy={cargando}
+              className={cargando && lista ? 'opacity-55 transition-opacity' : 'transition-opacity'}
+            >
+              <ListaDeClientes clientes={lista ?? null} busqueda={busqueda.trim()} />
+            </div>
+            {actual && actual.pagina.paginas > 1 && (
+              <nav
+                aria-label="Páginas de clientes"
+                className="flex items-center justify-between gap-3"
+              >
+                <button
+                  type="button"
+                  className={botonSimple}
+                  disabled={pagina <= 1 || cargando}
+                  onClick={() => setPagina((previa) => previa - 1)}
+                >
+                  <IconoAnterior className="size-4" />
+                  Anterior
+                </button>
+                <p className="text-apoyo text-tinta-suave tabular-nums" aria-live="polite">
+                  Página <strong className="text-tinta">{actual.pagina.numero}</strong> de{' '}
+                  {actual.pagina.paginas} · {actual.pagina.total} clientes
+                </p>
+                <button
+                  type="button"
+                  className={botonSimple}
+                  disabled={pagina >= actual.pagina.paginas || cargando}
+                  onClick={() => setPagina((previa) => previa + 1)}
+                >
+                  Siguiente
+                  <IconoSiguiente className="size-4" />
+                </button>
+              </nav>
+            )}
           </section>
         </>
       )}

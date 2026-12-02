@@ -29,5 +29,11 @@ export interface PedidosDeClientes {
     clienteId: string,
     limite: number,
   ): Promise<PedidoDelCliente[]>;
-  indicadores(tx: Transaccion, recientesDesde: Date): Promise<IndicadoresDeCliente[]>;
+  indicadores(
+    tx: Transaccion,
+    recientesDesde: Date,
+    clienteIds: readonly string[],
+  ): Promise<IndicadoresDeCliente[]>;
+  destacados(tx: Transaccion, recientesDesde: Date, limite: number): Promise<string[]>;
+  frecuentes(tx: Transaccion, recientesDesde: Date, minimo: number): Promise<number>;
 }

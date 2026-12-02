@@ -2790,9 +2790,17 @@ paths:
           in: query
           required: false
           schema: { type: string, maxLength: 80 }
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: tamano
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
       responses:
         "200":
-          description: Resumen y clientes ordenados por pedidos recientes.
+          description: Resumen, destacados y una página de clientes por último ingreso.
           content:
             application/json:
               schema:
@@ -4952,10 +4960,38 @@ components:
                     cantidad: { type: integer, minimum: 1 }
               seguimiento: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
 
+    ClienteDelNegocio:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - correo
+        - foto
+        - registradoEn
+        - ultimoIngresoEn
+        - pedidos
+        - pedidosRecientes
+        - gastoCentimos
+        - ultimoPedidoEn
+        - frecuente
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        correo: { type: string }
+        foto: { type: [string, "null"] }
+        registradoEn: { type: string, format: date-time }
+        ultimoIngresoEn: { type: string, format: date-time }
+        pedidos: { type: integer, minimum: 0 }
+        pedidosRecientes: { type: integer, minimum: 0 }
+        gastoCentimos: { type: integer, minimum: 0 }
+        ultimoPedidoEn: { type: [string, "null"], format: date-time }
+        frecuente: { type: boolean }
+
     ClientesDelNegocio:
       type: object
       additionalProperties: false
-      required: [resumen, clientes]
+      required: [resumen, destacados, clientes, pagina]
       properties:
         resumen:
           type: object
@@ -4965,36 +5001,23 @@ components:
             total: { type: integer, minimum: 0 }
             nuevos: { type: integer, minimum: 0 }
             frecuentes: { type: integer, minimum: 0 }
+        destacados:
+          type: array
+          maxItems: 3
+          items: { $ref: "#/components/schemas/ClienteDelNegocio" }
         clientes:
           type: array
-          maxItems: 100
-          items:
-            type: object
-            additionalProperties: false
-            required:
-              - id
-              - nombre
-              - correo
-              - foto
-              - registradoEn
-              - ultimoIngresoEn
-              - pedidos
-              - pedidosRecientes
-              - gastoCentimos
-              - ultimoPedidoEn
-              - frecuente
-            properties:
-              id: { type: string, format: uuid }
-              nombre: { type: string }
-              correo: { type: string }
-              foto: { type: [string, "null"] }
-              registradoEn: { type: string, format: date-time }
-              ultimoIngresoEn: { type: string, format: date-time }
-              pedidos: { type: integer, minimum: 0 }
-              pedidosRecientes: { type: integer, minimum: 0 }
-              gastoCentimos: { type: integer, minimum: 0 }
-              ultimoPedidoEn: { type: [string, "null"], format: date-time }
-              frecuente: { type: boolean }
+          maxItems: 50
+          items: { $ref: "#/components/schemas/ClienteDelNegocio" }
+        pagina:
+          type: object
+          additionalProperties: false
+          required: [numero, tamano, total, paginas]
+          properties:
+            numero: { type: integer, minimum: 1 }
+            tamano: { type: integer, minimum: 1, maximum: 50 }
+            total: { type: integer, minimum: 0 }
+            paginas: { type: integer, minimum: 0 }
 
     ReporteDeVentas:
       type: object
@@ -5045,7 +5068,7 @@ components:
                 ticketPromedio: { $ref: "#/components/schemas/Variacion" }
         porDia:
           type: array
-          maxItems: 92
+          maxItems: 366
           items:
             type: object
             additionalProperties: false
@@ -5084,12 +5107,13 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [productoId, nombre, unidades, importeCentimos]
+            required: [productoId, nombre, unidades, importeCentimos, foto]
             properties:
               productoId: { type: string, format: uuid }
               nombre: { type: string }
               unidades: { type: integer, minimum: 0 }
               importeCentimos: { type: integer, minimum: 0 }
+              foto: { type: [string, "null"] }
         anulados:
           type: object
           additionalProperties: false
@@ -5259,7 +5283,7 @@ components:
           schema:
             $ref: "#/components/schemas/Problema"
     RangoNoValido:
-      description: Rango de fechas inválido, futuro o de más de 92 días (rango-no-valido).
+      description: Rango de fechas inválido, futuro o de más de 366 días (rango-no-valido).
       content:
         application/problem+json:
           schema:

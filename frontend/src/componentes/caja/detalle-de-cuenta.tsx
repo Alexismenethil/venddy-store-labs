@@ -1,5 +1,5 @@
 import { botonMarca, botonSimple } from '@/componentes/personal/estilos';
-import { IconoBolsa, IconoCaja } from '@/componentes/ui/iconos';
+import { IconoBolsa, IconoCaja, IconoMoneda } from '@/componentes/ui/iconos';
 import type { CuentaPorCobrar } from '@/lib/api-de-caja';
 import { soles } from '@/lib/montos';
 import type { Correccion } from './editar-cuenta';
@@ -128,6 +128,7 @@ export function DetalleDeCuenta({
           <p className="font-display text-total tabular-nums">{soles(cuenta.totalCentimos)}</p>
         </div>
         <button type="button" className={`${botonMarca} min-w-28`} onClick={cobrar}>
+          <IconoMoneda className="size-4.5" />
           Cobrar
         </button>
       </div>

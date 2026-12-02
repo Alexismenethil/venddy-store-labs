@@ -70,7 +70,7 @@ export function armarCarta(
 ): CartaPublica {
   return {
     negocio: { nombre: negocio.nombre, subdominio: negocio.subdominio },
-    tema: resolverTema(datos.tema ?? {}, negocio.tipo).tema,
+    tema: resolverTema(datos.tema ?? {}).tema,
     fotoDeFondo: datos.fotoDeFondo,
     secciones: datos.secciones
       .map(({ id, nombre, productos }) => ({

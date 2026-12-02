@@ -1943,29 +1943,37 @@ export interface components {
                 seguimiento: string;
             }[];
         };
+        ClienteDelNegocio: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            correo: string;
+            foto: string | null;
+            /** Format: date-time */
+            registradoEn: string;
+            /** Format: date-time */
+            ultimoIngresoEn: string;
+            pedidos: number;
+            pedidosRecientes: number;
+            gastoCentimos: number;
+            /** Format: date-time */
+            ultimoPedidoEn: string | null;
+            frecuente: boolean;
+        };
         ClientesDelNegocio: {
             resumen: {
                 total: number;
                 nuevos: number;
                 frecuentes: number;
             };
-            clientes: {
-                /** Format: uuid */
-                id: string;
-                nombre: string;
-                correo: string;
-                foto: string | null;
-                /** Format: date-time */
-                registradoEn: string;
-                /** Format: date-time */
-                ultimoIngresoEn: string;
-                pedidos: number;
-                pedidosRecientes: number;
-                gastoCentimos: number;
-                /** Format: date-time */
-                ultimoPedidoEn: string | null;
-                frecuente: boolean;
-            }[];
+            destacados: components["schemas"]["ClienteDelNegocio"][];
+            clientes: components["schemas"]["ClienteDelNegocio"][];
+            pagina: {
+                numero: number;
+                tamano: number;
+                total: number;
+                paginas: number;
+            };
         };
         ReporteDeVentas: {
             /** Format: date */
@@ -2017,6 +2025,7 @@ export interface components {
                 nombre: string;
                 unidades: number;
                 importeCentimos: number;
+                foto: string | null;
             }[];
             anulados: {
                 pedidos: number;
@@ -2192,7 +2201,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problema"];
             };
         };
-        /** @description Rango de fechas inválido, futuro o de más de 92 días (rango-no-valido). */
+        /** @description Rango de fechas inválido, futuro o de más de 366 días (rango-no-valido). */
         RangoNoValido: {
             headers: {
                 [name: string]: unknown;
@@ -4812,6 +4821,8 @@ export interface operations {
         parameters: {
             query?: {
                 buscar?: string;
+                pagina?: number;
+                tamano?: number;
             };
             header?: never;
             path: {
@@ -4821,7 +4832,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resumen y clientes ordenados por pedidos recientes. */
+            /** @description Resumen, destacados y una página de clientes por último ingreso. */
             200: {
                 headers: {
                     [name: string]: unknown;

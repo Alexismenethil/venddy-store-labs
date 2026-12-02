@@ -6,14 +6,16 @@ import type { ReporteDeVentas } from '@/lib/api-de-reportes';
 import { soles } from '@/lib/montos';
 import { CajaDelPeriodo } from './caja-del-periodo';
 import { CifraPrincipal } from './cifra-principal';
-import { nombreCorto } from './fechas';
-import { GraficoDeVentas, serieDelReporte } from './grafico-de-ventas';
+import type { Eleccion } from './fechas';
+import { fechaDeHoy, nombreCorto } from './fechas';
+import { GraficoDeVentas, serieDeHoras, serieDelReporte } from './grafico-de-ventas';
 import { Indicadores } from './indicadores';
 import { MediosDePago } from './medios-de-pago';
 import { Periodos } from './periodos';
+import { Encabezado } from './piezas';
 import { ProductosVendidos } from './productos-vendidos';
 import { TendenciaReciente } from './tendencia-reciente';
-import { type Eleccion, useReporte } from './use-reporte';
+import { useReporte } from './use-reporte';
 import './reportes.css';
 
 export function ReportesDelNegocio({ nombre }: { nombre: string }) {
@@ -58,7 +60,15 @@ export function ReportesDelNegocio({ nombre }: { nombre: string }) {
           </button>
         </div>
       </header>
-      <Periodos eleccion={vista.eleccion} periodo={vista.periodo} elegir={vista.elegir} />
+      <Periodos
+        eleccion={vista.eleccion}
+        ancla={vista.ancla}
+        periodo={vista.periodo}
+        puedeAvanzar={vista.puedeAvanzar}
+        elegirEscala={vista.elegirEscala}
+        elegirRango={vista.elegirRango}
+        mover={vista.mover}
+      />
       {vista.avisoDeDescarga && (
         <p role="alert" className="rounded-2xl border border-linea bg-superficie p-4 text-apoyo">
           {vista.avisoDeDescarga}
@@ -104,15 +114,32 @@ function Contenido({ reporte, eleccion }: { reporte: ReporteDeVentas; eleccion: 
           <CifraPrincipal reporte={reporte} eleccion={eleccion} />
           <GraficoDeVentas
             key={`${reporte.desde}:${reporte.hasta}`}
-            {...serieDelReporte(reporte)}
+            {...serieDelReporte(reporte, eleccion === 'anio')}
           />
         </div>
         <Indicadores reporte={reporte} />
       </article>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        {reporte.desde === reporte.hasta ? (
+          <ProductosVendidos productos={reporte.productos} />
+        ) : (
+          <section aria-labelledby="titulo-horas" className={`${panel} min-w-0 p-5 sm:p-7`}>
+            <Encabezado
+              id="titulo-horas"
+              titulo="Horas de más venta"
+              detalle="Lo cobrado en cada hora, sumando todos los días del período."
+            />
+            <div className="mt-5">
+              <GraficoDeVentas
+                key={`horas:${reporte.desde}:${reporte.hasta}`}
+                {...serieDeHoras(reporte)}
+              />
+            </div>
+          </section>
+        )}
         <MediosDePago medios={reporte.mediosDePago} />
-        <ProductosVendidos productos={reporte.productos} />
       </div>
+      {reporte.desde !== reporte.hasta && <ProductosVendidos productos={reporte.productos} />}
       <CajaDelPeriodo turnos={reporte.turnos} />
     </>
   );
@@ -120,7 +147,7 @@ function Contenido({ reporte, eleccion }: { reporte: ReporteDeVentas; eleccion: 
 
 function SinVentas({ reporte, eleccion }: { reporte: ReporteDeVentas; eleccion: Eleccion }) {
   const titulo =
-    eleccion === 'hoy'
+    eleccion === 'dia' && reporte.desde === fechaDeHoy()
       ? 'Todavía no hay ventas hoy'
       : reporte.desde === reporte.hasta
         ? 'No hubo ventas ese día'

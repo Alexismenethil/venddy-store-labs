@@ -44,7 +44,7 @@ npm run dev
 
 API en `http://localhost:4000`; contrato interactivo en `http://localhost:4000/api-docs`.
 
-`esquema:aplicar` aplica los cambios de esquema con el rol propietario (`DATABASE_URL_PROPIETARIO`). La API opera con el rol de aplicación (`DATABASE_URL`). Si ya tenías un `backend/.env`, copia la variable del propietario desde `backend/.env.example` y ajústala a tu base local. La semilla crea dos negocios ficticios y se puede repetir. Sus cartas están en `http://localhost:4000/api/v1/negocios/dulce-portal/carta` y `http://localhost:4000/api/v1/negocios/cafe-alameda/carta`.
+`esquema:aplicar` aplica los cambios de esquema con el rol propietario (`DATABASE_URL_PROPIETARIO`). La API opera con el rol de aplicación (`DATABASE_URL`). Si ya tenías un `backend/.env`, copia la variable del propietario desde `backend/.env.example` y ajústala a tu base local. La semilla crea dos negocios ficticios y se puede repetir. La primera vez también agrega 35 días de ventas ficticias, con clientes de prueba `.test`, para que Inicio y Reportes muestren tendencias. Sus cartas están en `http://localhost:4000/api/v1/negocios/dulce-portal/carta` y `http://localhost:4000/api/v1/negocios/cafe-alameda/carta`.
 
 En otra terminal, la web:
 

@@ -1,10 +1,25 @@
 import type { UnidadDeTrabajo } from '../../../compartido/aplicacion/unidad-de-trabajo';
-import type { PedidosDeClientes } from '../../pedidos';
-import { esFrecuente, inicioDeFrecuencia } from '../dominio/cliente';
-import type { RepositorioDeClientes } from './puertos';
+import type { IndicadoresDeCliente, PedidosDeClientes } from '../../pedidos';
+import { esFrecuente, inicioDeFrecuencia, PEDIDOS_DE_FRECUENTE } from '../dominio/cliente';
+import type { FichaDeCliente, PaginaPedida, RepositorioDeClientes } from './puertos';
 
-const CLIENTES_LEIDOS = 500;
-const CLIENTES_MOSTRADOS = 100;
+const DESTACADOS = 3;
+
+export interface ConsultaDeClientes extends Partial<PaginaPedida> {
+  buscar?: string;
+}
+
+function conIndicadores(ficha: FichaDeCliente, fila: IndicadoresDeCliente | undefined) {
+  const pedidosRecientes = fila?.pedidosRecientes ?? 0;
+  return {
+    ...ficha,
+    pedidos: fila?.pedidos ?? 0,
+    pedidosRecientes,
+    gastoCentimos: fila?.gastoCentimos ?? 0,
+    ultimoPedidoEn: fila?.ultimoPedidoEn ?? null,
+    frecuente: esFrecuente(pedidosRecientes),
+  };
+}
 
 export class ClientesDelNegocio {
   constructor(
@@ -13,40 +28,32 @@ export class ClientesDelNegocio {
     private readonly pedidos: PedidosDeClientes,
   ) {}
 
-  listar(negocioId: string, buscar?: string) {
+  listar(negocioId: string, { buscar, numero = 1, tamano = 20 }: ConsultaDeClientes = {}) {
     return this.trabajo.ejecutar(negocioId, async (tx) => {
       const desde = inicioDeFrecuencia(new Date());
-      const fichas = await this.clientes.listar(tx, buscar?.trim() || undefined, CLIENTES_LEIDOS);
-      const indicadores = await this.pedidos.indicadores(tx, desde);
+      const filtro = buscar?.trim() || undefined;
+      const { fichas, total } = await this.clientes.listar(tx, filtro, { numero, tamano });
+      const idsDestacados = await this.pedidos.destacados(tx, desde, DESTACADOS);
+      const enLaPagina = new Set(fichas.map(({ id }) => id));
+      const fichasDestacadas = await this.clientes.fichas(
+        tx,
+        idsDestacados.filter((id) => !enLaPagina.has(id)),
+      );
+      const indicadores = await this.pedidos.indicadores(tx, desde, [
+        ...new Set([...enLaPagina, ...idsDestacados]),
+      ]);
       const conteo = await this.clientes.contar(tx, desde);
+      const frecuentes = await this.pedidos.frecuentes(tx, desde, PEDIDOS_DE_FRECUENTE);
       const porCliente = new Map(indicadores.map((fila) => [fila.clienteId, fila]));
-      const clientes = fichas
-        .map((ficha) => {
-          const fila = porCliente.get(ficha.id);
-          const pedidosRecientes = fila?.pedidosRecientes ?? 0;
-          return {
-            ...ficha,
-            pedidos: fila?.pedidos ?? 0,
-            pedidosRecientes,
-            gastoCentimos: fila?.gastoCentimos ?? 0,
-            ultimoPedidoEn: fila?.ultimoPedidoEn ?? null,
-            frecuente: esFrecuente(pedidosRecientes),
-          };
-        })
-        .sort(
-          (a, b) =>
-            b.pedidosRecientes - a.pedidosRecientes ||
-            b.pedidos - a.pedidos ||
-            b.gastoCentimos - a.gastoCentimos ||
-            a.nombre.localeCompare(b.nombre, 'es'),
-        );
+      const porId = new Map([...fichas, ...fichasDestacadas].map((ficha) => [ficha.id, ficha]));
       return {
-        resumen: {
-          ...conteo,
-          frecuentes: indicadores.filter(({ pedidosRecientes }) => esFrecuente(pedidosRecientes))
-            .length,
-        },
-        clientes: clientes.slice(0, CLIENTES_MOSTRADOS),
+        resumen: { ...conteo, frecuentes },
+        destacados: idsDestacados.flatMap((id) => {
+          const ficha = porId.get(id);
+          return ficha ? [conIndicadores(ficha, porCliente.get(id))] : [];
+        }),
+        clientes: fichas.map((ficha) => conIndicadores(ficha, porCliente.get(ficha.id))),
+        pagina: { numero, tamano, total, paginas: Math.ceil(total / tamano) },
       };
     });
   }

@@ -179,6 +179,23 @@ test('Vuelto en efectivo', async () => {
   expect(within(hoja).getByRole('button', { name: 'Confirmar cobro' })).toBeEnabled();
 });
 
+test('Medios de pago con su logo', async () => {
+  montar();
+  await abrirCobro();
+  const hoja = screen.getByRole('dialog', { name: 'Cobrar a Mesa 4' });
+  const medios = ['Efectivo', 'Yape', 'Plin', 'Tarjeta', 'Transferencia'];
+  for (const nombre of medios) {
+    const boton = within(hoja).getByRole('button', { name: nombre });
+    const logo = boton.querySelector('img');
+    expect(logo).toHaveAttribute('alt', '');
+    expect(logo).toHaveAttribute('data-medio', nombre.toLowerCase());
+  }
+  expect(within(hoja).getByRole('button', { name: 'Efectivo' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
 test('Conserva la clave al reintentar un cobro con el mismo contenido', async () => {
   jest
     .mocked(cobrarCuenta)

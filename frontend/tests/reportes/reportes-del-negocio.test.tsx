@@ -65,8 +65,9 @@ test('el rango propio se revisa antes de pedirlo', async () => {
     }),
   );
   expect(await screen.findByText('Ventas de 8 días')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Ayer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Diario' }));
   expect(screen.queryByLabelText('Desde')).not.toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: 'Período anterior' }));
   expect(await screen.findByText(/^Ventas del /)).toBeVisible();
 });
 
@@ -76,9 +77,10 @@ test('un período sin ventas recuerda lo vendido en la referencia', async () => 
     .mockImplementation(async (_s, _t, periodo) => reporteDePrueba(periodo, sinVentas));
   render(<ReportesDelNegocio nombre="Café Alameda" />);
   expect(await screen.findByText(/El día de referencia \(.+\) vendió/)).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Ayer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }));
   expect(await screen.findByRole('heading', { name: 'No hubo ventas ese día' })).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: '7 días' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Semanal' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }));
   expect(
     await screen.findByRole('heading', { name: 'No hubo ventas en este período' }),
   ).toBeVisible();

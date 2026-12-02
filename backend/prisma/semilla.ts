@@ -4,6 +4,7 @@ import { type ClientePrisma, crearClientePrisma } from '../src/compartido/infrae
 import type { Prisma } from '../src/generated/prisma/client';
 import { NEGOCIOS_DE_DEMOSTRACION, type NegocioDeDemostracion } from './datos-de-demostracion';
 import { sembrarEstaciones } from './estaciones-de-demostracion';
+import { sembrarHistorial } from './historial-de-demostracion';
 import { MESAS_DE_DEMOSTRACION } from './mesas-de-demostracion';
 import { sembrarPersonal } from './personal-de-demostracion';
 
@@ -189,6 +190,9 @@ async function principal(): Promise<void> {
   try {
     await sembrar(prisma);
     console.info(`Semilla aplicada: ${SUBDOMINIOS_DE_DEMOSTRACION.join(', ')}.`);
+    const conHistorial = await sembrarHistorial(prisma);
+    if (conHistorial.length > 0)
+      console.info(`Historial de ventas ficticio agregado: ${conHistorial.join(', ')}.`);
   } finally {
     await prisma.$disconnect();
     await pool.end();

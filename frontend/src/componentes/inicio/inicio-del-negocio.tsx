@@ -1,16 +1,29 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 import type { Seccion } from '@/componentes/personal/navegacion-del-panel';
-import { fechaDeHoy, moverDias } from '@/componentes/reportes/fechas';
+import { Curva } from '@/componentes/reportes/curva';
+import { fechaDeHoy, inicialDelDia, moverDias, nombreDelDia } from '@/componentes/reportes/fechas';
 import { comprobantes } from '@/componentes/reportes/formato';
-import { GraficoDeVentas, serieDelReporte } from '@/componentes/reportes/grafico-de-ventas';
+import { GraficoDeArea } from '@/componentes/reportes/grafico-de-area';
+import { GraficoDeVentas, serieDeHoras } from '@/componentes/reportes/grafico-de-ventas';
+import { MediosDePago } from '@/componentes/reportes/medios-de-pago';
 import { Variacion } from '@/componentes/reportes/piezas';
-import { IconoCheck, IconoSiguiente } from '@/componentes/ui/iconos';
+import { ProductosVendidos } from '@/componentes/reportes/productos-vendidos';
+import {
+  IconoCaja,
+  IconoCheck,
+  IconoGrafico,
+  IconoMoneda,
+  IconoRecibo,
+  IconoSiguiente,
+  IconoUsuario,
+} from '@/componentes/ui/iconos';
 import { consultarTablero } from '@/lib/api';
 import { consultarTurno } from '@/lib/api-de-caja';
+import { listarClientes } from '@/lib/api-de-clientes';
 import { consultarExistencias } from '@/lib/api-de-inventario';
-import { consultarReporte } from '@/lib/api-de-reportes';
+import { consultarReporte, type ReporteDeVentas } from '@/lib/api-de-reportes';
 import { unirClases } from '@/lib/clases';
 import { soles } from '@/lib/montos';
 import '@/componentes/reportes/reportes.css';
@@ -41,11 +54,21 @@ const leerHoy = (s: string, t: string) =>
   consultarReporte(s, t, { desde: fechaDeHoy(), hasta: fechaDeHoy() });
 const leerTendencia = (s: string, t: string) =>
   consultarReporte(s, t, { desde: moverDias(fechaDeHoy(), -13), hasta: fechaDeHoy() });
+const leerClientes = (s: string, t: string) => listarClientes(s, t, { tamano: 1 });
 
 export function saludo(ahora = new Date()): string {
   const hora = Number(HORA.format(ahora));
   return hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
 }
+
+const diasDelReporte = (reporte: ReporteDeVentas) =>
+  reporte.porDia.map((dia) => ({
+    clave: dia.fecha,
+    eje: reporte.porDia.length <= 7 ? inicialDelDia(dia.fecha) : String(Number(dia.fecha.slice(8))),
+    titulo: nombreDelDia(dia.fecha),
+    valor: dia.ventasCentimos,
+    detalle: comprobantes(dia.comprobantes),
+  }));
 
 export function InicioDelNegocio({
   nombre,
@@ -61,119 +84,266 @@ export function InicioDelNegocio({
   const tablero = useLectura(consultarTablero);
   const turno = useLectura(consultarTurno);
   const existencias = useLectura(consultarExistencias);
+  const clientes = useLectura(leerClientes);
+  const dias = tendencia.datos?.porDia ?? [];
+  const conVentas = (tendencia.datos?.resumen.ventasCentimos ?? 0) > 0;
 
   return (
     <section aria-labelledby="titulo-inicio" className="space-y-6">
-      <header>
-        <p className="rotulo text-marca-texto">Hoy · {DIA.format(new Date()).replace(',', '')}</p>
-        <h2 id="titulo-inicio" className="mt-1 font-display text-4xl tracking-tight sm:text-5xl">
-          {saludo()}, {persona}
-        </h2>
-        <p className="mt-2 text-lectura text-tinta-suave">Así va {nombre} hoy.</p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="rotulo text-marca-texto">Hoy · {DIA.format(new Date()).replace(',', '')}</p>
+          <h2 id="titulo-inicio" className="mt-1 font-display text-4xl tracking-tight sm:text-5xl">
+            {saludo()}, {persona}
+          </h2>
+          <p className="mt-2 text-lectura text-tinta-suave">Así va {nombre} hoy.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => ir('reportes')}
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-marca px-5 text-apoyo font-semibold text-sobre-marca shadow-media transition-transform duration-300 ease-liquido hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
+        >
+          <IconoGrafico className="size-4" />
+          Ver reportes
+          <IconoSiguiente className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+        </button>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <Bloque
-          titulo="Ventas de hoy"
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Indicador
+          etiqueta="Ventas de hoy"
+          Icono={IconoMoneda}
           lectura={hoy}
-          accion="Ver reportes"
-          alAccion={() => ir('reportes')}
-        >
-          {hoy.datos &&
-            (hoy.datos.resumen.ventasCentimos > 0 ? (
+          serie={dias.map((d) => d.ventasCentimos)}
+          contenido={(reporte) =>
+            reporte.resumen.ventasCentimos > 0 ? (
               <>
-                <p className="font-display text-[3rem] leading-none lining-nums tabular-nums text-tinta sm:text-[3.5rem]">
-                  {soles(hoy.datos.resumen.ventasCentimos)}
-                </p>
+                <Cifra>{soles(reporte.resumen.ventasCentimos)}</Cifra>
                 <Variacion
-                  className="mt-3"
-                  valor={hoy.datos.referencia.variaciones.ventas}
+                  className="mt-2"
+                  valor={reporte.referencia.variaciones.ventas}
                   detalle={
-                    hoy.datos.referencia.ventasCentimos > 0
-                      ? `vs. ${soles(hoy.datos.referencia.ventasCentimos)} hace una semana`
+                    reporte.referencia.ventasCentimos > 0
+                      ? `vs. ${soles(reporte.referencia.ventasCentimos)} hace una semana`
                       : 'Sin ventas hace una semana para comparar'
                   }
                 />
-                <p className="mt-4 text-apoyo text-tinta-suave">
-                  {comprobantes(hoy.datos.resumen.comprobantes)} · ticket promedio{' '}
-                  {soles(hoy.datos.resumen.ticketPromedioCentimos)}
-                </p>
               </>
             ) : (
               <>
-                <p className="font-display text-[2rem] leading-tight text-tinta">
+                <p className="font-display text-[1.35rem] leading-tight text-tinta">
                   Todavía no hay ventas hoy
                 </p>
-                <p className="mt-2 text-apoyo text-tinta-suave">
-                  {hoy.datos.referencia.ventasCentimos > 0
-                    ? `El mismo día de la semana pasada se vendieron ${soles(hoy.datos.referencia.ventasCentimos)}.`
+                <p className="mt-1.5 text-nota text-tinta-suave">
+                  {reporte.referencia.ventasCentimos > 0
+                    ? `El mismo día de la semana pasada se vendieron ${soles(reporte.referencia.ventasCentimos)}.`
                     : 'Las ventas aparecerán aquí con el primer cobro.'}
                 </p>
               </>
-            ))}
-        </Bloque>
+            )
+          }
+        />
+        <Indicador
+          etiqueta="Pedidos de hoy"
+          Icono={IconoRecibo}
+          lectura={hoy}
+          serie={dias.map((d) => d.comprobantes)}
+          contenido={(reporte) => (
+            <>
+              <Cifra>{reporte.resumen.comprobantes}</Cifra>
+              <Variacion
+                className="mt-2"
+                valor={reporte.referencia.variaciones.comprobantes}
+                detalle={`vs. ${reporte.referencia.comprobantes} hace una semana`}
+              />
+            </>
+          )}
+        />
+        <Indicador
+          etiqueta="Ticket promedio"
+          Icono={IconoCaja}
+          lectura={hoy}
+          serie={dias.map((d) => (d.comprobantes ? d.ventasCentimos / d.comprobantes : 0))}
+          contenido={(reporte) => (
+            <>
+              <Cifra>{soles(reporte.resumen.ticketPromedioCentimos)}</Cifra>
+              <Variacion
+                className="mt-2"
+                valor={reporte.referencia.variaciones.ticketPromedio}
+                detalle={`vs. ${soles(reporte.referencia.ticketPromedioCentimos)}`}
+              />
+            </>
+          )}
+        />
+        <Indicador
+          etiqueta="Clientes"
+          Icono={IconoUsuario}
+          lectura={clientes}
+          accion={() => ir('clientes')}
+          contenido={({ resumen }) => (
+            <>
+              <Cifra>{resumen.total}</Cifra>
+              <p className="mt-2 text-nota text-tinta-suave">
+                <strong className="font-semibold text-tinta">+{resumen.nuevos}</strong> nuevos en 30
+                días · {resumen.frecuentes} frecuentes
+              </p>
+            </>
+          )}
+        />
+      </div>
 
-        <Bloque
-          titulo="Pedidos en curso"
-          lectura={tablero}
-          accion="Abrir cocina"
-          alAccion={() => ir('cocina')}
-        >
-          {tablero.datos && <PedidosEnCurso comandas={tablero.datos.comandas} />}
-        </Bloque>
-
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Bloque
           titulo="Últimos 14 días"
           lectura={tendencia}
-          className="lg:col-span-2"
           detalle={tendencia.datos ? soles(tendencia.datos.resumen.ventasCentimos) : undefined}
+          accion="Ver reportes"
+          alAccion={() => ir('reportes')}
         >
           {tendencia.datos &&
-            (tendencia.datos.resumen.ventasCentimos > 0 ? (
-              <GraficoDeVentas {...serieDelReporte(tendencia.datos)} />
+            (conVentas ? (
+              <GraficoDeArea titulo="Ventas por día" puntos={diasDelReporte(tendencia.datos)} />
             ) : (
               <p className="py-6 text-center text-apoyo text-tinta-suave">
                 Sin ventas en los últimos 14 días. La tendencia aparecerá con los primeros cobros.
               </p>
             ))}
         </Bloque>
-
-        <Bloque titulo="Caja" lectura={turno} accion="Abrir caja" alAccion={() => ir('caja')}>
-          {turno.datos !== undefined &&
-            (turno.datos ? (
-              <>
-                <p className="flex items-center gap-2 font-display text-[1.75rem] leading-tight text-tinta">
-                  <span aria-hidden="true" className="latido size-2.5 rounded-full bg-acento" />
-                  Abierta desde las {RELOJ.format(new Date(turno.datos.abiertoEn))}
-                </p>
-                <p className="mt-3 text-apoyo text-tinta-suave">
-                  {turno.datos.cobros} {turno.datos.cobros === 1 ? 'cobro' : 'cobros'} ·{' '}
-                  {soles(turno.datos.totalCobradoCentimos)} cobrados · efectivo esperado{' '}
-                  {soles(turno.datos.efectivoEsperadoCentimos)}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="font-display text-[1.75rem] leading-tight text-tinta">
-                  La caja está cerrada
-                </p>
-                <p className="mt-2 text-apoyo text-tinta-suave">
-                  Ábrela con el fondo inicial para empezar a cobrar.
-                </p>
-              </>
-            ))}
-        </Bloque>
-
-        <Bloque
-          titulo="Stock bajo"
-          lectura={existencias}
-          accion="Ver stock"
-          alAccion={() => ir('stock')}
-        >
-          {existencias.datos && <StockBajo existencias={existencias.datos} />}
-        </Bloque>
+        <div className="grid content-start gap-4">
+          <Bloque
+            titulo="Pedidos en curso"
+            lectura={tablero}
+            accion="Abrir cocina"
+            alAccion={() => ir('cocina')}
+          >
+            {tablero.datos && <PedidosEnCurso comandas={tablero.datos.comandas} />}
+          </Bloque>
+          <Bloque titulo="Caja" lectura={turno} accion="Abrir caja" alAccion={() => ir('caja')}>
+            {turno.datos !== undefined &&
+              (turno.datos ? (
+                <>
+                  <p className="flex items-center gap-2 font-display text-[1.5rem] leading-tight text-tinta">
+                    <span aria-hidden="true" className="latido size-2.5 rounded-full bg-acento" />
+                    Abierta desde las {RELOJ.format(new Date(turno.datos.abiertoEn))}
+                  </p>
+                  <p className="mt-2 text-apoyo text-tinta-suave">
+                    {turno.datos.cobros} {turno.datos.cobros === 1 ? 'cobro' : 'cobros'} ·{' '}
+                    {soles(turno.datos.totalCobradoCentimos)} cobrados · efectivo esperado{' '}
+                    {soles(turno.datos.efectivoEsperadoCentimos)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-display text-[1.5rem] leading-tight text-tinta">
+                    La caja está cerrada
+                  </p>
+                  <p className="mt-2 text-apoyo text-tinta-suave">
+                    Ábrela con el fondo inicial para empezar a cobrar.
+                  </p>
+                </>
+              ))}
+          </Bloque>
+        </div>
       </div>
+
+      {tendencia.datos && conVentas && (
+        <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          <Bloque titulo="Horas pico" lectura={tendencia} detalle="14 días">
+            <GraficoDeVentas {...serieDeHoras(tendencia.datos)} />
+          </Bloque>
+          <MediosDePago medios={tendencia.datos.mediosDePago} />
+          <div className="lg:col-span-2 2xl:col-span-1">
+            <ProductosVendidos
+              productos={tendencia.datos.productos}
+              limite={5}
+              titulo="Lo más pedido · 14 días"
+            />
+          </div>
+        </div>
+      )}
+
+      <Bloque
+        titulo="Stock bajo"
+        lectura={existencias}
+        accion="Ver stock"
+        alAccion={() => ir('stock')}
+      >
+        {existencias.datos && <StockBajo existencias={existencias.datos} />}
+      </Bloque>
     </section>
+  );
+}
+
+function Cifra({ children }: { children: ReactNode }) {
+  return (
+    <p className="font-display text-[1.75rem] leading-none lining-nums tabular-nums text-tinta sm:text-[2.25rem]">
+      {children}
+    </p>
+  );
+}
+
+function Indicador<T>({
+  etiqueta,
+  Icono,
+  lectura,
+  serie,
+  accion,
+  contenido,
+}: {
+  etiqueta: string;
+  Icono: ComponentType<SVGProps<SVGSVGElement>>;
+  lectura: Lectura<T>;
+  serie?: number[];
+  accion?: () => void;
+  contenido: (datos: T) => ReactNode;
+}) {
+  return (
+    <article
+      aria-label={etiqueta}
+      aria-busy={lectura.datos === undefined && !lectura.error}
+      className="relative flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] bg-superficie p-4 shadow-suave ring-1 ring-linea sm:p-5"
+    >
+      <header className="mb-3 flex items-center gap-2.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-marca/10 text-marca-texto">
+          <Icono className="size-[1.1rem]" />
+        </span>
+        <h3 className="min-w-0 flex-1 truncate text-nota font-semibold text-tinta-suave">
+          {etiqueta}
+        </h3>
+        {accion && (
+          <button
+            type="button"
+            aria-label={`Abrir ${etiqueta.toLowerCase()}`}
+            onClick={accion}
+            className="grid size-8 place-items-center rounded-full text-tinta-suave transition-colors hover:bg-tinta/5 hover:text-tinta focus-visible:outline-2 focus-visible:outline-acento"
+          >
+            <IconoSiguiente className="size-3.5" />
+          </button>
+        )}
+      </header>
+      {lectura.error ? (
+        <div role="alert" className="text-nota text-tinta-suave">
+          {lectura.error}{' '}
+          <button
+            type="button"
+            onClick={lectura.reintentar}
+            className="font-bold text-marca-texto underline"
+          >
+            Reintentar
+          </button>
+        </div>
+      ) : lectura.datos === undefined ? (
+        <span aria-hidden="true" className="block h-16 animate-pulse rounded-2xl bg-tinta/5" />
+      ) : (
+        <div className="min-w-0">{contenido(lectura.datos)}</div>
+      )}
+      {serie?.some((valor) => valor > 0) && (
+        <Curva
+          valores={serie}
+          className="mt-auto -mx-1 h-10 w-[calc(100%+0.5rem)] pt-3 text-marca"
+        />
+      )}
+    </article>
   );
 }
 

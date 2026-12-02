@@ -11,9 +11,20 @@ import {
   type PeriodoDelReporte,
   type ReporteDeVentas,
 } from '@/lib/api-de-reportes';
-import { type Atajo, periodoDelAtajo } from './fechas';
+import {
+  desplazar,
+  type Eleccion,
+  type Escala,
+  fechaDeHoy,
+  periodoDe,
+  puedeAvanzar,
+} from './fechas';
 
-export type Eleccion = Atajo | 'rango';
+interface Seleccion {
+  eleccion: Eleccion;
+  ancla: string;
+  periodo: PeriodoDelReporte;
+}
 
 function guardarArchivo(nombre: string, archivo: Blob) {
   const url = URL.createObjectURL(archivo);
@@ -26,11 +37,14 @@ function guardarArchivo(nombre: string, archivo: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+const primeroDe = (ancla: string, hoy: string) => (ancla > hoy ? hoy : ancla);
+
 export function useReporte() {
   const { subdominio, ejecutar } = useSesionDelPersonal();
-  const [seleccion, setSeleccion] = useState<{ eleccion: Eleccion; periodo: PeriodoDelReporte }>(
-    () => ({ eleccion: 'hoy', periodo: periodoDelAtajo('hoy') }),
-  );
+  const [seleccion, setSeleccion] = useState<Seleccion>(() => {
+    const hoy = fechaDeHoy();
+    return { eleccion: 'dia', ancla: hoy, periodo: periodoDe('dia', hoy, hoy) };
+  });
   const [reporte, setReporte] = useState<ReporteDeVentas | null>(null);
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState('');
@@ -64,9 +78,24 @@ export function useReporte() {
     };
   }, [cargar, seleccion]);
 
-  function elegir(eleccion: Eleccion, periodo: PeriodoDelReporte) {
+  function elegirEscala(escala: Escala) {
+    const hoy = fechaDeHoy();
+    const ancla = seleccion.eleccion === 'rango' ? hoy : primeroDe(seleccion.ancla, hoy);
     setAvisoDeDescarga('');
-    setSeleccion({ eleccion, periodo });
+    setSeleccion({ eleccion: escala, ancla, periodo: periodoDe(escala, ancla, hoy) });
+  }
+
+  function mover(pasos: number) {
+    const { eleccion } = seleccion;
+    if (eleccion === 'rango') return;
+    const ancla = desplazar(eleccion, seleccion.ancla, pasos);
+    setAvisoDeDescarga('');
+    setSeleccion({ eleccion, ancla, periodo: periodoDe(eleccion, ancla) });
+  }
+
+  function elegirRango(periodo: PeriodoDelReporte) {
+    setAvisoDeDescarga('');
+    setSeleccion({ eleccion: 'rango', ancla: periodo.hasta, periodo });
   }
 
   async function descargar() {
@@ -93,7 +122,11 @@ export function useReporte() {
     aviso,
     descargando,
     avisoDeDescarga,
-    elegir,
+    elegirEscala,
+    elegirRango,
+    mover,
+    puedeAvanzar:
+      seleccion.eleccion !== 'rango' && puedeAvanzar(seleccion.eleccion, seleccion.ancla),
     descargar,
     actualizar: () => cargar(seleccion.periodo),
   };

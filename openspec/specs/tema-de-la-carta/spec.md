@@ -7,11 +7,11 @@ Permitir que cada negocio dé identidad propia a su carta (colores, tipografía,
 ## Requirements
 
 ### Requirement: Tema Venddy por defecto
-Sin preferencias del negocio, el sistema SHALL resolver el tema Venddy: paleta `venddy`, tipografía `editorial`, fondo `liso`, y foto en `arco` para una cafetería o `redondeada` para un restaurante. Cada opción que el negocio no eligió MUST tomar ese valor por defecto.
+Sin preferencias del negocio, el sistema SHALL resolver el tema Venddy: paleta `venddy`, tipografía `editorial`, fondo `liso` y foto `redondeada` para cualquier tipo de negocio. Cada opción que el negocio no eligió MUST tomar ese valor por defecto.
 
 #### Scenario: Preferencias vacías
 - **WHEN** se resuelve un tema sin preferencias para una cafetería
-- **THEN** el tema usa la paleta `venddy`, la tipografía `editorial`, la forma `arco` y el fondo `liso`
+- **THEN** el tema usa la paleta `venddy`, la tipografía `editorial`, la forma `redondeada` y el fondo `liso`
 - **AND** no informa ajustes
 
 #### Scenario: Restaurante sin preferencias
@@ -21,7 +21,7 @@ Sin preferencias del negocio, el sistema SHALL resolver el tema Venddy: paleta `
 #### Scenario: Elección parcial del negocio
 - **GIVEN** una cafetería que solo eligió la paleta `oceano`
 - **WHEN** se resuelve su tema
-- **THEN** el tema usa la paleta `oceano`, la tipografía `editorial`, la forma `arco` y el fondo `liso`
+- **THEN** el tema usa la paleta `oceano`, la tipografía `editorial`, la forma `redondeada` y el fondo `liso`
 
 ### Requirement: Paletas predefinidas
 El sistema SHALL ofrecer las paletas `venddy`, `terracota`, `bosque`, `ciruela`, `oceano` y `carbon`, y cada una MUST cumplir el contraste garantizado sin necesitar ajustes.

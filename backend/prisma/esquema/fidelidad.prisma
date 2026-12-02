@@ -22,6 +22,7 @@ model Cliente {
 
   @@unique([negocioId, id])
   @@unique([negocioId, proveedor, sujeto])
+  @@index([negocioId, ultimoIngresoEn(sort: Desc), id(sort: Desc)], map: "clientes_por_ultimo_ingreso")
   @@map("clientes")
 }
 

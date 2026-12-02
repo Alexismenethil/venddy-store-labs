@@ -41,7 +41,8 @@ export class PedidosDeClientesPrisma implements PedidosDeClientes {
     }));
   }
 
-  async indicadores(tx: Transaccion, recientesDesde: Date) {
+  async indicadores(tx: Transaccion, recientesDesde: Date, clienteIds: readonly string[]) {
+    if (clienteIds.length === 0) return [];
     const filas = await clienteDe(tx).$queryRaw<
       {
         clienteId: string;
@@ -55,12 +56,36 @@ export class PedidosDeClientesPrisma implements PedidosDeClientes {
         (count(*) FILTER (WHERE recibido_en >= ${recientesDesde}::timestamptz))::int AS "pedidosRecientes",
         sum(total_centimos)::int8 AS gasto, max(recibido_en) AS ultimo
       FROM pedidos
-      WHERE cliente_id IS NOT NULL AND estado <> 'anulado'
+      WHERE cliente_id = ANY(${[...clienteIds]}::uuid[]) AND estado <> 'anulado'
       GROUP BY cliente_id`;
     return filas.map(({ gasto, ultimo, ...fila }) => ({
       ...fila,
       gastoCentimos: Number(gasto),
       ultimoPedidoEn: ultimo?.toISOString() ?? null,
     }));
+  }
+
+  async destacados(tx: Transaccion, recientesDesde: Date, limite: number) {
+    const filas = await clienteDe(tx).$queryRaw<{ clienteId: string }[]>`
+      SELECT cliente_id AS "clienteId"
+      FROM pedidos
+      WHERE cliente_id IS NOT NULL AND estado <> 'anulado'
+        AND recibido_en >= ${recientesDesde}::timestamptz
+      GROUP BY cliente_id
+      ORDER BY count(*) DESC, sum(total_centimos) DESC, cliente_id
+      LIMIT ${limite}`;
+    return filas.map(({ clienteId }) => clienteId);
+  }
+
+  async frecuentes(tx: Transaccion, recientesDesde: Date, minimo: number) {
+    const [fila] = await clienteDe(tx).$queryRaw<{ frecuentes: number }[]>`
+      SELECT count(*)::int AS frecuentes FROM (
+        SELECT cliente_id FROM pedidos
+        WHERE cliente_id IS NOT NULL AND estado <> 'anulado'
+          AND recibido_en >= ${recientesDesde}::timestamptz
+        GROUP BY cliente_id
+        HAVING count(*) >= ${minimo}
+      ) AS frecuentes`;
+    return fila?.frecuentes ?? 0;
   }
 }

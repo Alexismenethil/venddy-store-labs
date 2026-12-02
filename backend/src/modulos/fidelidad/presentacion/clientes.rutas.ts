@@ -59,8 +59,14 @@ export function rutasDeClientes(
     res.json(await cuentas.historial(subdominio(req), token(req)));
   });
   rutas.get(BASE, ...reglas, async (req, res) => {
-    const buscar = typeof req.query.buscar === 'string' ? req.query.buscar : undefined;
-    res.json(await lista.listar(negocioAutenticado(res), buscar));
+    const { buscar, pagina, tamano } = req.query;
+    res.json(
+      await lista.listar(negocioAutenticado(res), {
+        buscar: typeof buscar === 'string' ? buscar : undefined,
+        numero: pagina === undefined ? undefined : Number(pagina),
+        tamano: tamano === undefined ? undefined : Number(tamano),
+      }),
+    );
   });
   return rutas;
 }
