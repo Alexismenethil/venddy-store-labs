@@ -13,4 +13,4 @@
 
 - [x] 3.1 Ejecutar `npm run verificar` en `frontend`. Verificar que tipos, Biome, Jest y la compilación quedan en verde.
 - [x] 3.2 Ejecutar `openspec validate --all --strict`. Verificar que aprueba.
-- [ ] 3.3 Después de subir a `main`, lanzar «API despierta · Venddy Store» desde Actions con `workflow_dispatch`. Verificar que la ejecución termina en verde.
+- [x] 3.3 Después de subir a `main`, lanzar «API despierta · Venddy Store» desde Actions con `workflow_dispatch`. Verificar que la ejecución termina en verde.
