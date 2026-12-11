@@ -9,6 +9,8 @@ const NEGOCIOS: Negocio[] = [
     subdominio: 'dulce-portal',
     estado: 'activo',
     tipo: 'cafeteria',
+    pagadoHasta: '2027-01-11',
+    creadoEn: new Date('2026-12-11T12:00:00Z'),
   },
   {
     id: 'n2',
@@ -16,6 +18,8 @@ const NEGOCIOS: Negocio[] = [
     subdominio: 'cerrado-temporal',
     estado: 'suspendido',
     tipo: 'cafeteria',
+    pagadoHasta: '2027-01-11',
+    creadoEn: new Date('2026-12-11T12:00:00Z'),
   },
 ];
 

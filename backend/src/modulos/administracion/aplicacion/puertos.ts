@@ -50,6 +50,7 @@ export interface RepositorioDeSesiones {
   buscar(tx: Transaccion, tokenResumen: string): Promise<SesionVigente | null>;
   revocar(tx: Transaccion, id: string): Promise<void>;
   revocarDePersona(tx: Transaccion, personalId: string): Promise<void>;
+  revocarDelNegocio(tx: Transaccion, negocioId: string): Promise<void>;
 }
 
 export interface ResumidorDePin {

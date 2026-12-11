@@ -8,8 +8,17 @@ export interface Negocio {
   subdominio: string;
   estado: EstadoDeNegocio;
   tipo: TipoDeNegocio;
+  pagadoHasta: string;
+  creadoEn: Date;
 }
 
-export interface RepositorioDeNegocios {
+export type CambioDeNegocio = Partial<Pick<Negocio, 'estado' | 'pagadoHasta'>>;
+
+export interface RepositorioDeNegocios<Contexto = unknown> {
   buscarPorSubdominio(subdominio: string): Promise<Negocio | null>;
+  listar(): Promise<Negocio[]>;
+  nuevoId(): Promise<string>;
+  crear(tx: Contexto, negocio: Omit<Negocio, 'creadoEn'>): Promise<Negocio>;
+  bloquear(tx: Contexto, id: string): Promise<Negocio | null>;
+  cambiar(tx: Contexto, id: string, cambio: CambioDeNegocio): Promise<Negocio>;
 }

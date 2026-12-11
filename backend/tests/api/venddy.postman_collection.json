@@ -23,6 +23,205 @@
   ],
   "item": [
     {
+      "name": "Plataforma da de alta un negocio",
+      "item": [
+        {
+          "name": "Ingreso local de la operadora",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cuenta = JSON.stringify({ correo: 'lucia@venddy.test', nombre: 'Lucía Paredes' });",
+                  "const credencial = Buffer.from(cuenta).toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+                  "pm.collectionVariables.set('credencialOperadora', 'local.' + credencial);",
+                  "const sufijo = pm.variables.replaceIn('{{$guid}}').slice(0, 8);",
+                  "pm.collectionVariables.set('subdominioNuevo', 'alta-' + sufijo);",
+                  "const candidato = String(100000 + parseInt(sufijo, 16) % 900000);",
+                  "const simples = /^(\\d)\\1{5}$|^(?:012345|123456|234567|345678|456789|987654|876543|765432|654321|543210)$/;",
+                  "pm.collectionVariables.set('pinNuevo', simples.test(candidato) ? '482913' : candidato);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sesión de Lucía iniciada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tokenOperador', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"credencial\":\"{{credencialOperadora}}\"}"
+            },
+            "url": "{{apiUrl}}/api/v1/plataforma/sesion"
+          }
+        },
+        {
+          "name": "Alta del negocio y su administradora",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Negocio activo y administrador sin PIN', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().negocio.estado).to.equal('activo');",
+                  "  pm.expect(pm.response.json().administrador).not.to.have.property('pin');",
+                  "});",
+                  "const { negocio, administrador } = pm.response.json();",
+                  "pm.collectionVariables.set('idNegocioNuevo', negocio.id);",
+                  "pm.collectionVariables.set('idAdministradoraNueva', administrador.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOperador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"La Esquina\",\"subdominio\":\"{{subdominioNuevo}}\",\"tipo\":\"restaurante\",\"administrador\":{\"nombre\":\"Rosa\",\"pin\":\"{{pinNuevo}}\"}}"
+            },
+            "url": "{{apiUrl}}/api/v1/plataforma/negocios"
+          }
+        },
+        {
+          "name": "Primer ingreso de la administradora",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rosa ingresa con su PIN', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().persona.rol).to.equal('administrador');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"personalId\":\"{{idAdministradoraNueva}}\",\"pin\":\"{{pinNuevo}}\"}"
+            },
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominioNuevo}}/sesiones"
+          }
+        },
+        {
+          "name": "Suspensión del negocio nuevo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Negocio suspendido', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().estado).to.equal('suspendido');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOperador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estado\":\"suspendido\"}"
+            },
+            "url": "{{apiUrl}}/api/v1/plataforma/negocios/{{idNegocioNuevo}}"
+          }
+        },
+        {
+          "name": "Carta del negocio suspendido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Carta no disponible', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().codigo).to.equal('negocio-no-encontrado');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{apiUrl}}/api/v1/negocios/{{subdominioNuevo}}/carta"
+          }
+        },
+        {
+          "name": "Cierre de la sesión de la operadora",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Sesión cerrada', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOperador}}"
+              }
+            ],
+            "url": "{{apiUrl}}/api/v1/plataforma/sesion"
+          }
+        }
+      ]
+    },
+    {
       "name": "Administración prepara el recorrido por la API",
       "item": [
         {

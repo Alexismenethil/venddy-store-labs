@@ -1,10 +1,10 @@
 import type { Negocio, RepositorioDeNegocios } from '../dominio/negocio';
 import { esSubdominioValido } from '../dominio/subdominio';
 
-export type NegocioPublico = Omit<Negocio, 'estado'>;
+export type NegocioPublico = Pick<Negocio, 'id' | 'nombre' | 'subdominio' | 'tipo'>;
 
 export class BuscarNegocioPorSubdominioCasoUso {
-  constructor(private readonly negocios: RepositorioDeNegocios) {}
+  constructor(private readonly negocios: Pick<RepositorioDeNegocios, 'buscarPorSubdominio'>) {}
 
   async ejecutar(subdominio: string): Promise<NegocioPublico | null> {
     if (!esSubdominioValido(subdominio)) return null;

@@ -22,8 +22,8 @@ Criterios de aceptación; no resultados de una aceptación integral ejecutada.
 
 | Escenario | Verificación | Estado |
 |---|---|---|
-| EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en carta, pedidos, cocina, caja, catálogo y stock. RLS forzado en todas las tablas de negocio. |
-| EQ02 | Pruebas por rol y operación; Newman contra la API en marcha. | Medido en ingreso, personal, mesas, cocina, caja, catálogo y stock. |
+| EQ01 | Pruebas con dos negocios y rol restringido; consulta al catálogo de PostgreSQL. | Medido en carta, pedidos, cocina, caja, catálogo, stock y plataforma. RLS forzado en todas las tablas de negocio. |
+| EQ02 | Pruebas por rol y operación; Newman contra la API en marcha. | Medido en ingreso, personal, mesas, cocina, caja, catálogo, stock y plataforma. |
 | EQ03 | Reintentos concurrentes y comprobaciones SQL. | Medido en pedidos, cobros y ajustes de stock, y bajo carga con la comprobación de integridad. |
 | EQ04 | k6 por escalones con un umbral por operación; k6 del reporte de 30 días; Lighthouse móvil. | Medidos carta, confirmación, llegada a cocina, errores y memoria por escalones, el reporte de 30 días y el LCP en cada avance. |
 | EQ05 | Prueba de dependencias, de capas y de tamaño de archivos en cada ejecución. | Medido en cada cambio del CI. |
@@ -247,6 +247,16 @@ Verificación del 01/12/2026:
 |---|---|---|---|
 | Dulce Portal | 2114 / 2115 / 2113 | 2114 ms | 100/100 |
 | Café Alameda | 2027 / 1989 / 1967 | 1989 ms | 100/100 |
+
+### Acceso y revocación en la plataforma
+
+Medición del 11/12/2026 con Node.js 26.13.1, Jest, la API Express y PostgreSQL 18.7 en Docker, en la base local de integración. Revisión base `aa3715d` con el cambio `administrar-negocios` aplicado localmente.
+
+| Escenario | Medición | Resultado |
+|---|---|---|
+| EQ01 | «Sesión del personal en la plataforma» | HTTP 401, 0 operaciones aceptadas. |
+| EQ02 | «Sesión del operador cerrada» y «Operador retirado de la lista» | HTTP 401 en ambos casos, 0 operaciones aceptadas. |
+| EQ02 | «Suspensión de un negocio» | HTTP 401 con la sesión anterior del personal y 404 en la carta y el ingreso, 0 operaciones aceptadas. |
 
 ### Estado al cierre del Sprint 2
 

@@ -8,7 +8,7 @@ Cada módulo escribe solo sus tablas (ADR-007). Cuando un caso de uso necesita d
 
 | Módulo | Tablas |
 |---|---|
-| Plataforma | `negocios` |
+| Plataforma | `negocios`, `sesiones_de_operador` |
 | Catálogo | `temas_de_carta`, `secciones`, `productos`, `tamanos`, `sabores`, `toppings`, `productos_sabores`, `productos_toppings` |
 | Inventario | `existencias`, `reservas`, `movimientos_de_existencia` |
 | Pedidos | `mesas`, `pedidos`, `lineas_de_pedido`, `contadores_de_pedidos`, `claves_de_idempotencia`, `estaciones`, `secciones_en_estacion`, `personal_en_estacion`, `comandas`, `retiros_de_pedido` |
@@ -17,6 +17,8 @@ Cada módulo escribe solo sus tablas (ADR-007). Cuando un caso de uso necesita d
 | Reportes | Ninguna: lee por los contratos de Caja y Pedidos. |
 
 Todas las tablas de negocio llevan `negocio_id` y una clave compuesta `(negocio_id, id)`. Las relaciones entre tablas de un negocio usan esa clave, así que una fila nunca apunta a la de otro negocio.
+
+El registro `negocios` y `sesiones_de_operador` pertenecen a la plataforma y se consultan sin contexto de negocio. En `negocios`, el rol de aplicación puede insertar y actualizar el estado, `pagado_hasta` y `actualizado_en`. En `sesiones_de_operador` puede leer, insertar y guardar la revocación. La consulta de sesión usa el índice único sobre el resumen SHA-256 del token.
 
 ## Integridad en la base
 
@@ -42,6 +44,8 @@ PostgreSQL rechaza lo que la aplicación no debería escribir, aunque el código
 | Dos administradores editan un producto | Columna `version`: `UPDATE ... WHERE version = $v` y 409 `producto-cambiado`. | «Edición con datos viejos» |
 | Escrituras del catálogo | `pg_advisory_xact_lock` por negocio, para que el orden `max(orden)+1` no se repita. | «Sección nueva al final» |
 | Mismo ajuste de stock repetido | Bloqueo consultivo por clave, bloqueo de la existencia y la clave guardada en el movimiento. | «Ajuste reenviado con su clave» |
+| Dos altas con el mismo subdominio | El índice único deja confirmar una sola transacción. En la otra, el alta responde 409. | «Altas simultáneas con el mismo subdominio» |
+| Suspensión del negocio | El bloqueo de fila serializa los cambios de estado y pago. La revocación del personal se confirma con la suspensión. | «Suspensión de un negocio» |
 
 ## Aislamiento por negocio
 

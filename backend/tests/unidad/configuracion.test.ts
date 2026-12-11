@@ -45,6 +45,17 @@ describe('Configuración validada al iniciar', () => {
     expect(() => leer('20001')).toThrow('CARTA_TTL_MS');
   });
 
+  test('valida y normaliza la lista de operadores de plataforma', () => {
+    const leer = (OPERADORES_DE_PLATAFORMA?: string) =>
+      leerConfiguracion({ DATABASE_URL: URL_VALIDA, OPERADORES_DE_PLATAFORMA });
+
+    expect(leer().operadoresDePlataforma).toEqual([]);
+    expect(leer(' Lucia@Venddy.test,lucia@venddy.test ').operadoresDePlataforma).toEqual([
+      'lucia@venddy.test',
+    ]);
+    expect(() => leer('correo-invalido')).toThrow(ConfiguracionInvalida);
+  });
+
   test('Secreto de seguimiento en producción', () => {
     for (const SECRETO_DE_SEGUIMIENTO of [undefined, 'secreto-incompleto']) {
       const leer = () =>

@@ -60,6 +60,8 @@ Cada negocio tiene dos estaciones de ejemplo: la Cocina prepara la comida y la B
 
 Para ejecutar la API en Docker, primero levanta PostgreSQL y prepara el esquema y la semilla como se indica arriba. Desde la raíz, ejecuta `docker compose up --build -d`. La web se ejecuta desde `frontend/`.
 
+El panel del operador está en `/plataforma` del dominio raíz. Define `OPERADORES_DE_PLATAFORMA` con los correos autorizados separados por comas. Para revocar el acceso de un operador, retira su correo y reinicia la API. Activa la verificación en dos pasos en las cuentas de los operadores. En local, la configuración de ejemplo permite entrar como Lucía Paredes.
+
 ## Verificación
 
 Antes de sustentar, deja Docker, la API local en el puerto 4000 y la web compilada en el puerto 3000 encendidos. Instala OpenSpec, k6 y el Chromium de Playwright según el entorno. Ejecuta desde la raíz:

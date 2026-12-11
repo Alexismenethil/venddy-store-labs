@@ -26,7 +26,7 @@ El pedido pasa por recibido, en preparación, listo y entregado. La pantalla de 
 backend/src/
 ├── compartido/        Unidad de trabajo, errores, contrato, seguridad, salud y canal en tiempo real
 └── modulos/
-    ├── plataforma/    Negocio por subdominio y su estado
+    ├── plataforma/    Registro de negocios, vigencia y sesiones de operador
     ├── catalogo/      Carta pública, caché, temas, administración del catálogo y fotos
     ├── inventario/    Existencias, reservas, ajustes y su historial
     ├── pedidos/       Mesa, pedido por QR, seguimiento, cocina por estaciones y correcciones
@@ -216,3 +216,21 @@ Las dos rutas responden con `Cache-Control: no-store`. El CSV llega como `attach
 | GET | `/clientes?buscar&pagina&tamano` | Consultar clientes por páginas, con resumen y destacados | 200, 400, 401, 403 |
 
 Todas responden con `Cache-Control: no-store`. Google Identity no acepta orígenes con comodín: cada subdominio con cuentas de Google debe registrarse como origen autorizado del cliente OAuth.
+
+## Plataforma
+
+`backend/src/modulos/plataforma/` resuelve los subdominios activos y administra el registro de negocios. Comparte con Fidelidad el verificador de identidad. Cada solicitud protegida comprueba la sesión del operador y su correo en `OPERADORES_DE_PLATAFORMA`. La tabla `sesiones_de_operador` guarda el resumen SHA-256 del token y su vencimiento de 12 horas.
+
+La unidad de trabajo del alta fija el contexto del negocio y crea el registro, el primer administrador y Cocina. Administración y Pedidos escriben sus datos mediante sus propios contratos. La suspensión bloquea la fila del negocio y revoca las sesiones del personal en la misma transacción.
+
+| Método | Ruta | Acceso | Respuestas específicas |
+|---|---|---|---|
+| GET | `/api/v1/plataforma/acceso` | Público | 200 |
+| POST | `/api/v1/plataforma/sesion` | Credencial de identidad | 201, 400, 401, 403, 503 |
+| GET | `/api/v1/plataforma/sesion` | Sesión de operador | 200, 401 |
+| DELETE | `/api/v1/plataforma/sesion` | Sesión de operador | 204, 401 |
+| GET | `/api/v1/plataforma/negocios` | Sesión de operador | 200, 401 |
+| POST | `/api/v1/plataforma/negocios` | Sesión de operador | 201, 400, 401, 409, 422 |
+| PATCH | `/api/v1/plataforma/negocios/{id}` | Sesión de operador | 200, 400, 401, 404, 422 |
+
+Las siete operaciones usan `Cache-Control: no-store` y declaran las respuestas 429 y 500.

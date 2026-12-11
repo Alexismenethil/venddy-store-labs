@@ -22,6 +22,7 @@ const { values } = JSON.parse(
 
 test('Colección sin datos fijos', () => {
   expect(carpetas.map(({ name }) => name)).toEqual([
+    'Plataforma da de alta un negocio',
     'Administración prepara el recorrido por la API',
     'Comensal pide por la API',
     'Cocina prepara por la API',
@@ -33,7 +34,9 @@ test('Colección sin datos fijos', () => {
   for (const { name, request } of solicitudes) {
     expect([name, request?.url]).toEqual([
       name,
-      expect.stringMatching(/^\{\{apiUrl\}\}\/api\/v1\/negocios\/\{\{subdominio(?:Ajeno)?\}\}\//),
+      expect.stringMatching(
+        /^\{\{apiUrl\}\}\/api\/v1\/(?:negocios\/\{\{subdominio(?:Ajeno|Nuevo)?\}\}\/(?!$)|plataforma\/(?:sesion|negocios(?:\/\{\{idNegocioNuevo\}\})?)$)/,
+      ),
     ]);
     for (const { key, value } of request?.header ?? [])
       if (key === 'Authorization') expect(value).toMatch(/^Bearer \{\{[A-Za-z]+\}\}$/);

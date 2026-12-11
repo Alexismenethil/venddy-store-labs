@@ -80,6 +80,40 @@ describe('RLS forzado en los datos de negocio', () => {
       rows.filter((fila) => !fila.habilitada || !fila.forzada || fila.politicas === 0),
     ).toEqual([]);
   });
+
+  test('Registro de negocios sin borrado', async () => {
+    const subdominio = subdominioDePrueba('registro');
+    const id = await crearNegocio(aplicacion, { subdominio, nombre: 'Registro' });
+    try {
+      await aplicacion.query(
+        "update negocios set estado = 'suspendido', pagado_hasta = date '2027-01-11' where id = $1",
+        [id],
+      );
+      await expect(aplicacion.query('delete from negocios where id = $1', [id])).rejects.toThrow(
+        /permission denied/,
+      );
+      for (const cambio of ["subdominio = 'otro'", "nombre = 'Otro'", "tipo = 'restaurante'"]) {
+        await expect(
+          aplicacion.query(`update negocios set ${cambio} where id = $1`, [id]),
+        ).rejects.toThrow(/permission denied/);
+      }
+      const { rows } = await aplicacion.query(
+        'select subdominio, nombre, tipo, estado, pagado_hasta::text from negocios where id = $1',
+        [id],
+      );
+      expect(rows).toEqual([
+        {
+          subdominio,
+          nombre: 'Registro',
+          tipo: 'cafeteria',
+          estado: 'suspendido',
+          pagado_hasta: '2027-01-11',
+        },
+      ]);
+    } finally {
+      await eliminarNegocios(propietario, [id]);
+    }
+  });
 });
 
 describe('Contexto de negocio por solicitud', () => {
@@ -121,17 +155,5 @@ describe('Contexto de negocio por solicitud', () => {
         ),
       ),
     ).rejects.toThrow(/row-level security/);
-  });
-
-  test('el rol de aplicación solo lee el registro de negocios', async () => {
-    const lectura = await aplicacion.query('select id from negocios where id = $1', [negocios.a]);
-
-    expect(lectura.rowCount).toBe(1);
-    await expect(
-      aplicacion.query("insert into negocios (subdominio, nombre) values ('intruso', 'Intruso')"),
-    ).rejects.toThrow(/permission denied/);
-    await expect(
-      aplicacion.query("update negocios set nombre = 'Otro' where id = $1", [negocios.a]),
-    ).rejects.toThrow(/permission denied/);
   });
 });

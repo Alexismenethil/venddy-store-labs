@@ -12,6 +12,7 @@ import type { ReservaDeExistencias } from '../inventario';
 import { AdministrarEstaciones } from './aplicacion/administrar-estaciones.caso-uso';
 import { AdministrarMesas } from './aplicacion/administrar-mesas.caso-uso';
 import { ConsultarPedidoCasoUso } from './aplicacion/consultar-pedido.caso-uso';
+import type { EstacionPrincipal } from './aplicacion/contratos-de-plataforma';
 import { CorregirPedido } from './aplicacion/corregir-pedido.caso-uso';
 import { OperarCocina } from './aplicacion/operar-cocina.caso-uso';
 import type {
@@ -135,6 +136,11 @@ export function crearModuloPedidos(deps: Dependencias) {
       ),
     );
   const contratosDeCaja = new ContratosDeCajaPrisma();
+  const estacionPrincipal: EstacionPrincipal = {
+    async crear(tx, negocioId) {
+      await estaciones.crear(tx, negocioId, 'Cocina');
+    },
+  };
   return {
     registrarPedido,
     rutas,
@@ -143,5 +149,6 @@ export function crearModuloPedidos(deps: Dependencias) {
     cierreDePedidos: contratosDeCaja,
     productosVendidos: new ProductosVendidosPrisma(),
     pedidosDeClientes: new PedidosDeClientesPrisma(firma),
+    estacionPrincipal,
   };
 }

@@ -4,6 +4,10 @@ import {
 } from '../../compartido/infraestructura/credenciales';
 import type { ClientePrisma } from '../../compartido/infraestructura/prisma';
 import { UnidadDeTrabajoPrisma } from '../../compartido/infraestructura/unidad-de-trabajo.prisma';
+import {
+  crearAltaDelAdministrador,
+  type RevocacionDelPersonal,
+} from './aplicacion/contratos-de-plataforma';
 import { AdministrarPersonal } from './aplicacion/personal.casos-de-uso';
 import { SesionesDelPersonal, sesionNoValida } from './aplicacion/sesiones.casos-de-uso';
 import { RepositorioDePersonalPrisma } from './infraestructura/repositorio-de-personal.prisma';
@@ -34,7 +38,12 @@ export function crearModuloAdministracion(
     tokens: new GeneradorDeTokensAleatorios(),
   });
   const autenticar = autenticarPersonal(resolver, acceso);
+  const revocacionDelPersonal: RevocacionDelPersonal = {
+    revocarTodas: (tx, negocioId) => sesiones.revocarDelNegocio(tx, negocioId),
+  };
   return {
+    altaDelAdministrador: crearAltaDelAdministrador(personal, pin),
+    revocacionDelPersonal,
     rutas: rutasDePersonal(
       resolver,
       acceso,

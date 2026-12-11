@@ -6,7 +6,8 @@ import { ConsultaDeOfertaPrisma } from '../../src/modulos/catalogo/infraestructu
 import { ConsultaDeSeccionesPrisma } from '../../src/modulos/catalogo/infraestructura/consulta-de-secciones.prisma';
 import { ReservaDeExistenciasPrisma } from '../../src/modulos/inventario/infraestructura/reserva-de-existencias.prisma';
 import { crearModuloPedidos } from '../../src/modulos/pedidos/pedidos.modulo';
-import { crearModuloPlataforma } from '../../src/modulos/plataforma/plataforma.modulo';
+import { BuscarNegocioPorSubdominioCasoUso } from '../../src/modulos/plataforma';
+import { RepositorioDeNegociosPrisma } from '../../src/modulos/plataforma/infraestructura/repositorio-de-negocios.prisma';
 import { bitacoraSilenciosa, capturarBitacora, crearAppDePrueba } from '../ayuda/app-de-prueba';
 import {
   crearPoolAplicacion,
@@ -130,7 +131,7 @@ test('Mil reintentos concurrentes', async () => {
   const prisma = crearClientePrisma(aplicacion);
   const { registrarPedido } = crearModuloPedidos({
     prisma,
-    negocios: crearModuloPlataforma({ prisma }).buscarNegocio,
+    negocios: new BuscarNegocioPorSubdominioCasoUso(new RepositorioDeNegociosPrisma(prisma)),
     oferta: new ConsultaDeOfertaPrisma(),
     secciones: new ConsultaDeSeccionesPrisma(),
     existencias: new ReservaDeExistenciasPrisma(),

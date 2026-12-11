@@ -1134,10 +1134,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plataforma/acceso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar el proveedor de acceso a la plataforma. */
+        get: operations["consultarAccesoDePlataforma"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plataforma/sesion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar la sesión del operador. */
+        get: operations["consultarSesionDeOperador"];
+        put?: never;
+        /** Iniciar la sesión del operador. */
+        post: operations["ingresarOperador"];
+        /** Cerrar la sesión del operador. */
+        delete: operations["cerrarSesionDeOperador"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plataforma/negocios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar los negocios y su vigencia. */
+        get: operations["listarNegociosDePlataforma"];
+        put?: never;
+        /** Dar de alta un negocio con su primer administrador. */
+        post: operations["crearNegocio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plataforma/negocios/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cambiar el estado o la vigencia de un negocio. */
+        patch: operations["cambiarNegocio"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccesoDePlataforma: components["schemas"]["AccesoDeClientes"];
+        SolicitudDeSesionDeOperador: components["schemas"]["SolicitudDeSesionDeCliente"];
+        OperadorDePlataforma: {
+            /** Format: email */
+            correo: string;
+            nombre: string;
+        };
+        SesionDeOperador: {
+            operador: components["schemas"]["OperadorDePlataforma"];
+            /** Format: date-time */
+            venceEn: string;
+        };
+        SesionDeOperadorIniciada: {
+            token: string;
+            operador: components["schemas"]["OperadorDePlataforma"];
+            /** Format: date-time */
+            venceEn: string;
+        };
+        /** @enum {string} */
+        TipoDeNegocio: "cafeteria" | "restaurante";
+        /** @enum {string} */
+        EstadoDeNegocio: "activo" | "suspendido";
+        /** @enum {string} */
+        VigenciaDePago: "al-dia" | "por-vencer" | "vencido";
+        NegocioDePlataforma: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            subdominio: components["schemas"]["Subdominio"];
+            tipo: components["schemas"]["TipoDeNegocio"];
+            estado: components["schemas"]["EstadoDeNegocio"];
+            /** Format: date */
+            pagadoHasta: string;
+            vigencia: components["schemas"]["VigenciaDePago"];
+            /** Format: date-time */
+            creadoEn: string;
+        };
+        NegociosDeLaPlataforma: {
+            resumen: {
+                activos: number;
+                porCobrar: number;
+                suspendidos: number;
+            };
+            negocios: components["schemas"]["NegocioDePlataforma"][];
+        };
+        AltaDeNegocio: {
+            nombre: string;
+            subdominio: components["schemas"]["Subdominio"];
+            tipo: components["schemas"]["TipoDeNegocio"];
+            administrador: {
+                nombre: components["schemas"]["NombreDePersonaOMesa"];
+                pin: components["schemas"]["PinDelPersonal"];
+            };
+        };
+        NegocioCreado: {
+            negocio: components["schemas"]["NegocioDePlataforma"];
+            administrador: {
+                /** Format: uuid */
+                id: string;
+                nombre: components["schemas"]["NombreDePersonaOMesa"];
+                /** @constant */
+                rol: "administrador";
+            };
+        };
+        CambioDeNegocio: {
+            estado?: components["schemas"]["EstadoDeNegocio"];
+            /** Format: date */
+            pagadoHasta?: string;
+        };
         TotalesDeCaja: {
             efectivo: number;
             yape: number;
@@ -2046,6 +2186,42 @@ export interface components {
         };
     };
     responses: {
+        /** @description Correo fuera de la lista de operadores (operador-no-autorizado). */
+        OperadorNoAutorizado: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description El subdominio ya pertenece a un negocio (subdominio-ocupado). */
+        SubdominioOcupado: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Subdominio reservado o PIN simple (subdominio-reservado, pin-demasiado-simple). */
+        AltaNoValida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La fecha de pago está fuera del rango permitido (vigencia-no-valida). */
+        VigenciaNoValida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
         /** @description Credenciales no válidas (credenciales-no-validas). */
         CredencialesNoValidas: {
             headers: {
@@ -4844,6 +5020,187 @@ export interface operations {
             400: components["responses"]["SolicitudInvalida"];
             401: components["responses"]["SesionNoValida"];
             403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarAccesoDePlataforma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Consultar el proveedor de acceso a la plataforma. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccesoDePlataforma"];
+                };
+            };
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarSesionDeOperador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Consultar la sesión del operador. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDeOperador"];
+                };
+            };
+            401: components["responses"]["SesionNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    ingresarOperador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDeSesionDeOperador"];
+            };
+        };
+        responses: {
+            /** @description Iniciar la sesión del operador. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDeOperadorIniciada"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["CredencialNoValida"];
+            403: components["responses"]["OperadorNoAutorizado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["CuentasNoDisponibles"];
+        };
+    };
+    cerrarSesionDeOperador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sesión cerrada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["SesionNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    listarNegociosDePlataforma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Listar los negocios y su vigencia. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegociosDeLaPlataforma"];
+                };
+            };
+            401: components["responses"]["SesionNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    crearNegocio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AltaDeNegocio"];
+            };
+        };
+        responses: {
+            /** @description Dar de alta un negocio con su primer administrador. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegocioCreado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            409: components["responses"]["SubdominioOcupado"];
+            422: components["responses"]["AltaNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    cambiarNegocio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDeNegocio"];
+            };
+        };
+        responses: {
+            /** @description Cambiar el estado o la vigencia de un negocio. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegocioDePlataforma"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            404: components["responses"]["NoEncontrado"];
+            422: components["responses"]["VigenciaNoValida"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
         };

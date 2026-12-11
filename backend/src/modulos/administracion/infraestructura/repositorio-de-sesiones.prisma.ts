@@ -44,4 +44,12 @@ export class RepositorioDeSesionesPrisma implements RepositorioDeSesiones {
       data: { revocadaEn: new Date() },
     });
   }
+
+  async revocarDelNegocio(tx: Transaccion, negocioId: string) {
+    const ahora = new Date();
+    await clienteDe(tx).sesionDePersonal.updateMany({
+      where: { negocioId, revocadaEn: null, venceEn: { gt: ahora } },
+      data: { revocadaEn: ahora },
+    });
+  }
 }

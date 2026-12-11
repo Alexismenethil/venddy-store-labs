@@ -14,13 +14,14 @@ import {
 import { registroDeSolicitudes } from './compartido/presentacion/registro-de-solicitudes';
 import { type ConsultaDeSalud, rutasDeSalud } from './compartido/presentacion/salud.rutas';
 import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/seguridad';
+import type { AltaDelAdministrador, RevocacionDelPersonal } from './modulos/administracion';
 import { crearModuloAdministracion } from './modulos/administracion/administracion.modulo';
 import { crearModuloCaja } from './modulos/caja/caja.modulo';
 import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
 import type { VerificadorDeIdentidad } from './modulos/fidelidad';
 import { crearModuloFidelidad, verificadorDeClientes } from './modulos/fidelidad/fidelidad.modulo';
 import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
-import type { NotificadorDePedidos } from './modulos/pedidos';
+import type { EstacionPrincipal, NotificadorDePedidos } from './modulos/pedidos';
 import { crearModuloPedidos } from './modulos/pedidos/pedidos.modulo';
 import { crearModuloPlataforma } from './modulos/plataforma/plataforma.modulo';
 import { crearModuloReportes } from './modulos/reportes/reportes.modulo';
@@ -35,6 +36,7 @@ export interface DependenciasDeApp {
     pedidosPorMinutoPorMesa: number;
     googleClientId?: string;
     cuentasLocales?: boolean;
+    operadoresDePlataforma?: string[];
   };
   verificadorDeClientes?: VerificadorDeIdentidad | null;
   notificadorDePedidos?: NotificadorDePedidos;
@@ -50,7 +52,30 @@ export interface DependenciasDeApp {
 export function crearApp(dependencias: DependenciasDeApp): Express {
   const { configuracion, bitacora, prisma, contrato, consultarSalud, version, validarRespuestas } =
     dependencias;
-  const plataforma = crearModuloPlataforma({ prisma });
+  const verificador =
+    dependencias.verificadorDeClientes === undefined
+      ? verificadorDeClientes(configuracion)
+      : dependencias.verificadorDeClientes;
+  const altaDelAdministrador: AltaDelAdministrador = {
+    preparar: (datos) => administracion.altaDelAdministrador.preparar(datos),
+    registrar: (tx, id, preparado) =>
+      administracion.altaDelAdministrador.registrar(tx, id, preparado),
+  };
+  const revocacionDelPersonal: RevocacionDelPersonal = {
+    revocarTodas: (tx, id) => administracion.revocacionDelPersonal.revocarTodas(tx, id),
+  };
+  const estacionPrincipal: EstacionPrincipal = {
+    crear: (tx, id) => pedidos.estacionPrincipal.crear(tx, id),
+  };
+  const plataforma = crearModuloPlataforma({
+    prisma,
+    bitacora,
+    operadores: configuracion.operadoresDePlataforma ?? [],
+    verificador,
+    altaDelAdministrador,
+    revocacionDelPersonal,
+    estacionPrincipal,
+  });
   const app = express();
 
   app.disable('x-powered-by');
@@ -126,16 +151,13 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     prisma,
     negocios: plataforma.buscarNegocio,
     pedidos: pedidos.pedidosDeClientes,
-    verificador:
-      dependencias.verificadorDeClientes === undefined
-        ? verificadorDeClientes(configuracion)
-        : dependencias.verificadorDeClientes,
+    verificador,
     proteccion: {
       reglas: [administracion.autenticar, administracion.exigirPermiso('consultar-clientes')],
       negocioAutenticado: administracion.negocioAutenticado,
     },
   });
-  app.use(fidelidad.rutas);
+  app.use(fidelidad.rutas, plataforma.rutas);
   const caja = crearModuloCaja(prisma, pedidos.cuentasPorCobrar, pedidos.cierreDePedidos, {
     turno: [administracion.autenticar, administracion.exigirPermiso('turno-y-arqueo')],
     cobro: [administracion.autenticar, administracion.exigirPermiso('cobrar-y-anular')],

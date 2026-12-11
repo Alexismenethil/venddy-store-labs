@@ -24,6 +24,15 @@ const esquema = z
       .string()
       .regex(/^[\w.-]+\.apps\.googleusercontent\.com$/)
       .optional(),
+    OPERADORES_DE_PLATAFORMA: z
+      .string()
+      .default('')
+      .transform((lista) =>
+        lista.trim()
+          ? [...new Set(lista.split(',').map((correo) => correo.trim().toLowerCase()))]
+          : [],
+      )
+      .pipe(z.array(z.email().max(254))),
   })
   .refine(
     (valores) => valores.NODE_ENV !== 'production' || valores.SECRETO_DE_SEGUIMIENTO !== undefined,
@@ -51,6 +60,7 @@ export interface Configuracion {
   pedidosPorMinutoPorMesa: number;
   googleClientId?: string;
   cuentasLocales: boolean;
+  operadoresDePlataforma: string[];
 }
 
 export class ConfiguracionInvalida extends Error {
@@ -82,5 +92,6 @@ export function leerConfiguracion(variables: NodeJS.ProcessEnv): Configuracion {
     pedidosPorMinutoPorMesa: valores.PEDIDOS_POR_MINUTO_POR_MESA,
     googleClientId: valores.GOOGLE_CLIENT_ID,
     cuentasLocales: !valores.GOOGLE_CLIENT_ID && valores.NODE_ENV !== 'production',
+    operadoresDePlataforma: valores.OPERADORES_DE_PLATAFORMA,
   };
 }

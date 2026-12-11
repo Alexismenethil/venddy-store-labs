@@ -35,6 +35,9 @@ tags:
   - name: Clientes
     description: Cuentas opcionales del comensal con Google Identity y clientes del negocio.
 
+  - name: Plataforma
+    description: Acceso del operador y administración de negocios.
+
 paths:
   /salud/en-vivo:
     get:
@@ -2816,8 +2819,187 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/plataforma/acceso:
+    get:
+      tags: [Plataforma]
+      operationId: consultarAccesoDePlataforma
+      summary: Consultar el proveedor de acceso a la plataforma.
+      responses:
+        "200":
+          description: Consultar el proveedor de acceso a la plataforma.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccesoDePlataforma"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/plataforma/sesion:
+    post:
+      tags: [Plataforma]
+      operationId: ingresarOperador
+      summary: Iniciar la sesión del operador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeSesionDeOperador"
+      responses:
+        "201":
+          description: Iniciar la sesión del operador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesionDeOperadorIniciada"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/CredencialNoValida"
+        "403":
+          $ref: "#/components/responses/OperadorNoAutorizado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/CuentasNoDisponibles"
+
+    get:
+      tags: [Plataforma]
+      operationId: consultarSesionDeOperador
+      summary: Consultar la sesión del operador.
+      security:
+        - sesionDeOperador: []
+      responses:
+        "200":
+          description: Consultar la sesión del operador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesionDeOperador"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+    delete:
+      tags: [Plataforma]
+      operationId: cerrarSesionDeOperador
+      summary: Cerrar la sesión del operador.
+      security:
+        - sesionDeOperador: []
+      responses:
+        "204":
+          description: Sesión cerrada.
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/plataforma/negocios:
+    get:
+      tags: [Plataforma]
+      operationId: listarNegociosDePlataforma
+      summary: Listar los negocios y su vigencia.
+      security:
+        - sesionDeOperador: []
+      responses:
+        "200":
+          description: Listar los negocios y su vigencia.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NegociosDeLaPlataforma"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+    post:
+      tags: [Plataforma]
+      operationId: crearNegocio
+      summary: Dar de alta un negocio con su primer administrador.
+      security:
+        - sesionDeOperador: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AltaDeNegocio"
+      responses:
+        "201":
+          description: Dar de alta un negocio con su primer administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NegocioCreado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "409":
+          $ref: "#/components/responses/SubdominioOcupado"
+        "422":
+          $ref: "#/components/responses/AltaNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/plataforma/negocios/{id}:
+    patch:
+      tags: [Plataforma]
+      operationId: cambiarNegocio
+      summary: Cambiar el estado o la vigencia de un negocio.
+      security:
+        - sesionDeOperador: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDeNegocio"
+      responses:
+        "200":
+          description: Cambiar el estado o la vigencia de un negocio.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NegocioDePlataforma"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+        "422":
+          $ref: "#/components/responses/VigenciaNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
 components:
   securitySchemes:
+    sesionDeOperador:
+      type: http
+      scheme: bearer
+      description: Token revocable del operador de la plataforma.
     sesionDePersonal:
       type: http
       scheme: bearer
@@ -2850,6 +3032,133 @@ components:
         maxLength: 128
 
   schemas:
+    AccesoDePlataforma:
+      $ref: "#/components/schemas/AccesoDeClientes"
+
+    SolicitudDeSesionDeOperador:
+      $ref: "#/components/schemas/SolicitudDeSesionDeCliente"
+
+    OperadorDePlataforma:
+      type: object
+      additionalProperties: false
+      required: [correo, nombre]
+      properties:
+        correo: { type: string, format: email, maxLength: 254 }
+        nombre: { type: string, maxLength: 80 }
+
+    SesionDeOperador:
+      type: object
+      additionalProperties: false
+      required: [operador, venceEn]
+      properties:
+        operador:
+          $ref: "#/components/schemas/OperadorDePlataforma"
+        venceEn: { type: string, format: date-time }
+
+    SesionDeOperadorIniciada:
+      type: object
+      additionalProperties: false
+      required: [token, operador, venceEn]
+      properties:
+        token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        operador:
+          $ref: "#/components/schemas/OperadorDePlataforma"
+        venceEn: { type: string, format: date-time }
+
+    TipoDeNegocio:
+      type: string
+      enum: [cafeteria, restaurante]
+
+    EstadoDeNegocio:
+      type: string
+      enum: [activo, suspendido]
+
+    VigenciaDePago:
+      type: string
+      enum: [al-dia, por-vencer, vencido]
+
+    NegocioDePlataforma:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, subdominio, tipo, estado, pagadoHasta, vigencia, creadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string, maxLength: 80 }
+        subdominio:
+          $ref: "#/components/schemas/Subdominio"
+        tipo:
+          $ref: "#/components/schemas/TipoDeNegocio"
+        estado:
+          $ref: "#/components/schemas/EstadoDeNegocio"
+        pagadoHasta: { type: string, format: date }
+        vigencia:
+          $ref: "#/components/schemas/VigenciaDePago"
+        creadoEn: { type: string, format: date-time }
+
+    NegociosDeLaPlataforma:
+      type: object
+      additionalProperties: false
+      required: [resumen, negocios]
+      properties:
+        resumen:
+          type: object
+          additionalProperties: false
+          required: [activos, porCobrar, suspendidos]
+          properties:
+            activos: { type: integer, minimum: 0 }
+            porCobrar: { type: integer, minimum: 0 }
+            suspendidos: { type: integer, minimum: 0 }
+        negocios:
+          type: array
+          items:
+            $ref: "#/components/schemas/NegocioDePlataforma"
+
+    AltaDeNegocio:
+      type: object
+      additionalProperties: false
+      required: [nombre, subdominio, tipo, administrador]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 80, pattern: "\\S" }
+        subdominio:
+          $ref: "#/components/schemas/Subdominio"
+        tipo:
+          $ref: "#/components/schemas/TipoDeNegocio"
+        administrador:
+          type: object
+          additionalProperties: false
+          required: [nombre, pin]
+          properties:
+            nombre:
+              $ref: "#/components/schemas/NombreDePersonaOMesa"
+            pin:
+              $ref: "#/components/schemas/PinDelPersonal"
+
+    NegocioCreado:
+      type: object
+      additionalProperties: false
+      required: [negocio, administrador]
+      properties:
+        negocio:
+          $ref: "#/components/schemas/NegocioDePlataforma"
+        administrador:
+          type: object
+          additionalProperties: false
+          required: [id, nombre, rol]
+          properties:
+            id: { type: string, format: uuid }
+            nombre:
+              $ref: "#/components/schemas/NombreDePersonaOMesa"
+            rol: { const: administrador }
+
+    CambioDeNegocio:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        estado:
+          $ref: "#/components/schemas/EstadoDeNegocio"
+        pagadoHasta: { type: string, format: date }
+
     TotalesDeCaja:
       type: object
       additionalProperties: false
@@ -5158,6 +5467,34 @@ components:
               cobros: { type: integer, minimum: 0 }
 
   responses:
+    OperadorNoAutorizado:
+      description: Correo fuera de la lista de operadores (operador-no-autorizado).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    SubdominioOcupado:
+      description: El subdominio ya pertenece a un negocio (subdominio-ocupado).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    AltaNoValida:
+      description: Subdominio reservado o PIN simple (subdominio-reservado, pin-demasiado-simple).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    VigenciaNoValida:
+      description: La fecha de pago está fuera del rango permitido (vigencia-no-valida).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
     CredencialesNoValidas:
       description: Credenciales no válidas (credenciales-no-validas).
       content:

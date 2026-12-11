@@ -4,6 +4,7 @@ export type {
   PedidoDelCliente,
   PedidosDeClientes,
 } from './aplicacion/contratos-de-fidelidad';
+export type { EstacionPrincipal } from './aplicacion/contratos-de-plataforma';
 export type {
   PedidosAnulados,
   PeriodoDePedidos,

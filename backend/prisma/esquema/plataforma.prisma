@@ -18,6 +18,7 @@ model Negocio {
   nombre        String          @db.VarChar(80)
   estado        EstadoDeNegocio @default(activo)
   tipo          TipoDeNegocio   @default(cafeteria)
+  pagadoHasta   DateTime        @default(dbgenerated("(((now() AT TIME ZONE 'America/Lima') + interval '1 month')::date)")) @map("pagado_hasta") @db.Date
   creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -41,4 +42,16 @@ model Negocio {
   clientes Cliente[]
 
   @@map("negocios")
+}
+
+model SesionDeOperador {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  correo       String    @db.VarChar(254)
+  nombre       String    @db.VarChar(80)
+  tokenResumen String    @unique @map("token_resumen") @db.Char(64)
+  creadaEn     DateTime  @default(now()) @map("creada_en") @db.Timestamptz(3)
+  venceEn      DateTime  @map("vence_en") @db.Timestamptz(3)
+  revocadaEn   DateTime? @map("revocada_en") @db.Timestamptz(3)
+
+  @@map("sesiones_de_operador")
 }
