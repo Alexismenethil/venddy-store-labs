@@ -109,7 +109,7 @@ test('Ingreso con una cuenta de prueba', async () => {
   expect(screen.getByRole('button', { name: 'Tu cuenta: Valeria Ríos' })).toBeVisible();
 });
 
-test('Google se abre en el dominio raíz y vuelve a la carta', async () => {
+test('Botón de Google en la carta', async () => {
   const abrir = jest.spyOn(window, 'open').mockReturnValue(window);
   jest.spyOn(window, 'close').mockImplementation();
   jest

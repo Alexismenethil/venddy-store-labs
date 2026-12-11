@@ -7,7 +7,7 @@ Dar al comensal una cuenta opcional en la carta para que su nombre y sus pedidos
 ## Requirements
 
 ### Requirement: Tu cuenta en la carta
-La carta SHALL ofrecer «Tu cuenta» en su cabecera. Con el proveedor `google`, la hoja MUST cargar Google Identity y mostrar su botón oficial; con `local`, MUST ofrecer cuentas de prueba ficticias. Al ingresar, la sesión MUST conservarse al recargar; si la API la rechaza, la web MUST olvidarla y volver a ofrecer el ingreso.
+La carta SHALL ofrecer «Tu cuenta» en su cabecera. Con el proveedor `google`, la hoja MUST ofrecer «Continuar con Google», que abre el botón oficial de Google Identity en el dominio raíz y devuelve la credencial a la carta; con `local`, MUST ofrecer cuentas de prueba ficticias. Al ingresar, la sesión MUST conservarse al recargar; si la API la rechaza, la web MUST olvidarla y volver a ofrecer el ingreso.
 
 #### Scenario: Ingreso con una cuenta de prueba
 - **GIVEN** la carta de `dulce-portal` con el proveedor `local`
@@ -16,8 +16,8 @@ La carta SHALL ofrecer «Tu cuenta» en su cabecera. Con el proveedor `google`, 
 
 #### Scenario: Botón de Google en la carta
 - **GIVEN** la carta con el proveedor `google`
-- **WHEN** el comensal abre «Tu cuenta» y Google entrega una credencial
-- **THEN** la web muestra el botón de Google y envía esa credencial a la API
+- **WHEN** el comensal abre «Tu cuenta», toca «Continuar con Google» y la ventana del dominio raíz devuelve una credencial
+- **THEN** la web envía esa credencial a la API y descarta los mensajes de otro origen o estado
 
 #### Scenario: Cuenta vencida en la carta
 - **GIVEN** una sesión guardada que la API ya no reconoce
