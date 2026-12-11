@@ -26,11 +26,11 @@ La página del dominio raíz SHALL abrir con una vista oscura: un titular con el
 - **THEN** la web va a `http://dulce-portal.localhost:3000/personal`
 
 ### Requirement: Crear un negocio desde la portada
-La portada SHALL ofrecer «Crea tu negocio» en la cabecera y una sección para describir el negocio que lleva a `/crear?idea=…`. También SHALL mostrar una muestra de la lectura con IA de Reportes. El diálogo de ingreso SHALL enlazar «Crea tu negocio con IA».
+La portada SHALL ofrecer «Crea tu negocio» en la cabecera y una sección para describir el negocio que lleva a `/crear?idea=…`. También SHALL mostrar una muestra del asistente del panel con sus preguntas frecuentes. El diálogo de ingreso SHALL enlazar «Crea tu negocio con IA».
 
 #### Scenario: Crear desde la portada
 - **WHEN** alguien recorre la portada
-- **THEN** encuentra «Crea tu negocio» y «Crea tu negocio con IA» hacia `/crear`, el campo de la idea que la envía a `/crear` y la muestra «Lectura con IA»
+- **THEN** encuentra «Crea tu negocio» y «Crea tu negocio con IA» hacia `/crear`, el campo de la idea que la envía a `/crear` y la muestra del asistente con «Preguntas frecuentes»
 
 ### Requirement: Alta propia guiada
 `/crear` SHALL pedir la cuenta de Google; si ya tiene negocio, lleva a su panel. Si no, pide describir el negocio con la idea de la portada, muestra el cupo y presenta la propuesta con su carta y su paleta. La persona confirma nombre, dirección, tipo, su nombre y su PIN, y al crear ve el PIN una vez y «Abrir mi panel». Sin IA, pide los datos sin propuesta. En un subdominio, `/crear` MUST responder 404.

@@ -11,4 +11,4 @@
 ## 3. Cierre
 
 - [x] 3.1 Ejecutar `openspec validate --all --strict`. Verificar que aprueba.
-- [ ] 3.2 Desplegar la API en Render y la web en Vercel. Verificar el asistente en producción.
+- [x] 3.2 Desplegar la API en Render y la web en Vercel. Verificar el asistente en producción.

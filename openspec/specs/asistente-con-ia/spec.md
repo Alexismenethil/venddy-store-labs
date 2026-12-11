@@ -45,3 +45,10 @@ La IA SHALL usarse por un puerto que recibe instrucciones y un esquema JSON. Con
 - **GIVEN** la API sin proveedor de IA
 - **WHEN** alguien consulta el estado o pide una lectura
 - **THEN** el estado indica que no está disponible y la lectura responde `asistente-no-disponible`
+
+### Requirement: Preguntas al asistente del negocio
+El administrador SHALL poder preguntar en lenguaje natural por las ventas de un rango de fechas. La API SHALL responder solo con las cifras de ese rango y descontar la consulta del cupo diario del negocio.
+
+#### Scenario: Pregunta al asistente del negocio
+- **WHEN** el administrador pregunta qué vendió más en un rango con ventas
+- **THEN** el asistente recibe la pregunta con las cifras del rango, responde en pocas oraciones y el cupo baja en una consulta
