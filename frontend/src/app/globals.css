@@ -170,6 +170,16 @@ p {
   mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
 
+@utility difumina-lados {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 2.25rem,
+    #000 calc(100% - 2.5rem),
+    transparent
+  );
+}
+
 /* Un icono chico con 44 px de zona táctil. */
 @utility toque {
   position: relative;

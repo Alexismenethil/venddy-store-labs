@@ -8,11 +8,10 @@ import { Precio } from './precio';
 interface Props {
   producto: ProductoDeCarta;
   destacada?: boolean;
-  prioritaria?: boolean;
   alElegir?: (id: string, boton: HTMLButtonElement) => void;
 }
 
-export function TarjetaDeProducto({ producto, destacada = false, prioritaria, alElegir }: Props) {
+export function TarjetaDeProducto({ producto, destacada = false, alElegir }: Props) {
   const id = useId();
   const { desdeCentimos } = producto;
   const tamanosDisponibles = producto.tamanos.filter((tamano) => tamano.disponible).length;
@@ -36,7 +35,6 @@ export function TarjetaDeProducto({ producto, destacada = false, prioritaria, al
         foto={producto.foto}
         agotado={agotado}
         destacada={destacada}
-        prioritaria={prioritaria}
       >
         {alElegir && !agotado && (
           <span

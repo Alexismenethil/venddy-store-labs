@@ -21,15 +21,16 @@ beforeEach(() => {
 });
 
 test('Portada de Venddy Store', () => {
-  render(<Inicio />);
+  const { container } = render(<Inicio />);
   expect(
     screen.getByRole('heading', {
       level: 1,
       name: 'Pedidos, cocina y caja para tu negocio de comida.',
     }),
   ).toBeVisible();
-  expect(screen.getByRole('img', { name: /^Panel de Venddy/ })).toBeVisible();
-  expect(screen.getByRole('img', { name: /^Carta de un local/ })).toBeVisible();
+  const platos = container.querySelectorAll('[aria-hidden="true"] img[src*="platos"]');
+  expect(platos.length).toBeGreaterThan(0);
+  for (const plato of platos) expect(plato).toHaveAttribute('alt', '');
   expect(screen.getByRole('button', { name: /Ingresar a mi negocio/ })).toBeVisible();
 });
 

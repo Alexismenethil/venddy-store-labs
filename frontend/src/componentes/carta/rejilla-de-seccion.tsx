@@ -4,11 +4,9 @@ import { TarjetaDeProducto } from './tarjeta-de-producto';
 
 export function RejillaDeSeccion({
   productos,
-  fotoPrioritaria,
   alElegir,
 }: {
   productos: ProductoDeCarta[];
-  fotoPrioritaria?: string;
   alElegir?: (id: string, boton: HTMLButtonElement) => void;
 }) {
   return (
@@ -17,16 +15,11 @@ export function RejillaDeSeccion({
         <li
           key={producto.id}
           className={unirClases(
+            'aparecer',
             indice === 0 && 'col-span-2 mb-1 sm:mb-3 lg:col-span-3',
-            fotoPrioritaria !== producto.id && 'aparecer',
           )}
         >
-          <TarjetaDeProducto
-            producto={producto}
-            destacada={indice === 0}
-            prioritaria={fotoPrioritaria ? fotoPrioritaria === producto.id : undefined}
-            alElegir={alElegir}
-          />
+          <TarjetaDeProducto producto={producto} destacada={indice === 0} alElegir={alElegir} />
         </li>
       ))}
     </ul>

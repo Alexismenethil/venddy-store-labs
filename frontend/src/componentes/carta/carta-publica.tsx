@@ -11,20 +11,31 @@ import { PedidoDeLaPestana, usePedido } from '@/componentes/pedido/pedido-de-la-
 import { TemaDeCarta } from '@/componentes/tema/tema-de-carta';
 import type { CartaPublica as DatosDeCarta } from '@/lib/api';
 import { unirClases } from '@/lib/clases';
-import { BuscadorDeLaCarta, buscarEnLaCarta } from './buscador-de-la-carta';
-import { CabeceraDeCarta } from './cabecera-de-carta';
+import { useDespuesDe, useEsEscritorio } from '@/lib/use-despues-de';
+import { BotonDeBusqueda } from './boton-de-busqueda';
 import { CabeceraDeSeccion } from './cabecera-de-seccion';
+import { EncabezadoDeLaCarta } from './encabezado-de-la-carta';
 import { NavegacionDeSecciones } from './navegacion-de-secciones';
+import { PortadaDeLaCarta } from './portada-de-la-carta';
 import { RejillaDeSeccion } from './rejilla-de-seccion';
+import './carta.css';
 
-const HojaDeProducto = dynamic(() =>
-  import('./hoja-de-producto').then(({ HojaDeProducto }) => HojaDeProducto),
+const HojaDeProducto = dynamic(
+  () => import('./hoja-de-producto').then(({ HojaDeProducto }) => HojaDeProducto),
+  { ssr: false },
 );
-const HojaDelPedido = dynamic(() =>
-  import('@/componentes/pedido/hoja-del-pedido').then(({ HojaDelPedido }) => HojaDelPedido),
+const HojaDeBusqueda = dynamic(
+  () => import('./hoja-de-busqueda').then(({ HojaDeBusqueda }) => HojaDeBusqueda),
+  { ssr: false },
 );
-const HojaDeLaCuenta = dynamic(() =>
-  import('@/componentes/cuenta/hoja-de-la-cuenta').then(({ HojaDeLaCuenta }) => HojaDeLaCuenta),
+const HojaDelPedido = dynamic(
+  () => import('@/componentes/pedido/hoja-del-pedido').then(({ HojaDelPedido }) => HojaDelPedido),
+  { ssr: false },
+);
+const HojaDeLaCuenta = dynamic(
+  () =>
+    import('@/componentes/cuenta/hoja-de-la-cuenta').then(({ HojaDeLaCuenta }) => HojaDeLaCuenta),
+  { ssr: false },
 );
 
 function ProductoEnLaUrl({ alCambiar }: { alCambiar: (id: string | null) => void }) {
@@ -32,6 +43,11 @@ function ProductoEnLaUrl({ alCambiar }: { alCambiar: (id: string | null) => void
   useEffect(() => alCambiar(id), [alCambiar, id]);
   return null;
 }
+
+const enPantalla = (elemento: Element | null | undefined) => {
+  const caja = elemento?.getBoundingClientRect();
+  return Boolean(caja && caja.bottom > 0 && caja.top < window.innerHeight);
+};
 
 export function CartaPublica({ carta }: { carta: DatosDeCarta }) {
   return (
@@ -47,15 +63,18 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
   const pedido = usePedido();
   const cuenta = useCuenta();
   const [idAbierto, setIdAbierto] = useState<string | null>(null);
-  const [busqueda, setBusqueda] = useState('');
+  const [buscando, setBuscando] = useState(false);
+  const [origen, setOrigen] = useState<HTMLElement | null>(null);
   const idAnterior = useRef<string | null>(null);
   const tarjeta = useRef<HTMLButtonElement>(null);
   const [posicionDeLaTarjeta, recordarPosicion] = useState<number>();
+  const asentado = useDespuesDe(24);
+  const escritorio = useEsEscritorio();
   const productos = carta.secciones.flatMap((seccion) => seccion.productos);
-  const fotoPrioritaria = productos.find((producto) => producto.foto)?.id;
   const abierto = productos.find((producto) => producto.id === idAbierto);
-  const buscando = busqueda.trim() !== '';
-  const encontrados = buscando ? buscarEnLaCarta(productos, busqueda) : [];
+  const [plato] = carta.secciones.flatMap(({ nombre: seccion, productos }) =>
+    productos.flatMap(({ nombre, foto }) => (foto ? [{ nombre, seccion, foto }] : [])),
+  );
 
   useEffect(() => {
     if (abierto) {
@@ -70,12 +89,15 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
       }
       tarjeta.current = null;
       idAnterior.current = null;
+      setOrigen(null);
     }
   }, [abierto, posicionDeLaTarjeta]);
 
   function abrir(id: string, boton: HTMLButtonElement) {
     const url = new URL(window.location.href);
     url.searchParams.set('producto', id);
+    const foto = boton.closest('article')?.querySelector<HTMLElement>('[data-foto-plato]');
+    setOrigen(enPantalla(foto) ? (foto ?? null) : null);
     tarjeta.current = boton;
     recordarPosicion(window.scrollY);
     window.history.pushState({ hojaDeCarta: id }, '', url);
@@ -91,55 +113,39 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
     window.history.replaceState(null, '', url);
   }
 
+  function elegirDeLaBusqueda(id: string) {
+    setBuscando(false);
+    const boton = document.getElementById(`ver-producto-${id}`);
+    if (boton instanceof HTMLButtonElement) abrir(id, boton);
+  }
+
+  function irASeccion(id: string) {
+    setBuscando(false);
+    const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`seccion-${id}`)
+        ?.scrollIntoView({ block: 'start', behavior: reducido ? 'instant' : 'smooth' }),
+    );
+  }
+
   return (
     <TemaDeCarta
       tema={carta.tema}
       fotoDeFondo={carta.fotoDeFondo ?? undefined}
       className="min-h-dvh"
     >
+      <EncabezadoDeLaCarta nombre={carta.negocio.nombre} />
       <main className="pb-36">
-        <CabeceraDeCarta nombre={carta.negocio.nombre} accion={<BotonDeLaCuenta />}>
+        <PortadaDeLaCarta nombre={carta.negocio.nombre} plato={plato}>
           <MesaDelQr mesa={pedido.mesa} />
-        </CabeceraDeCarta>
-        {productos.length > 0 && <BuscadorDeLaCarta valor={busqueda} alCambiar={setBusqueda} />}
-        {buscando ? (
-          <section aria-labelledby="resultados-de-la-carta" className="px-margen pb-seccion">
-            <div className="mx-auto max-w-6xl">
-              <h2 id="resultados-de-la-carta" className="sr-only">
-                Resultados de la búsqueda
-              </h2>
-              <p role="status" className="mb-6 text-center text-apoyo text-tinta-suave">
-                {encontrados.length > 0
-                  ? `${encontrados.length} ${encontrados.length === 1 ? 'producto' : 'productos'} con «${busqueda.trim()}»`
-                  : `No encontramos «${busqueda.trim()}» en la carta.`}
-              </p>
-              {encontrados.length > 0 ? (
-                <RejillaDeSeccion
-                  productos={encontrados}
-                  fotoPrioritaria={fotoPrioritaria}
-                  alElegir={abrir}
-                />
-              ) : (
-                <div className="grid justify-items-center gap-4 py-6 text-center">
-                  <p className="max-w-sm font-display text-tema text-tinta">
-                    Prueba con otra palabra o mira todo lo que preparamos.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setBusqueda('')}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-full bg-marca px-6 text-apoyo font-semibold text-sobre-marca shadow-media transition-transform duration-300 ease-liquido hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
-                  >
-                    Ver la carta completa
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
-        ) : (
-          <NavegacionDeSecciones secciones={carta.secciones} />
-        )}
-        {!buscando &&
-          carta.secciones.map((seccion, indice) => {
+        </PortadaDeLaCarta>
+        <div id="carta" className="md:scroll-mt-16">
+          <NavegacionDeSecciones
+            secciones={carta.secciones}
+            accion={asentado && !escritorio && <BotonDeLaCuenta />}
+          />
+          {carta.secciones.map((seccion, indice) => {
             const id = `seccion-${seccion.id}`;
             return (
               <section
@@ -149,7 +155,7 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
                 data-seccion-de-carta={seccion.id}
                 data-numero={String(indice + 1).padStart(2, '0')}
                 className={unirClases(
-                  'cifra-de-agua relative isolate scroll-mt-16 overflow-hidden px-margen py-seccion',
+                  'cifra-de-agua relative isolate scroll-mt-16 overflow-hidden px-margen py-seccion md:scroll-mt-32',
                   indice % 2 === 1 && 'bg-tinta/3',
                 )}
               >
@@ -160,20 +166,17 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
                     numero={indice + 1}
                     cantidad={seccion.productos.length}
                   />
-                  <RejillaDeSeccion
-                    productos={seccion.productos}
-                    fotoPrioritaria={fotoPrioritaria}
-                    alElegir={abrir}
-                  />
+                  <RejillaDeSeccion productos={seccion.productos} alElegir={abrir} />
                 </div>
               </section>
             );
           })}
-        {carta.secciones.length === 0 && (
-          <p className="px-margen py-seccion text-center font-display text-tema">
-            Pronto publicaremos nuestra carta.
-          </p>
-        )}
+          {carta.secciones.length === 0 && (
+            <p className="px-margen py-seccion text-center font-display text-tema">
+              Pronto publicaremos nuestra carta.
+            </p>
+          )}
+        </div>
       </main>
       <Suspense fallback={null}>
         <ProductoEnLaUrl alCambiar={setIdAbierto} />
@@ -184,9 +187,19 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
           producto={abierto}
           alCerrar={cerrar}
           posicionDeLaCarta={posicionDeLaTarjeta}
+          origen={origen}
           alAgregar={(linea) => {
             if (pedido.agregar(linea)) cerrar();
           }}
+        />
+      )}
+      {productos.length > 0 && <BotonDeBusqueda alBuscar={() => setBuscando(true)} />}
+      {buscando && (
+        <HojaDeBusqueda
+          secciones={carta.secciones}
+          alCerrar={() => setBuscando(false)}
+          alElegir={elegirDeLaBusqueda}
+          alIrASeccion={irASeccion}
         />
       )}
       <BarraDelPedido />

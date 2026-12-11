@@ -5,6 +5,23 @@ import { paleta } from '../ayuda/temas';
 
 jest.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 
+beforeEach(() => {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.removeAttribute('open');
+      },
+    },
+  });
+});
+
 test('compone la carta del negocio y da prioridad a una sola foto', () => {
   const { container } = render(
     <CartaPublica
@@ -38,9 +55,56 @@ test('compone la carta del negocio y da prioridad a una sola foto', () => {
     'Salados',
   ]);
   expect(container.querySelector('[data-tema]')).toHaveAttribute('data-tema', 'terracota');
-  expect(container.querySelectorAll('img[fetchpriority="high"]')).toHaveLength(1);
-  expect(screen.getByRole('img', { name: 'Primera foto' })).toHaveAttribute('loading', 'eager');
+  const prioritarias = container.querySelectorAll('img[fetchpriority="high"]');
+  expect(prioritarias).toHaveLength(1);
+  expect(prioritarias[0]?.closest('#inicio')).not.toBeNull();
+  expect(prioritarias[0]).toHaveAttribute('loading', 'eager');
+  expect(screen.getByRole('img', { name: 'Primera foto' })).toHaveAttribute('loading', 'lazy');
   expect(screen.getByRole('img', { name: 'Otro producto' })).toHaveAttribute('loading', 'lazy');
+});
+
+test('Portada de la carta', () => {
+  render(
+    <CartaPublica
+      carta={{
+        negocio: { nombre: 'Dulce Portal', subdominio: 'dulce-portal' },
+        fotoDeFondo: null,
+        tema: paleta('terracota').tema,
+        secciones: [
+          {
+            id: 'crepes',
+            nombre: 'Crepes dulces',
+            productos: [
+              producto({ id: 'sin-foto', nombre: 'Sin foto', foto: null }),
+              producto({ id: 'fresa', nombre: 'Crepe de fresa' }),
+              producto({ id: 'nutella', nombre: 'Crepe de Nutella' }),
+            ],
+          },
+          {
+            id: 'cafes',
+            nombre: 'Cafés',
+            productos: [producto({ id: 'cafe', nombre: 'Capuchino' })],
+          },
+          {
+            id: 'postres',
+            nombre: 'Postres',
+            productos: [producto({ id: 'torta', nombre: 'Torta', foto: null })],
+          },
+        ],
+      }}
+    />,
+  );
+
+  const portada = screen.getByRole('region', { name: 'Dulce Portal' });
+  const fotos = portada.querySelectorAll('img');
+  expect(fotos).toHaveLength(1);
+  expect(fotos[0]).toHaveAttribute('alt', '');
+  expect(within(portada).getByText('Crepe de fresa')).toBeVisible();
+  expect(within(portada).getByText('Crepes dulces')).toBeVisible();
+  expect(within(portada).getByRole('link', { name: 'Ver la carta' })).toHaveAttribute(
+    'href',
+    '#carta',
+  );
 });
 
 const cartaConBusqueda = () =>
@@ -71,33 +135,34 @@ const cartaConBusqueda = () =>
     />,
   );
 
-test('Buscar en la carta', () => {
+async function abrirLaBusqueda() {
   cartaConBusqueda();
-  const buscador = screen.getByRole('searchbox', { name: 'Buscar en la carta' });
+  fireEvent.click(screen.getByRole('button', { name: 'Buscar en la carta' }));
+  return screen.findByRole('searchbox', { name: 'Buscar en la carta' });
+}
+
+test('Buscar en la carta', async () => {
+  const buscador = await abrirLaBusqueda();
+  const hoja = screen.getByRole('dialog', { name: /Qué se te antoja/ });
+  expect(within(hoja).getByRole('region', { name: 'O entra a una sección' })).toBeVisible();
   fireEvent.change(buscador, { target: { value: 'FRÉSA' } });
-  expect(screen.getByRole('status')).toHaveTextContent('2 productos con «FRÉSA»');
-  const resultados = screen.getByRole('region', { name: 'Resultados de la búsqueda' });
-  expect(within(resultados).getByRole('img', { name: 'Crepe de fresa' })).toBeVisible();
-  expect(within(resultados).getByRole('img', { name: 'Crepe de Nutella' })).toBeVisible();
-  expect(screen.queryByRole('img', { name: 'Limonada' })).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('navigation', { name: 'Secciones de la carta' }),
-  ).not.toBeInTheDocument();
+  expect(within(hoja).getByRole('status')).toHaveTextContent('2 productos con «FRÉSA»');
+  const resultados = within(hoja).getByRole('region', { name: 'Resultados de la búsqueda' });
+  expect(within(resultados).getByRole('button', { name: /^Crepe de fresa/ })).toBeVisible();
+  expect(within(resultados).getByRole('button', { name: /^Crepe de Nutella/ })).toBeVisible();
+  expect(within(resultados).queryByRole('button', { name: /^Limonada/ })).not.toBeInTheDocument();
   fireEvent.change(buscador, { target: { value: 'limon' } });
-  expect(screen.getByRole('status')).toHaveTextContent('1 producto con «limon»');
+  expect(within(hoja).getByRole('status')).toHaveTextContent('1 producto con «limon»');
   fireEvent.keyDown(buscador, { key: 'Escape' });
   expect(buscador).toHaveValue('');
-  expect(screen.getByRole('navigation', { name: 'Secciones de la carta' })).toBeVisible();
+  expect(within(hoja).getByRole('region', { name: 'O entra a una sección' })).toBeVisible();
 });
 
-test('Búsqueda sin resultados en la carta', () => {
-  cartaConBusqueda();
-  fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar en la carta' }), {
-    target: { value: 'pizza' },
-  });
+test('Búsqueda sin resultados en la carta', async () => {
+  fireEvent.change(await abrirLaBusqueda(), { target: { value: 'pizza' } });
   expect(screen.getByRole('status')).toHaveTextContent('No encontramos «pizza» en la carta.');
   fireEvent.click(screen.getByRole('button', { name: 'Ver la carta completa' }));
-  expect(screen.getByRole('searchbox', { name: 'Buscar en la carta' })).toHaveValue('');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)).toEqual([
     'Crepes dulces',
     'Bebidas',

@@ -5,7 +5,6 @@ import { unirClases } from '@/lib/clases';
 interface Props {
   nombre: string;
   foto?: string | null;
-  prioritaria?: boolean;
   agotado?: boolean;
   destacada?: boolean;
   children?: ReactNode;
@@ -16,11 +15,11 @@ export function FotoDeProducto({
   foto,
   agotado = false,
   destacada = false,
-  prioritaria,
   children,
 }: Props) {
   return (
     <div
+      data-foto-plato=""
       className={unirClases(
         'relative w-full overflow-hidden rounded-foto bg-superficie shadow-suave',
         'transition-[translate,box-shadow] duration-500 ease-suave group-hover:-translate-y-1.5 group-hover:shadow-media',
@@ -32,9 +31,6 @@ export function FotoDeProducto({
           src={foto}
           alt={nombre}
           fill
-          loading={prioritaria ? 'eager' : 'lazy'}
-          fetchPriority={prioritaria === undefined ? undefined : prioritaria ? 'high' : 'low'}
-          quality={prioritaria ? 60 : undefined}
           sizes={
             destacada
               ? '(min-width: 1024px) 24rem, (min-width: 640px) 20rem, calc(100vw - 2.5rem)'

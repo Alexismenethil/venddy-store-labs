@@ -69,7 +69,7 @@ export function OpcionesDeProducto({
 
   return (
     <form onSubmit={agregar}>
-      <div className="space-y-8 px-6 pt-3 pb-8 sm:px-8">
+      <div data-hoja-cuerpo="" className="space-y-8 px-6 pt-3 pb-8 sm:px-8">
         {producto.tamanos.length > 0 && (
           <fieldset>
             <Leyenda titulo="Tamaños">
@@ -294,7 +294,10 @@ export function OpcionesDeProducto({
         </div>
       </div>
 
-      <footer className="sticky bottom-0 z-10 bg-superficie flex items-center gap-4 border-t border-linea/70 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+      <footer
+        data-hoja-pie=""
+        className="sticky bottom-0 z-10 bg-superficie flex items-center gap-4 border-t border-linea/70 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8"
+      >
         <div className="min-w-24">
           <p className="rotulo text-tinta-suave">
             {cantidad > 1 ? `${cantidad} unidades` : 'Total'}

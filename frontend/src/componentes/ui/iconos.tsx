@@ -38,6 +38,18 @@ export const IconoCerrar = (props: Props) => (
   </Trazo>
 );
 
+export const IconoAbajo = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M12 5v14m-6-6 6 6 6-6" />
+  </Trazo>
+);
+
+export const IconoIrA = (props: Props) => (
+  <Trazo {...props}>
+    <path d="M7 17 17 7M9 7h8v8" />
+  </Trazo>
+);
+
 export const IconoSiguiente = (props: Props) => (
   <Trazo {...props}>
     <path d="m9 18 6-6-6-6" />
