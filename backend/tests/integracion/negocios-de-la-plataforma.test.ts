@@ -112,6 +112,7 @@ test('Lista de negocios de la plataforma', async () => {
     suspendidos: negocios.length - activos.length,
   });
   expect(Object.keys(preparados[0] ?? {}).sort()).toEqual([
+    'correoDelDueno',
     'creadoEn',
     'estado',
     'id',

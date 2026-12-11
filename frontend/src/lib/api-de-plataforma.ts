@@ -9,6 +9,12 @@ export type NegociosDeLaPlataforma = Esquemas['NegociosDeLaPlataforma'];
 export type AltaDeNegocio = Esquemas['AltaDeNegocio'];
 export type CambioDeNegocio = Esquemas['CambioDeNegocio'];
 export type NegocioCreado = Esquemas['NegocioCreado'];
+export type EstadoDelAsistente = Esquemas['EstadoDelAsistente'];
+export type PropuestaConCupo = Esquemas['PropuestaConCupo'];
+export type PropuestaDeNegocio = Esquemas['PropuestaDeNegocio'];
+export type CartaPropuesta = Esquemas['CartaPropuesta'];
+
+export const PLAZO_DE_LA_IA_MS = 40_000;
 
 const BASE = '/api/v1/plataforma';
 
@@ -46,5 +52,17 @@ export function cambiarNegocio(
   return solicitar(
     `${BASE}/negocios/${encodeURIComponent(id)}`,
     opcionesDePersonal('PATCH', token, cambio),
+  );
+}
+
+export function consultarAsistenteDelOperador(token: string): Promise<EstadoDelAsistente> {
+  return solicitar(`${BASE}/asistente`, opcionesDePersonal('GET', token));
+}
+
+export function proponerNegocio(token: string, descripcion: string): Promise<PropuestaConCupo> {
+  return solicitar(
+    `${BASE}/propuestas`,
+    opcionesDePersonal('POST', token, { descripcion }),
+    PLAZO_DE_LA_IA_MS,
   );
 }

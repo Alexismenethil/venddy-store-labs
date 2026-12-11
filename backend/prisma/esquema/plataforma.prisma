@@ -13,14 +13,15 @@ enum TipoDeNegocio {
 }
 
 model Negocio {
-  id            String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  subdominio    String          @unique @db.VarChar(63)
-  nombre        String          @db.VarChar(80)
-  estado        EstadoDeNegocio @default(activo)
-  tipo          TipoDeNegocio   @default(cafeteria)
-  pagadoHasta   DateTime        @default(dbgenerated("(((now() AT TIME ZONE 'America/Lima') + interval '1 month')::date)")) @map("pagado_hasta") @db.Date
-  creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
-  actualizadoEn DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  subdominio     String          @unique @db.VarChar(63)
+  nombre         String          @db.VarChar(80)
+  estado         EstadoDeNegocio @default(activo)
+  tipo           TipoDeNegocio   @default(cafeteria)
+  pagadoHasta    DateTime        @default(dbgenerated("(((now() AT TIME ZONE 'America/Lima') + interval '1 month')::date)")) @map("pagado_hasta") @db.Date
+  creadoEn       DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn  DateTime        @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  correoDelDueno String?         @unique @map("correo_del_dueno") @db.VarChar(254)
 
   tema                    TemaDeCarta?
   secciones               Seccion[]
@@ -54,4 +55,14 @@ model SesionDeOperador {
   revocadaEn   DateTime? @map("revocada_en") @db.Timestamptz(3)
 
   @@map("sesiones_de_operador")
+}
+
+model ConsumoDeIa {
+  ambito        String   @db.VarChar(300)
+  fecha         DateTime @db.Date
+  usadas        Int      @default(0)
+  actualizadoEn DateTime @default(now()) @map("actualizado_en") @db.Timestamptz(3)
+
+  @@id([ambito, fecha])
+  @@map("consumos_de_ia")
 }

@@ -2,6 +2,8 @@ import { opcionesDePersonal, rutaDeNegocio, solicitar, solicitarArchivo } from '
 import type { components } from './tipos-api';
 
 export type ReporteDeVentas = components['schemas']['ReporteDeVentas'];
+export type EstadoDelAsistente = components['schemas']['EstadoDelAsistente'];
+export type LecturaConCupo = components['schemas']['LecturaConCupo'];
 export interface PeriodoDelReporte {
   desde: string;
   hasta: string;
@@ -32,4 +34,19 @@ export async function descargarReporte(
     PLAZO_DEL_REPORTE_MS,
   );
   return { nombre: `ventas-${subdominio}-${periodo.desde}-${periodo.hasta}.csv`, archivo };
+}
+
+export function consultarLectura(subdominio: string, token: string) {
+  return solicitar<EstadoDelAsistente>(
+    `${rutaDeNegocio(subdominio)}/reportes/lectura`,
+    opcionesDePersonal('GET', token),
+  );
+}
+
+export function leerVentas(subdominio: string, token: string, periodo: PeriodoDelReporte) {
+  return solicitar<LecturaConCupo>(
+    `${rutaDeNegocio(subdominio)}/reportes/lectura`,
+    opcionesDePersonal('POST', token, periodo),
+    40_000,
+  );
 }

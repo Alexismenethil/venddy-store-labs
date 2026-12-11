@@ -107,6 +107,7 @@ async function leerCatalogo(
   return {
     tema: tema ? preferenciasDe(tema) : null,
     fotoDeFondo: tema?.fotoDeFondo ?? null,
+    platoDePortada: tema?.platoDePortada ?? null,
     secciones: secciones.map((seccion) => ({
       ...seccion,
       productos: productos

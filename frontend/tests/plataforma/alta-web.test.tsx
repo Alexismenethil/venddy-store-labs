@@ -1,13 +1,21 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import PaginaDePlataforma from '@/app/plataforma/page';
 import { ErrorDeLaApi } from '@/lib/api';
-import { consultarSesionDeOperador, crearNegocio, listarNegocios } from '@/lib/api-de-plataforma';
+import {
+  consultarAsistenteDelOperador,
+  consultarSesionDeOperador,
+  crearNegocio,
+  listarNegocios,
+  proponerNegocio,
+} from '@/lib/api-de-plataforma';
 
 jest.mock('@/lib/api-de-plataforma', () => ({
   ...jest.requireActual('@/lib/api-de-plataforma'),
   consultarSesionDeOperador: jest.fn(),
   listarNegocios: jest.fn(),
   crearNegocio: jest.fn(),
+  consultarAsistenteDelOperador: jest.fn(),
+  proponerNegocio: jest.fn(),
 }));
 
 const TOKEN = 'p'.repeat(43);
@@ -78,6 +86,7 @@ test('Alta de un negocio en la web', async () => {
       tipo: 'restaurante',
       estado: 'activo',
       pagadoHasta: '2027-01-11',
+      correoDelDueno: null,
       creadoEn: '2026-12-11T12:00:00Z',
       vigencia: 'al-dia',
     },
@@ -116,4 +125,51 @@ test('Subdominio ocupado en la web', async () => {
   expect(await hoja.findByText('Ese subdominio ya está en uso.')).toBeVisible();
   expect(hoja.getByLabelText('Subdominio')).toHaveAttribute('aria-invalid', 'true');
   expect(screen.getByRole('dialog', { name: 'Nuevo negocio' })).toBeVisible();
+});
+
+test('Alta del operador con IA', async () => {
+  const carta = {
+    paleta: 'oceano' as const,
+    secciones: [
+      {
+        nombre: 'Cafés',
+        productos: [
+          { nombre: 'Espresso', tamanos: [{ nombre: 'Taza', precioCentimos: 700 }] },
+          { nombre: 'Capuchino', tamanos: [{ nombre: '8 oz', precioCentimos: 900 }] },
+        ],
+      },
+    ],
+  };
+  jest.mocked(consultarAsistenteDelOperador).mockResolvedValue({
+    disponible: true,
+    cupo: { usadas: 0, limite: 50, quedan: 50 },
+  });
+  jest.mocked(proponerNegocio).mockResolvedValue({
+    propuesta: { nombre: 'Café Aurora', subdominio: 'cafe-aurora', tipo: 'cafeteria', ...carta },
+    cupo: { usadas: 1, limite: 50, quedan: 49 },
+  });
+  jest.mocked(crearNegocio).mockRejectedValue(new ErrorDeLaApi(409));
+  const hoja = await abrir();
+
+  fireEvent.change(await hoja.findByLabelText('Llenar con IA'), {
+    target: { value: 'Cafetería de especialidad en Barranco' },
+  });
+  expect(hoja.getByText('Te quedan 50 de 50 consultas a la IA hoy')).toBeVisible();
+  fireEvent.click(hoja.getByRole('button', { name: 'Proponer' }));
+
+  expect(await hoja.findByText('Cafés · 2 productos')).toBeVisible();
+  expect(proponerNegocio).toHaveBeenCalledWith(TOKEN, 'Cafetería de especialidad en Barranco');
+  expect(hoja.getByLabelText('Nombre del negocio')).toHaveValue('Café Aurora');
+  expect(hoja.getByLabelText('Subdominio')).toHaveValue('cafe-aurora');
+  expect(hoja.getByRole('radio', { name: 'Cafetería' })).toBeChecked();
+  fireEvent.change(hoja.getByLabelText('Nombre de la persona administradora'), {
+    target: { value: 'Rosa' },
+  });
+  fireEvent.click(hoja.getByRole('button', { name: 'Crear negocio' }));
+
+  await waitFor(() =>
+    expect(crearNegocio).toHaveBeenCalledWith(TOKEN, expect.objectContaining({ carta })),
+  );
+  fireEvent.click(hoja.getByRole('button', { name: 'Quitar carta' }));
+  expect(hoja.getByRole('button', { name: 'Proponer' })).toBeVisible();
 });

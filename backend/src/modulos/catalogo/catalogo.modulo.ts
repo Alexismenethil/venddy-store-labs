@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { ClientePrisma } from '../../compartido/infraestructura/prisma';
 import { UnidadDeTrabajoPrisma } from '../../compartido/infraestructura/unidad-de-trabajo.prisma';
 import { AdministrarCatalogo } from './aplicacion/administracion-del-catalogo';
+import { CartaInicial } from './aplicacion/carta-inicial';
 import {
   type BuscadorDeNegocios,
   ConsultarCartaCasoUso,
@@ -45,10 +46,11 @@ export function crearModuloCatalogo({
     ttlMs: cartaTtlMs,
   });
   const invalidarCarta = (id: string) => cartas.invalidar(id);
+  const repositorio = new RepositorioDeCatalogoPrisma(existencias);
   const admin = new AdministrarCatalogo(
     new UnidadDeTrabajoPrisma(prisma),
     new UnidadDeTrabajoPrisma(prisma, true),
-    new RepositorioDeCatalogoPrisma(existencias),
+    repositorio,
     invalidarCarta,
   );
   const guardarFoto = new GuardarFoto(
@@ -67,5 +69,6 @@ export function crearModuloCatalogo({
       rutasDeCarta(new ConsultarCartaCasoUso(buscarNegocio, cartas)),
     ),
     invalidarCarta,
+    cartaInicial: new CartaInicial(repositorio),
   };
 }

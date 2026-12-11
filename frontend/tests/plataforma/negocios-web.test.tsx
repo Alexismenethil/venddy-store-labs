@@ -24,6 +24,7 @@ const cafe: NegocioDePlataforma = {
   estado: 'activo',
   pagadoHasta: '2026-12-05',
   vigencia: 'vencido',
+  correoDelDueno: null,
   creadoEn: '2026-11-11T12:00:00Z',
 };
 const dulce: NegocioDePlataforma = {
@@ -86,6 +87,18 @@ test('Negocios en la plataforma', async () => {
   for (const negocio of [cafe, dulce, cerrado]) {
     expect(screen.getByRole('heading', { name: negocio.nombre })).toBeVisible();
   }
+});
+
+test('Negocio creado por su dueño', async () => {
+  jest.mocked(listarNegocios).mockResolvedValue({
+    resumen: { activos: 1, porCobrar: 0, suspendidos: 0 },
+    negocios: [{ ...dulce, correoDelDueno: 'sofia@venddy.test' }],
+  });
+  render(<PaginaDePlataforma />);
+
+  const fila = (await screen.findByRole('heading', { name: 'Dulce Portal' })).closest('li');
+  if (!fila) throw new Error('Falta la fila de Dulce Portal.');
+  expect(within(fila).getByText('Se registró solo · sofia@venddy.test')).toBeVisible();
 });
 
 test('Buscar un negocio en la plataforma', async () => {

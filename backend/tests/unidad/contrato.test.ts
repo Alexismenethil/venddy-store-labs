@@ -65,12 +65,14 @@ describe('Contrato publicado', () => {
       '/api/v1/negocios/{subdominio}/catalogo/sabores/{id}/foto',
       '/api/v1/negocios/{subdominio}/catalogo/tema/foto-de-fondo',
       '/api/v1/negocios/{subdominio}/catalogo/tema',
+      '/api/v1/negocios/{subdominio}/catalogo/tema/portada',
       '/api/v1/negocios/{subdominio}/inventario',
       '/api/v1/negocios/{subdominio}/inventario/{id}',
       '/api/v1/negocios/{subdominio}/inventario/{id}/ajustes',
       '/api/v1/negocios/{subdominio}/inventario/{id}/movimientos',
       '/api/v1/negocios/{subdominio}/reportes/ventas',
       '/api/v1/negocios/{subdominio}/reportes/ventas.csv',
+      '/api/v1/negocios/{subdominio}/reportes/lectura',
       '/api/v1/negocios/{subdominio}/clientes/acceso',
       '/api/v1/negocios/{subdominio}/clientes/sesion',
       '/api/v1/negocios/{subdominio}/clientes/sesion/pedidos',
@@ -79,6 +81,11 @@ describe('Contrato publicado', () => {
       '/api/v1/plataforma/sesion',
       '/api/v1/plataforma/negocios',
       '/api/v1/plataforma/negocios/{id}',
+      '/api/v1/plataforma/asistente',
+      '/api/v1/plataforma/propuestas',
+      '/api/v1/altas/asistente',
+      '/api/v1/altas/propuestas',
+      '/api/v1/altas',
     ]);
   });
 });

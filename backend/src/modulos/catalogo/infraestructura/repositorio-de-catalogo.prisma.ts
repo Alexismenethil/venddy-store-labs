@@ -226,6 +226,29 @@ export class RepositorioDeCatalogoPrisma implements RepositorioDeCatalogo {
     return aparienciaDe(db, negocioId);
   }
 
+  async guardarPortada(tx: Transaccion, negocioId: string, productoId: string | null) {
+    const db = clienteDe(tx);
+    if (productoId !== null) {
+      const producto = await db.producto.findUnique({
+        where: { id: productoId },
+        select: { foto: true },
+      });
+      if (!producto) throw noEncontrado('producto');
+      if (!producto.foto)
+        throw new ErrorDeDominio(
+          'regla-incumplida',
+          'portada-sin-foto',
+          'Elige un plato con foto para la portada.',
+        );
+    }
+    await db.temaDeCarta.upsert({
+      where: { negocioId },
+      create: { negocioId, platoDePortada: productoId },
+      update: { platoDePortada: productoId },
+    });
+    return aparienciaDe(db, negocioId);
+  }
+
   async guardarFoto(
     tx: Transaccion,
     negocioId: string,

@@ -11,6 +11,7 @@ import {
   retirarFoto,
   subirFoto,
 } from '@/lib/api-de-catalogo';
+import { PlatoDePortada } from './plato-de-portada';
 import { RecortadorDeFoto } from './recortador-de-foto';
 import { type EjecutarCatalogo, useCatalogo } from './use-catalogo';
 
@@ -149,7 +150,10 @@ export function DisenoDelNegocio() {
         Diseño
       </h2>
       {datos ? (
-        <AparienciaDeLaCarta catalogo={datos} operar={operar} cargar={cargar} />
+        <>
+          <PlatoDePortada catalogo={datos} operar={operar} />
+          <AparienciaDeLaCarta catalogo={datos} operar={operar} cargar={cargar} />
+        </>
       ) : (
         <p role="status" className="text-tinta-suave">
           {aviso || 'Cargando apariencia…'}

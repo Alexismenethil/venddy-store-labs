@@ -23,6 +23,7 @@ export type PreferenciasEditables = {
 export interface Apariencia extends ResultadoDelTema {
   preferencias: PreferenciasDeTema;
   fotoDeFondo: string | null;
+  platoDePortada: string | null;
 }
 
 export interface RepositorioDeCatalogo {
@@ -54,6 +55,11 @@ export interface RepositorioDeCatalogo {
     tx: Transaccion,
     negocioId: string,
     preferencias: PreferenciasEditables,
+  ): Promise<Apariencia>;
+  guardarPortada(
+    tx: Transaccion,
+    negocioId: string,
+    productoId: string | null,
   ): Promise<Apariencia>;
   guardarFoto(
     tx: Transaccion,
@@ -165,6 +171,12 @@ export class AdministrarCatalogo {
   guardarTema(negocioId: string, preferencias: PreferenciasEditables) {
     return this.escribir(negocioId, (tx) =>
       this.repositorio.guardarTema(tx, negocioId, preferencias),
+    );
+  }
+
+  guardarPortada(negocioId: string, productoId: string | null) {
+    return this.escribir(negocioId, (tx) =>
+      this.repositorio.guardarPortada(tx, negocioId, productoId),
     );
   }
 

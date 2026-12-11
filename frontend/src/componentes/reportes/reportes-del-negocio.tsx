@@ -10,6 +10,7 @@ import type { Eleccion } from './fechas';
 import { fechaDeHoy, nombreCorto } from './fechas';
 import { GraficoDeVentas, serieDeHoras, serieDelReporte } from './grafico-de-ventas';
 import { Indicadores } from './indicadores';
+import { LecturaConIa } from './lectura-con-ia';
 import { MediosDePago } from './medios-de-pago';
 import { Periodos } from './periodos';
 import { Encabezado } from './piezas';
@@ -119,6 +120,10 @@ function Contenido({ reporte, eleccion }: { reporte: ReporteDeVentas; eleccion: 
         </div>
         <Indicadores reporte={reporte} />
       </article>
+      <LecturaConIa
+        key={`lectura:${reporte.desde}:${reporte.hasta}`}
+        periodo={{ desde: reporte.desde, hasta: reporte.hasta }}
+      />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {reporte.desde === reporte.hasta ? (
           <ProductosVendidos productos={reporte.productos} />

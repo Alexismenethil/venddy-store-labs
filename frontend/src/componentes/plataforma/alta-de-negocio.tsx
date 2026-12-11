@@ -10,9 +10,11 @@ import {
   crearNegocio,
   type NegocioCreado,
   type NegocioDePlataforma,
+  type PropuestaDeNegocio,
   type AltaDeNegocio as SolicitudDeAlta,
 } from '@/lib/api-de-plataforma';
 import { sugerirSubdominio } from '@/lib/subdominio';
+import { AsistenteDelAlta } from './asistente-del-alta';
 import { useSesionDePlataforma } from './sesion-de-plataforma';
 
 const TIPOS = [
@@ -25,7 +27,7 @@ const LIMITE_ALEATORIO = Math.floor(2 ** 32 / COMBINACIONES_DE_PIN) * COMBINACIO
 const pinSimple = (pin: string) =>
   /^(\d)\1{5}$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin);
 
-function sugerirPin(): string {
+export function sugerirPin(): string {
   const aleatorio = new Uint32Array(1);
   while (true) {
     crypto.getRandomValues(aleatorio);
@@ -37,9 +39,9 @@ function sugerirPin(): string {
 }
 
 type Campo = 'nombre' | 'subdominio' | 'administrador' | 'pin' | 'general';
-type Aviso = { campo: Campo; mensaje: string };
+export type Aviso = { campo: Campo; mensaje: string };
 
-function revisar(alta: SolicitudDeAlta): Aviso | undefined {
+export function revisar(alta: SolicitudDeAlta): Aviso | undefined {
   if (alta.nombre.length < 2)
     return { campo: 'nombre', mensaje: 'Escribe al menos dos caracteres.' };
   if (!FORMATO.test(alta.subdominio)) {
@@ -56,7 +58,7 @@ function revisar(alta: SolicitudDeAlta): Aviso | undefined {
   }
 }
 
-function avisoDeAlta(error: unknown): Aviso {
+export function avisoDeAlta(error: unknown): Aviso {
   if (error instanceof ErrorDeLaApi) {
     if (error.estado === 409)
       return { campo: 'subdominio', mensaje: 'Ese subdominio ya está en uso.' };
@@ -70,7 +72,15 @@ function avisoDeAlta(error: unknown): Aviso {
   return { campo: 'general', mensaje: mensajeDelPersonal(error) };
 }
 
-function DatosParaElDueno({ alta, pin }: { alta: NegocioCreado; pin: string }) {
+export function DatosParaElDueno({
+  alta,
+  pin,
+  nota = 'El PIN no se vuelve a mostrar. El dueño puede cambiarlo en Personal.',
+}: {
+  alta: NegocioCreado;
+  pin: string;
+  nota?: string;
+}) {
   const url = urlDelPanel(alta.negocio.subdominio, window.location);
   const [mensaje, setMensaje] = useState('');
 
@@ -108,9 +118,7 @@ function DatosParaElDueno({ alta, pin }: { alta: NegocioCreado; pin: string }) {
           <dd className="font-display text-3xl tracking-widest">{pin}</dd>
         </div>
       </dl>
-      <p className="text-apoyo text-tinta-suave">
-        El PIN no se vuelve a mostrar. El dueño puede cambiarlo en Personal.
-      </p>
+      <p className="text-apoyo text-tinta-suave">{nota}</p>
       <button type="button" className={botonMarca} onClick={() => void copiar()}>
         Copiar datos
       </button>
@@ -136,6 +144,7 @@ export function AltaDeNegocio({
   const [aviso, setAviso] = useState<Aviso>();
   const [pendiente, setPendiente] = useState(false);
   const [creado, setCreado] = useState<NegocioCreado>();
+  const [propuesta, setPropuesta] = useState<PropuestaDeNegocio>();
   const subdominio = editado ?? sugerirSubdominio(nombre);
 
   const atributosDeError = (campo: Campo) => ({
@@ -159,6 +168,7 @@ export function AltaDeNegocio({
       subdominio,
       tipo,
       administrador: { nombre: administrador.trim(), pin },
+      ...(propuesta ? { carta: { paleta: propuesta.paleta, secciones: propuesta.secciones } } : {}),
     };
     const problema = revisar(alta);
     setAviso(problema);
@@ -187,6 +197,17 @@ export function AltaDeNegocio({
       ) : (
         <form noValidate onSubmit={(evento) => void enviar(evento)}>
           <fieldset disabled={pendiente} className="grid gap-4" aria-busy={pendiente}>
+            <AsistenteDelAlta
+              propuesta={propuesta}
+              alProponer={(sugerida) => {
+                setPropuesta(sugerida);
+                setNombre(sugerida.nombre);
+                setEditado(sugerida.subdominio);
+                setTipo(sugerida.tipo);
+                setAviso(undefined);
+              }}
+              alQuitar={() => setPropuesta(undefined)}
+            />
             <label className="grid gap-1.5 text-apoyo font-medium">
               <span id={`${id}-nombre-etiqueta`}>Nombre del negocio</span>
               <input

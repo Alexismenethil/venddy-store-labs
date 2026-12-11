@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import Inicio from '@/app/page';
 import { IngresoAlNegocio, urlDelPanel } from '@/componentes/portada/ingreso-al-negocio';
@@ -81,4 +83,33 @@ test('Ingreso al negocio desde la portada', () => {
   fireEvent.change(campo, { target: { value: 'Dulce-Portal ' } });
   fireEvent.click(formulario.getByRole('button', { name: 'Entrar' }));
   expect(ir).toHaveBeenCalledWith(`http://dulce-portal.${window.location.host}/personal`);
+});
+
+test('Crear desde la portada', () => {
+  const { container } = render(<Inicio />);
+
+  expect(screen.getByRole('link', { name: 'Crea tu negocio' })).toHaveAttribute('href', '/crear');
+  const idea = screen.getByRole('textbox', { name: 'Describe tu negocio' });
+  expect(idea).toHaveAttribute('name', 'idea');
+  expect(idea.closest('form')).toHaveAttribute('action', '/crear');
+  expect(screen.getByRole('button', { name: /Crear con IA/ })).toBeVisible();
+  const [primero] = screen.getAllByRole('dialog', { hidden: true });
+  const dialogo = within(primero as HTMLElement);
+  expect(
+    dialogo.getByRole('link', { name: 'Crea tu negocio con IA', hidden: true }),
+  ).toHaveAttribute('href', '/crear');
+  expect(screen.getByRole('heading', { level: 2, name: 'Tus ventas, explicadas.' })).toBeVisible();
+  expect(container.querySelector('[aria-hidden="true"] #titulo-lectura')).toHaveTextContent(
+    'Lectura con IA',
+  );
+});
+
+test('Ícono de Venddy en el navegador', () => {
+  const app = path.resolve(__dirname, '..', '..', 'src', 'app');
+  const icono = readFileSync(path.join(app, 'icon.svg'), 'utf8');
+  expect(icono).toContain('fill="#f3eee5"');
+  expect(icono).toContain('fill="#123e7c"');
+  const apple = readFileSync(path.join(app, 'apple-icon.png'));
+  expect(apple.subarray(1, 4).toString()).toBe('PNG');
+  expect([apple.readUInt32BE(16), apple.readUInt32BE(20)]).toEqual([180, 180]);
 });

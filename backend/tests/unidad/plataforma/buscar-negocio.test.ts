@@ -10,6 +10,7 @@ const NEGOCIOS: Negocio[] = [
     estado: 'activo',
     tipo: 'cafeteria',
     pagadoHasta: '2027-01-11',
+    correoDelDueno: null,
     creadoEn: new Date('2026-12-11T12:00:00Z'),
   },
   {
@@ -19,6 +20,7 @@ const NEGOCIOS: Negocio[] = [
     estado: 'suspendido',
     tipo: 'cafeteria',
     pagadoHasta: '2027-01-11',
+    correoDelDueno: null,
     creadoEn: new Date('2026-12-11T12:00:00Z'),
   },
 ];

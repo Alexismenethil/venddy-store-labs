@@ -9,6 +9,20 @@ export interface AltaDeNegocio {
   administrador: { nombre: string; pin: string };
 }
 
+export interface CartaPropuesta {
+  paleta?: string;
+  secciones: {
+    nombre: string;
+    productos: {
+      nombre: string;
+      descripcion?: string;
+      tamanos: { nombre: string; precioCentimos: number }[];
+    }[];
+  }[];
+}
+
+export type AltaConCarta = AltaDeNegocio & { carta?: CartaPropuesta };
+
 export function validarAltaDeNegocio(
   alta: Omit<AltaDeNegocio, 'tipo'> & { tipo: string },
 ): AltaDeNegocio {

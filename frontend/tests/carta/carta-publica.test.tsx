@@ -28,6 +28,7 @@ test('compone la carta del negocio y da prioridad a una sola foto', () => {
       carta={{
         negocio: { nombre: 'Dulce Portal', subdominio: 'dulce-portal' },
         fotoDeFondo: null,
+        platoDePortada: null,
         tema: paleta('terracota').tema,
         secciones: [
           {
@@ -69,6 +70,7 @@ test('Portada de la carta', () => {
       carta={{
         negocio: { nombre: 'Dulce Portal', subdominio: 'dulce-portal' },
         fotoDeFondo: null,
+        platoDePortada: null,
         tema: paleta('terracota').tema,
         secciones: [
           {
@@ -107,12 +109,43 @@ test('Portada de la carta', () => {
   );
 });
 
+test('Portada con el plato elegido', () => {
+  render(
+    <CartaPublica
+      carta={{
+        negocio: { nombre: 'Dulce Portal', subdominio: 'dulce-portal' },
+        fotoDeFondo: null,
+        platoDePortada: 'cafe',
+        tema: paleta('terracota').tema,
+        secciones: [
+          {
+            id: 'crepes',
+            nombre: 'Crepes dulces',
+            productos: [producto({ id: 'fresa', nombre: 'Crepe de fresa' })],
+          },
+          {
+            id: 'cafes',
+            nombre: 'Cafés',
+            productos: [producto({ id: 'cafe', nombre: 'Capuchino' })],
+          },
+        ],
+      }}
+    />,
+  );
+
+  const portada = screen.getByRole('region', { name: 'Dulce Portal' });
+  expect(within(portada).getByText('Capuchino')).toBeVisible();
+  expect(within(portada).getByText('Cafés')).toBeVisible();
+  expect(within(portada).queryByText('Crepe de fresa')).not.toBeInTheDocument();
+});
+
 const cartaConBusqueda = () =>
   render(
     <CartaPublica
       carta={{
         negocio: { nombre: 'Dulce Portal', subdominio: 'dulce-portal' },
         fotoDeFondo: null,
+        platoDePortada: null,
         tema: paleta('terracota').tema,
         secciones: [
           {

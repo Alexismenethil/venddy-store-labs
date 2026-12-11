@@ -10,6 +10,7 @@ const POR_TIPO_DE_DOMINIO: Record<TipoDeError, { estado: number; titulo: string 
   'no-autenticado': { estado: 401, titulo: 'Autenticación requerida' },
   prohibido: { estado: 403, titulo: 'Operación no permitida' },
   'no-disponible': { estado: 503, titulo: 'Servicio no disponible' },
+  'limite-alcanzado': { estado: 429, titulo: 'Límite alcanzado' },
 };
 
 const NO_ENCONTRADO = { codigo: 'recurso-no-encontrado', titulo: 'Recurso no encontrado' };

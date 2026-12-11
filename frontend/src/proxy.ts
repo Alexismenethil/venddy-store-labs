@@ -5,7 +5,7 @@ export function proxy(solicitud: NextRequest) {
   const ruta = solicitud.nextUrl.pathname;
   const host = solicitud.headers.get('host') ?? '';
   const dominioRaiz = process.env.DOMINIO_RAIZ ?? 'localhost';
-  if (ruta === '/plataforma') {
+  if (ruta === '/plataforma' || ruta === '/crear') {
     return esDominioRaiz(host, dominioRaiz)
       ? NextResponse.next()
       : new NextResponse(null, { status: 404 });
@@ -20,4 +20,4 @@ export function proxy(solicitud: NextRequest) {
   return NextResponse.rewrite(destino);
 }
 
-export const config = { matcher: ['/', '/personal', '/plataforma'] };
+export const config = { matcher: ['/', '/personal', '/plataforma', '/crear'] };

@@ -139,6 +139,14 @@ export function guardarTema(
   return catalogo<PreferenciasGuardadas>(subdominio, token, 'tema', 'PUT', datos);
 }
 
+export function guardarPlatoDePortada(
+  subdominio: string,
+  token: string,
+  productoId: string | null,
+) {
+  return catalogo<PreferenciasGuardadas>(subdominio, token, 'tema/portada', 'PUT', { productoId });
+}
+
 export function subirFoto(
   subdominio: string,
   token: string,

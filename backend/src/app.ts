@@ -16,14 +16,18 @@ import { type ConsultaDeSalud, rutasDeSalud } from './compartido/presentacion/sa
 import { type OpcionesDeSeguridad, seguridad } from './compartido/presentacion/seguridad';
 import type { AltaDelAdministrador, RevocacionDelPersonal } from './modulos/administracion';
 import { crearModuloAdministracion } from './modulos/administracion/administracion.modulo';
+import type { ModeloDeLenguaje } from './modulos/asistente';
+import { crearModuloAsistente, modeloDeLenguaje } from './modulos/asistente/asistente.modulo';
 import { crearModuloCaja } from './modulos/caja/caja.modulo';
+import { IDS_DE_PALETA, PALETAS } from './modulos/catalogo';
 import { crearModuloCatalogo } from './modulos/catalogo/catalogo.modulo';
 import type { VerificadorDeIdentidad } from './modulos/fidelidad';
 import { crearModuloFidelidad, verificadorDeClientes } from './modulos/fidelidad/fidelidad.modulo';
 import { crearModuloInventario } from './modulos/inventario/inventario.modulo';
 import type { EstacionPrincipal, NotificadorDePedidos } from './modulos/pedidos';
 import { crearModuloPedidos } from './modulos/pedidos/pedidos.modulo';
-import { crearModuloPlataforma } from './modulos/plataforma/plataforma.modulo';
+import type { AvisoDeAltas } from './modulos/plataforma';
+import { avisosDeAltas, crearModuloPlataforma } from './modulos/plataforma/plataforma.modulo';
 import { crearModuloReportes } from './modulos/reportes/reportes.modulo';
 
 export interface DependenciasDeApp {
@@ -37,8 +41,15 @@ export interface DependenciasDeApp {
     googleClientId?: string;
     cuentasLocales?: boolean;
     operadoresDePlataforma?: string[];
+    geminiClave?: string;
+    geminiModelo?: string;
+    iaDeDemostracion?: boolean;
+    resendClave?: string;
+    correoRemitente?: string;
   };
   verificadorDeClientes?: VerificadorDeIdentidad | null;
+  modeloDeLenguaje?: ModeloDeLenguaje | null;
+  avisoDeAltas?: AvisoDeAltas | null;
   notificadorDePedidos?: NotificadorDePedidos;
   canalDeTiempoReal?: CanalDeTiempoReal;
   bitacora: Logger;
@@ -67,6 +78,15 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
   const estacionPrincipal: EstacionPrincipal = {
     crear: (tx, id) => pedidos.estacionPrincipal.crear(tx, id),
   };
+  const asistente = crearModuloAsistente({
+    prisma,
+    bitacora,
+    modelo:
+      dependencias.modeloDeLenguaje === undefined
+        ? modeloDeLenguaje(configuracion)
+        : dependencias.modeloDeLenguaje,
+    paletas: IDS_DE_PALETA.map((id) => ({ id, nombre: PALETAS[id].nombre })),
+  });
   const plataforma = crearModuloPlataforma({
     prisma,
     bitacora,
@@ -75,6 +95,12 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
     altaDelAdministrador,
     revocacionDelPersonal,
     estacionPrincipal,
+    cartaInicial: { crear: (tx, id, carta) => catalogo.cartaInicial.crear(tx, id, carta) },
+    asistente,
+    avisos:
+      dependencias.avisoDeAltas === undefined
+        ? avisosDeAltas(configuracion)
+        : dependencias.avisoDeAltas,
   });
   const app = express();
 
@@ -165,10 +191,22 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
   });
   app.use(caja.rutas);
   app.use(
-    crearModuloReportes(prisma, caja.ventas, pedidos.productosVendidos, {
-      reglas: [administracion.autenticar, administracion.exigirPermiso('consultar-reportes')],
-      negocioAutenticado: administracion.negocioAutenticado,
-    }),
+    crearModuloReportes(
+      prisma,
+      caja.ventas,
+      pedidos.productosVendidos,
+      {
+        reglas: [administracion.autenticar, administracion.exigirPermiso('consultar-reportes')],
+        negocioAutenticado: administracion.negocioAutenticado,
+      },
+      {
+        estado: (negocioId) => asistente.estado({ tipo: 'negocio', negocioId }),
+        leer: async (negocioId, reporte) => {
+          const { resultado, cupo } = await asistente.leerVentas(negocioId, reporte);
+          return { lectura: resultado, cupo };
+        },
+      },
+    ),
   );
   dependencias.canalDeTiempoReal?.configurarAutorizacion(async (subdominio, token) => {
     const acceso = await administracion.autorizarOperacion(

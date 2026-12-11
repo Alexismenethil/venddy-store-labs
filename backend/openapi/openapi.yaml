@@ -37,6 +37,8 @@ tags:
 
   - name: Plataforma
     description: Acceso del operador y administración de negocios.
+  - name: Altas
+    description: Alta propia de negocios con cuenta de Google y apoyo de la IA.
 
 paths:
   /salud/en-vivo:
@@ -2329,6 +2331,43 @@ paths:
           $ref: "#/components/responses/DemasiadasSolicitudes"
         "500":
           $ref: "#/components/responses/ErrorInterno"
+  /api/v1/negocios/{subdominio}/catalogo/tema/portada:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    put:
+      tags:
+        - Catálogo
+      operationId: guardarPlatoDePortada
+      summary: Elegir el plato de la portada de la carta
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioDePortada"
+      responses:
+        "200":
+          description: Apariencia con el plato de portada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreferenciasGuardadas"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "404":
+          $ref: "#/components/responses/RecursoDeCatalogoNoEncontrado"
+        "422":
+          $ref: "#/components/responses/ReglaDeCatalogoIncumplida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
   /api/v1/negocios/{subdominio}/inventario:
     parameters:
       - $ref: "#/components/parameters/NegocioDePedido"
@@ -2666,6 +2705,65 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/negocios/{subdominio}/reportes/lectura:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    get:
+      tags:
+        - Reportes
+      operationId: consultarAsistenteDeReportes
+      summary: Consultar si la IA está activa y el cupo de hoy
+      security:
+        - sesionDePersonal: []
+      responses:
+        "200":
+          description: Estado del asistente y cupo diario del negocio.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoDelAsistente"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    post:
+      tags:
+        - Reportes
+      operationId: leerVentasConIa
+      summary: Explicar con IA las ventas de un rango de fechas
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDeLectura"
+      responses:
+        "200":
+          description: Lectura del periodo y cupo restante.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LecturaConCupo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "422":
+          $ref: "#/components/responses/RangoNoValido"
+        "429":
+          $ref: "#/components/responses/CupoDeIaAgotado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/AsistenteNoDisponible"
   /api/v1/negocios/{subdominio}/clientes/acceso:
     parameters:
       - $ref: "#/components/parameters/NegocioDePedido"
@@ -2994,12 +3092,161 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInterno"
 
+  /api/v1/plataforma/asistente:
+    get:
+      tags: [Plataforma]
+      operationId: consultarAsistenteDelOperador
+      summary: Consultar si la IA está activa y el cupo de hoy del operador.
+      security:
+        - sesionDeOperador: []
+      responses:
+        "200":
+          description: Estado del asistente y cupo diario del operador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoDelAsistente"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+
+  /api/v1/plataforma/propuestas:
+    post:
+      tags: [Plataforma]
+      operationId: proponerNegocioAlOperador
+      summary: Proponer con IA un negocio y su carta desde una descripción.
+      security:
+        - sesionDeOperador: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDePropuesta"
+      responses:
+        "200":
+          description: Propuesta y cupo restante.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropuestaConCupo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "422":
+          $ref: "#/components/responses/DescripcionNoValida"
+        "429":
+          $ref: "#/components/responses/CupoDeIaAgotado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/AsistenteNoDisponible"
+
+  /api/v1/altas/asistente:
+    get:
+      tags: [Altas]
+      operationId: consultarAltaPropia
+      summary: Consultar el cupo de IA y si la cuenta ya tiene un negocio.
+      security:
+        - credencialDeGoogle: []
+      responses:
+        "200":
+          description: Estado del asistente, cupo y negocio de la cuenta.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoDeAltaPropia"
+        "401":
+          $ref: "#/components/responses/CredencialNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/CuentasNoDisponibles"
+
+  /api/v1/altas/propuestas:
+    post:
+      tags: [Altas]
+      operationId: proponerNegocioPropio
+      summary: Proponer con IA el negocio de quien se inscribe.
+      security:
+        - credencialDeGoogle: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudDePropuesta"
+      responses:
+        "200":
+          description: Propuesta y cupo restante.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropuestaConCupo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/CredencialNoValida"
+        "422":
+          $ref: "#/components/responses/DescripcionNoValida"
+        "429":
+          $ref: "#/components/responses/CupoDeIaAgotado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/AsistenteNoDisponible"
+
+  /api/v1/altas:
+    post:
+      tags: [Altas]
+      operationId: crearNegocioPropio
+      summary: Crear el negocio propio con su carta inicial; una cuenta, un negocio.
+      security:
+        - credencialDeGoogle: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AltaDeNegocio"
+      responses:
+        "201":
+          description: Negocio creado con su primer administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NegocioCreado"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/CredencialNoValida"
+        "409":
+          $ref: "#/components/responses/AltaYaRegistrada"
+        "422":
+          $ref: "#/components/responses/AltaNoValida"
+        "429":
+          $ref: "#/components/responses/DemasiadasSolicitudes"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/CuentasNoDisponibles"
+
 components:
   securitySchemes:
     sesionDeOperador:
       type: http
       scheme: bearer
       description: Token revocable del operador de la plataforma.
+    credencialDeGoogle:
+      type: http
+      scheme: bearer
+      description: Credencial de Google de quien crea su negocio (o de prueba en desarrollo).
     sesionDePersonal:
       type: http
       scheme: bearer
@@ -3080,7 +3327,8 @@ components:
     NegocioDePlataforma:
       type: object
       additionalProperties: false
-      required: [id, nombre, subdominio, tipo, estado, pagadoHasta, vigencia, creadoEn]
+      required:
+        [id, nombre, subdominio, tipo, estado, pagadoHasta, vigencia, correoDelDueno, creadoEn]
       properties:
         id: { type: string, format: uuid }
         nombre: { type: string, maxLength: 80 }
@@ -3093,6 +3341,11 @@ components:
         pagadoHasta: { type: string, format: date }
         vigencia:
           $ref: "#/components/schemas/VigenciaDePago"
+        correoDelDueno:
+          description: Cuenta de Google de quien creó el negocio por su cuenta.
+          anyOf:
+            - { type: string, format: email }
+            - type: "null"
         creadoEn: { type: string, format: date-time }
 
     NegociosDeLaPlataforma:
@@ -3132,6 +3385,8 @@ components:
               $ref: "#/components/schemas/NombreDePersonaOMesa"
             pin:
               $ref: "#/components/schemas/PinDelPersonal"
+        carta:
+          $ref: "#/components/schemas/CartaPropuesta"
 
     NegocioCreado:
       type: object
@@ -3158,6 +3413,168 @@ components:
         estado:
           $ref: "#/components/schemas/EstadoDeNegocio"
         pagadoHasta: { type: string, format: date }
+
+    CupoDeIa:
+      type: object
+      additionalProperties: false
+      required: [usadas, limite, quedan]
+      properties:
+        usadas: { type: integer, minimum: 0 }
+        limite: { type: integer, minimum: 1 }
+        quedan: { type: integer, minimum: 0 }
+
+    EstadoDelAsistente:
+      type: object
+      additionalProperties: false
+      required: [disponible, cupo]
+      properties:
+        disponible: { type: boolean }
+        cupo:
+          $ref: "#/components/schemas/CupoDeIa"
+
+    EstadoDeAltaPropia:
+      type: object
+      additionalProperties: false
+      required: [disponible, cupo, negocio]
+      properties:
+        disponible: { type: boolean }
+        cupo:
+          $ref: "#/components/schemas/CupoDeIa"
+        negocio:
+          anyOf:
+            - type: object
+              additionalProperties: false
+              required: [nombre, subdominio]
+              properties:
+                nombre: { type: string, maxLength: 80 }
+                subdominio:
+                  $ref: "#/components/schemas/Subdominio"
+            - type: "null"
+
+    SolicitudDePropuesta:
+      type: object
+      additionalProperties: false
+      required: [descripcion]
+      properties:
+        descripcion: { type: string, minLength: 10, maxLength: 500, pattern: "\\S" }
+
+    TamanoPropuesto:
+      type: object
+      additionalProperties: false
+      required: [nombre, precioCentimos]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 40, pattern: "\\S" }
+        precioCentimos: { type: integer, minimum: 0, maximum: 999999 }
+
+    ProductoPropuesto:
+      type: object
+      additionalProperties: false
+      required: [nombre, tamanos]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 80, pattern: "\\S" }
+        descripcion: { type: string, maxLength: 280 }
+        tamanos:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/TamanoPropuesto"
+
+    SeccionPropuesta:
+      type: object
+      additionalProperties: false
+      required: [nombre, productos]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60, pattern: "\\S" }
+        productos:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/ProductoPropuesto"
+
+    CartaPropuesta:
+      type: object
+      additionalProperties: false
+      required: [secciones]
+      properties:
+        paleta:
+          $ref: "#/components/schemas/IdDePaleta"
+        secciones:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/SeccionPropuesta"
+
+    PropuestaDeNegocio:
+      type: object
+      additionalProperties: false
+      required: [nombre, subdominio, tipo, paleta, secciones]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 80 }
+        subdominio: { type: string, maxLength: 63 }
+        tipo:
+          $ref: "#/components/schemas/TipoDeNegocio"
+        paleta:
+          $ref: "#/components/schemas/IdDePaleta"
+        secciones:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/SeccionPropuesta"
+
+    PropuestaConCupo:
+      type: object
+      additionalProperties: false
+      required: [propuesta, cupo]
+      properties:
+        propuesta:
+          $ref: "#/components/schemas/PropuestaDeNegocio"
+        cupo:
+          $ref: "#/components/schemas/CupoDeIa"
+
+    SolicitudDeLectura:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+
+    LecturaDeVentas:
+      type: object
+      additionalProperties: false
+      required: [titular, hallazgos, sugerencia]
+      properties:
+        titular: { type: string, maxLength: 140 }
+        hallazgos:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { type: string, maxLength: 240 }
+        sugerencia: { type: string, maxLength: 240 }
+
+    LecturaConCupo:
+      type: object
+      additionalProperties: false
+      required: [lectura, cupo]
+      properties:
+        lectura:
+          $ref: "#/components/schemas/LecturaDeVentas"
+        cupo:
+          $ref: "#/components/schemas/CupoDeIa"
+
+    CambioDePortada:
+      type: object
+      additionalProperties: false
+      required: [productoId]
+      properties:
+        productoId:
+          anyOf:
+            - { type: string, format: uuid }
+            - type: "null"
 
     TotalesDeCaja:
       type: object
@@ -4297,7 +4714,7 @@ components:
     CartaPublica:
       type: object
       additionalProperties: false
-      required: [negocio, tema, fotoDeFondo, secciones]
+      required: [negocio, tema, fotoDeFondo, platoDePortada, secciones]
       properties:
         negocio:
           type: object
@@ -4314,6 +4731,10 @@ components:
         fotoDeFondo:
           type: [string, "null"]
           description: Foto bajo el velo cuando el estilo de fondo es `foto`.
+        platoDePortada:
+          type: [string, "null"]
+          format: uuid
+          description: Plato elegido para la portada; si falta o no tiene foto, la carta usa el primero con foto.
         secciones:
           type: array
           items:
@@ -4969,6 +5390,7 @@ components:
         - tema
         - ajustes
         - fotoDeFondo
+        - platoDePortada
       properties:
         preferencias:
           $ref: "#/components/schemas/PreferenciasEditables"
@@ -4981,6 +5403,10 @@ components:
         fotoDeFondo:
           anyOf:
             - type: string
+            - type: "null"
+        platoDePortada:
+          anyOf:
+            - { type: string, format: uuid }
             - type: "null"
     ExistenciaControlada:
       type: object
@@ -5483,6 +5909,34 @@ components:
 
     AltaNoValida:
       description: Subdominio reservado o PIN simple (subdominio-reservado, pin-demasiado-simple).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    AltaYaRegistrada:
+      description: La cuenta ya creó un negocio (alta-ya-registrada).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    DescripcionNoValida:
+      description: La descripción del negocio no sirve para proponer (descripcion-no-valida).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    CupoDeIaAgotado:
+      description: Se usó el cupo diario de consultas a la IA (cupo-de-ia-agotado).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problema"
+
+    AsistenteNoDisponible:
+      description: La IA no está activa o no respondió (asistente-no-disponible, asistente-sin-respuesta).
       content:
         application/problem+json:
           schema:

@@ -938,6 +938,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/catalogo/tema/portada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Elegir el plato de la portada de la carta */
+        put: operations["guardarPlatoDePortada"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/negocios/{subdominio}/inventario": {
         parameters: {
             query?: never;
@@ -1050,6 +1069,26 @@ export interface paths {
         get: operations["exportarReporteDeVentas"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negocios/{subdominio}/reportes/lectura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        /** Consultar si la IA está activa y el cupo de hoy */
+        get: operations["consultarAsistenteDeReportes"];
+        put?: never;
+        /** Explicar con IA las ventas de un rango de fechas */
+        post: operations["leerVentasConIa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1205,6 +1244,91 @@ export interface paths {
         patch: operations["cambiarNegocio"];
         trace?: never;
     };
+    "/api/v1/plataforma/asistente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar si la IA está activa y el cupo de hoy del operador. */
+        get: operations["consultarAsistenteDelOperador"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plataforma/propuestas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Proponer con IA un negocio y su carta desde una descripción. */
+        post: operations["proponerNegocioAlOperador"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/altas/asistente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar el cupo de IA y si la cuenta ya tiene un negocio. */
+        get: operations["consultarAltaPropia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/altas/propuestas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Proponer con IA el negocio de quien se inscribe. */
+        post: operations["proponerNegocioPropio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/altas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear el negocio propio con su carta inicial; una cuenta, un negocio. */
+        post: operations["crearNegocioPropio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1243,6 +1367,8 @@ export interface components {
             /** Format: date */
             pagadoHasta: string;
             vigencia: components["schemas"]["VigenciaDePago"];
+            /** @description Cuenta de Google de quien creó el negocio por su cuenta. */
+            correoDelDueno: string | null;
             /** Format: date-time */
             creadoEn: string;
         };
@@ -1262,6 +1388,7 @@ export interface components {
                 nombre: components["schemas"]["NombreDePersonaOMesa"];
                 pin: components["schemas"]["PinDelPersonal"];
             };
+            carta?: components["schemas"]["CartaPropuesta"];
         };
         NegocioCreado: {
             negocio: components["schemas"]["NegocioDePlataforma"];
@@ -1277,6 +1404,72 @@ export interface components {
             estado?: components["schemas"]["EstadoDeNegocio"];
             /** Format: date */
             pagadoHasta?: string;
+        };
+        CupoDeIa: {
+            usadas: number;
+            limite: number;
+            quedan: number;
+        };
+        EstadoDelAsistente: {
+            disponible: boolean;
+            cupo: components["schemas"]["CupoDeIa"];
+        };
+        EstadoDeAltaPropia: {
+            disponible: boolean;
+            cupo: components["schemas"]["CupoDeIa"];
+            negocio: {
+                nombre: string;
+                subdominio: components["schemas"]["Subdominio"];
+            } | null;
+        };
+        SolicitudDePropuesta: {
+            descripcion: string;
+        };
+        TamanoPropuesto: {
+            nombre: string;
+            precioCentimos: number;
+        };
+        ProductoPropuesto: {
+            nombre: string;
+            descripcion?: string;
+            tamanos: components["schemas"]["TamanoPropuesto"][];
+        };
+        SeccionPropuesta: {
+            nombre: string;
+            productos: components["schemas"]["ProductoPropuesto"][];
+        };
+        CartaPropuesta: {
+            paleta?: components["schemas"]["IdDePaleta"];
+            secciones: components["schemas"]["SeccionPropuesta"][];
+        };
+        PropuestaDeNegocio: {
+            nombre: string;
+            subdominio: string;
+            tipo: components["schemas"]["TipoDeNegocio"];
+            paleta: components["schemas"]["IdDePaleta"];
+            secciones: components["schemas"]["SeccionPropuesta"][];
+        };
+        PropuestaConCupo: {
+            propuesta: components["schemas"]["PropuestaDeNegocio"];
+            cupo: components["schemas"]["CupoDeIa"];
+        };
+        SolicitudDeLectura: {
+            /** Format: date */
+            desde: string;
+            /** Format: date */
+            hasta: string;
+        };
+        LecturaDeVentas: {
+            titular: string;
+            hallazgos: string[];
+            sugerencia: string;
+        };
+        LecturaConCupo: {
+            lectura: components["schemas"]["LecturaDeVentas"];
+            cupo: components["schemas"]["CupoDeIa"];
+        };
+        CambioDePortada: {
+            productoId: string | null;
         };
         TotalesDeCaja: {
             efectivo: number;
@@ -1769,6 +1962,11 @@ export interface components {
             tema: components["schemas"]["TemaResuelto"];
             /** @description Foto bajo el velo cuando el estilo de fondo es `foto`. */
             fotoDeFondo: string | null;
+            /**
+             * Format: uuid
+             * @description Plato elegido para la portada; si falta o no tiene foto, la carta usa el primero con foto.
+             */
+            platoDePortada: string | null;
             secciones: components["schemas"]["SeccionDeCarta"][];
         };
         SeccionDeCarta: {
@@ -1981,6 +2179,7 @@ export interface components {
             tema: components["schemas"]["TemaResuelto"];
             ajustes: components["schemas"]["Ajuste"][];
             fotoDeFondo: string | null;
+            platoDePortada: string | null;
         };
         ExistenciaControlada: {
             /** Format: uuid */
@@ -2206,6 +2405,42 @@ export interface components {
         };
         /** @description Subdominio reservado o PIN simple (subdominio-reservado, pin-demasiado-simple). */
         AltaNoValida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La cuenta ya creó un negocio (alta-ya-registrada). */
+        AltaYaRegistrada: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La descripción del negocio no sirve para proponer (descripcion-no-valida). */
+        DescripcionNoValida: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description Se usó el cupo diario de consultas a la IA (cupo-de-ia-agotado). */
+        CupoDeIaAgotado: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /** @description La IA no está activa o no respondió (asistente-no-disponible, asistente-sin-respuesta). */
+        AsistenteNoDisponible: {
             headers: {
                 [name: string]: unknown;
             };
@@ -4608,6 +4843,39 @@ export interface operations {
             500: components["responses"]["ErrorInterno"];
         };
     };
+    guardarPlatoDePortada: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDePortada"];
+            };
+        };
+        responses: {
+            /** @description Apariencia con el plato de portada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenciasGuardadas"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            404: components["responses"]["RecursoDeCatalogoNoEncontrado"];
+            422: components["responses"]["ReglaDeCatalogoIncumplida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
     consultarInventario: {
         parameters: {
             query?: never;
@@ -4858,6 +5126,65 @@ export interface operations {
             422: components["responses"]["RangoNoValido"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarAsistenteDeReportes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado del asistente y cupo diario del negocio. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDelAsistente"];
+                };
+            };
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    leerVentasConIa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDeLectura"];
+            };
+        };
+        responses: {
+            /** @description Lectura del periodo y cupo restante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LecturaConCupo"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            422: components["responses"]["RangoNoValido"];
+            429: components["responses"]["CupoDeIaAgotado"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["AsistenteNoDisponible"];
         };
     };
     consultarAccesoDeClientes: {
@@ -5203,6 +5530,144 @@ export interface operations {
             422: components["responses"]["VigenciaNoValida"];
             429: components["responses"]["DemasiadasSolicitudes"];
             500: components["responses"]["ErrorInterno"];
+        };
+    };
+    consultarAsistenteDelOperador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado del asistente y cupo diario del operador. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDelAsistente"];
+                };
+            };
+            401: components["responses"]["SesionNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    proponerNegocioAlOperador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDePropuesta"];
+            };
+        };
+        responses: {
+            /** @description Propuesta y cupo restante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropuestaConCupo"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            422: components["responses"]["DescripcionNoValida"];
+            429: components["responses"]["CupoDeIaAgotado"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["AsistenteNoDisponible"];
+        };
+    };
+    consultarAltaPropia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado del asistente, cupo y negocio de la cuenta. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDeAltaPropia"];
+                };
+            };
+            401: components["responses"]["CredencialNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["CuentasNoDisponibles"];
+        };
+    };
+    proponerNegocioPropio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudDePropuesta"];
+            };
+        };
+        responses: {
+            /** @description Propuesta y cupo restante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropuestaConCupo"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["CredencialNoValida"];
+            422: components["responses"]["DescripcionNoValida"];
+            429: components["responses"]["CupoDeIaAgotado"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["AsistenteNoDisponible"];
+        };
+    };
+    crearNegocioPropio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AltaDeNegocio"];
+            };
+        };
+        responses: {
+            /** @description Negocio creado con su primer administrador. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegocioCreado"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["CredencialNoValida"];
+            409: components["responses"]["AltaYaRegistrada"];
+            422: components["responses"]["AltaNoValida"];
+            429: components["responses"]["DemasiadasSolicitudes"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["CuentasNoDisponibles"];
         };
     };
 }

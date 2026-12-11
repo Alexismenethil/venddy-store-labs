@@ -11,6 +11,7 @@ const datos = {
   tipo: true,
   estado: true,
   pagadoHasta: true,
+  correoDelDueno: true,
   creadoEn: true,
 } as const;
 
@@ -29,6 +30,14 @@ export class RepositorioDeNegociosPrisma implements RepositorioDeNegocios<Transa
   async buscarPorSubdominio(subdominio: string): Promise<Negocio | null> {
     const fila = await this.prisma.negocio.findUnique({
       where: { subdominio },
+      select: datos,
+    });
+    return fila ? convertir(fila) : null;
+  }
+
+  async buscarPorDueno(correo: string): Promise<Negocio | null> {
+    const fila = await this.prisma.negocio.findUnique({
+      where: { correoDelDueno: correo },
       select: datos,
     });
     return fila ? convertir(fila) : null;

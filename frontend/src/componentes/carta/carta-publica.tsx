@@ -72,9 +72,10 @@ function CatalogoDeLaCarta({ carta }: { carta: DatosDeCarta }) {
   const escritorio = useEsEscritorio();
   const productos = carta.secciones.flatMap((seccion) => seccion.productos);
   const abierto = productos.find((producto) => producto.id === idAbierto);
-  const [plato] = carta.secciones.flatMap(({ nombre: seccion, productos }) =>
-    productos.flatMap(({ nombre, foto }) => (foto ? [{ nombre, seccion, foto }] : [])),
+  const conFoto = carta.secciones.flatMap(({ nombre: seccion, productos }) =>
+    productos.flatMap(({ id, nombre, foto }) => (foto ? [{ id, nombre, seccion, foto }] : [])),
   );
+  const plato = conFoto.find(({ id }) => id === carta.platoDePortada) ?? conFoto[0];
 
   useEffect(() => {
     if (abierto) {

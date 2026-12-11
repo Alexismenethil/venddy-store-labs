@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DisenoDelNegocio } from '@/componentes/catalogo/apariencia-de-la-carta';
 import { CatalogoDelNegocio } from '@/componentes/catalogo/catalogo-del-negocio';
 import { consultarPaletas, previsualizarTema } from '@/lib/api';
@@ -7,6 +7,7 @@ import {
   consultarCatalogo,
   crearProducto,
   editarProducto,
+  guardarPlatoDePortada,
   guardarTema,
   ordenarCatalogo,
 } from '@/lib/api-de-catalogo';
@@ -47,7 +48,13 @@ const datos: CatalogoAdministrado = {
   ],
   sabores: [],
   toppings: [],
-  apariencia: { tema: paleta('venddy').tema, ajustes: [], preferencias: {}, fotoDeFondo: null },
+  apariencia: {
+    tema: paleta('venddy').tema,
+    ajustes: [],
+    preferencias: {},
+    fotoDeFondo: null,
+    platoDePortada: null,
+  },
 };
 
 beforeAll(() => {
@@ -153,4 +160,40 @@ test('Apariencia guardada desde la web', async () => {
       expect.objectContaining({ paleta: 'oceano' }),
     ),
   );
+});
+
+test('Portada elegida desde Diseño', async () => {
+  const conFotos = {
+    ...datos,
+    secciones: [
+      {
+        ...datos.secciones[0],
+        productos: [
+          { ...torta, foto: '/demo/productos/torta.webp' },
+          { ...torta, id: 'pie', nombre: 'Pie de limón', foto: '/demo/productos/pie.webp' },
+        ],
+      },
+    ],
+  } as CatalogoAdministrado;
+  jest.mocked(consultarCatalogo).mockResolvedValue(conFotos);
+  jest
+    .mocked(guardarPlatoDePortada)
+    .mockResolvedValue({ ...datos.apariencia, platoDePortada: 'pie' });
+  render(<DisenoDelNegocio />);
+
+  const portada = await screen.findByRole('region', { name: 'Foto de portada' });
+  expect(within(portada).getByRole('button', { name: 'Automática' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.click(within(portada).getByRole('button', { name: 'Pie de limón' }));
+
+  await waitFor(() =>
+    expect(guardarPlatoDePortada).toHaveBeenCalledWith('dulce-portal', 'token-admin', 'pie'),
+  );
+  expect(within(portada).getByRole('button', { name: 'Pie de limón' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(await within(portada).findByText('Portada guardada.')).toBeVisible();
 });

@@ -72,5 +72,9 @@ export function rutasDeCatalogo(
   rutas.put(`${base}/tema`, ...reglas, async (req, res) => {
     res.json(await operar.guardarTema(negocio(res), req.body));
   });
+  rutas.put(`${base}/tema/portada`, ...reglas, async (req, res) => {
+    const { productoId } = req.body as { productoId: string | null };
+    res.json(await operar.guardarPortada(negocio(res), productoId?.toLowerCase() ?? null));
+  });
   return rutas;
 }

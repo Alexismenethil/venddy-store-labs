@@ -8,7 +8,13 @@ import {
   tituloDe,
 } from '@/componentes/reportes/fechas';
 import { ReportesDelNegocio } from '@/componentes/reportes/reportes-del-negocio';
-import { consultarReporte, descargarReporte, type ReporteDeVentas } from '@/lib/api-de-reportes';
+import {
+  consultarLectura,
+  consultarReporte,
+  descargarReporte,
+  leerVentas,
+  type ReporteDeVentas,
+} from '@/lib/api-de-reportes';
 import { reporteDePrueba } from '../ayuda/reportes';
 
 jest.mock('@/lib/api-de-reportes');
@@ -274,4 +280,45 @@ test('Descarga del reporte', async () => {
   expect(descargarReporte).toHaveBeenCalledWith('cafe-alameda', 'token-admin', semana);
   expect(URL.createObjectURL).toHaveBeenCalledWith(archivo);
   clic.mockRestore();
+});
+
+test('Lectura con IA en Reportes', async () => {
+  jest.mocked(consultarLectura).mockResolvedValue({
+    disponible: true,
+    cupo: { usadas: 0, limite: 20, quedan: 20 },
+  });
+  jest.mocked(leerVentas).mockResolvedValue({
+    lectura: {
+      titular: 'Vendiste S/ 150.00 hoy.',
+      hallazgos: ['Las 10:00 fueron tu mejor hora.', 'Yape lideró los cobros.'],
+      sugerencia: 'Refuerza la barra a las 10:00.',
+    },
+    cupo: { usadas: 1, limite: 20, quedan: 19 },
+  });
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+
+  const lectura = await screen.findByRole('region', { name: 'Lectura con IA' });
+  expect(within(lectura).getByText('Te quedan 20 de 20 consultas a la IA hoy')).toBeVisible();
+  fireEvent.click(within(lectura).getByRole('button', { name: 'Leer este período' }));
+
+  expect(await within(lectura).findByText('Vendiste S/ 150.00 hoy.')).toBeVisible();
+  expect(leerVentas).toHaveBeenCalledWith('cafe-alameda', 'token-admin', {
+    desde: hoy,
+    hasta: hoy,
+  });
+  expect(within(lectura).getAllByRole('listitem')).toHaveLength(2);
+  expect(within(lectura).getByText('Refuerza la barra a las 10:00.')).toBeVisible();
+  expect(within(lectura).getByText('Te quedan 19 de 20 consultas a la IA hoy')).toBeVisible();
+});
+
+test('Lectura con IA sin cupo', async () => {
+  jest.mocked(consultarLectura).mockResolvedValue({
+    disponible: true,
+    cupo: { usadas: 20, limite: 20, quedan: 0 },
+  });
+  render(<ReportesDelNegocio nombre="Café Alameda" />);
+
+  const lectura = await screen.findByRole('region', { name: 'Lectura con IA' });
+  expect(within(lectura).getByText('Usaste las 20 consultas a la IA de hoy')).toBeVisible();
+  expect(within(lectura).getByRole('button', { name: 'Leer este período' })).toBeDisabled();
 });

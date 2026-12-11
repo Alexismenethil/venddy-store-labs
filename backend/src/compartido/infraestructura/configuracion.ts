@@ -33,6 +33,13 @@ const esquema = z
           : [],
       )
       .pipe(z.array(z.email().max(254))),
+    GEMINI_API_KEY: z.string().min(20).optional(),
+    GEMINI_MODELO: z
+      .string()
+      .regex(/^[\w.-]+$/)
+      .optional(),
+    RESEND_API_KEY: z.string().min(10).optional(),
+    CORREO_REMITENTE: z.string().min(3).max(200).optional(),
   })
   .refine(
     (valores) => valores.NODE_ENV !== 'production' || valores.SECRETO_DE_SEGUIMIENTO !== undefined,
@@ -61,6 +68,11 @@ export interface Configuracion {
   googleClientId?: string;
   cuentasLocales: boolean;
   operadoresDePlataforma: string[];
+  geminiClave?: string;
+  geminiModelo?: string;
+  iaDeDemostracion: boolean;
+  resendClave?: string;
+  correoRemitente?: string;
 }
 
 export class ConfiguracionInvalida extends Error {
@@ -93,5 +105,10 @@ export function leerConfiguracion(variables: NodeJS.ProcessEnv): Configuracion {
     googleClientId: valores.GOOGLE_CLIENT_ID,
     cuentasLocales: !valores.GOOGLE_CLIENT_ID && valores.NODE_ENV !== 'production',
     operadoresDePlataforma: valores.OPERADORES_DE_PLATAFORMA,
+    geminiClave: valores.GEMINI_API_KEY,
+    geminiModelo: valores.GEMINI_MODELO,
+    iaDeDemostracion: !valores.GEMINI_API_KEY && valores.NODE_ENV !== 'production',
+    resendClave: valores.RESEND_API_KEY,
+    correoRemitente: valores.CORREO_REMITENTE,
   };
 }

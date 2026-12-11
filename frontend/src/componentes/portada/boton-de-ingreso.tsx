@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useRef } from 'react';
-import { IconoCerrar } from '@/componentes/ui/iconos';
+import { IconoCerrar, IconoChispa } from '@/componentes/ui/iconos';
 import { IngresoAlNegocio } from './ingreso-al-negocio';
 
 export function BotonDeIngreso({
@@ -52,6 +52,16 @@ export function BotonDeIngreso({
           <div className="mt-6">
             <IngresoAlNegocio />
           </div>
+          <p className="mt-7 border-t border-tinta/10 pt-5 text-[0.92rem] text-tinta/60">
+            ¿Aún no tienes uno?{' '}
+            <a
+              href="/crear"
+              className="inline-flex items-center gap-1 font-semibold text-marca-texto underline-offset-4 hover:underline"
+            >
+              <IconoChispa className="size-4" />
+              Crea tu negocio con IA
+            </a>
+          </p>
         </div>
       </dialog>
     </>

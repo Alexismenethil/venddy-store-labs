@@ -7,10 +7,10 @@ const solicitud = (host: string, ruta = '/') =>
   new NextRequest(`http://localhost:3000${ruta}`, { headers: { host } });
 
 test('Plataforma fuera del dominio raíz', () => {
-  expect(proxy(solicitud('dulce-portal.localhost:3000', '/plataforma')).status).toBe(404);
-  expect(proxy(solicitud('localhost:3000', '/plataforma')).headers.get('x-middleware-next')).toBe(
-    '1',
-  );
+  for (const ruta of ['/plataforma', '/crear']) {
+    expect(proxy(solicitud('dulce-portal.localhost:3000', ruta)).status).toBe(404);
+    expect(proxy(solicitud('localhost:3000', ruta)).headers.get('x-middleware-next')).toBe('1');
+  }
 });
 
 test('sugiere un subdominio sin marcas ni guiones en los extremos', () => {

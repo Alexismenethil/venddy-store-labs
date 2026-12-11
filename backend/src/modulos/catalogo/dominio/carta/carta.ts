@@ -44,6 +44,7 @@ export interface SeccionGuardada {
 export interface DatosDeCarta {
   tema: PreferenciasDeTema | null;
   fotoDeFondo: string | null;
+  platoDePortada?: string | null;
   secciones: SeccionGuardada[];
   productosAgotados?: ReadonlySet<string>;
   toppingsAgotados?: ReadonlySet<string>;
@@ -61,6 +62,7 @@ export interface CartaPublica {
   negocio: { nombre: string; subdominio: string };
   tema: TemaResuelto;
   fotoDeFondo: string | null;
+  platoDePortada: string | null;
   secciones: { id: string; nombre: string; productos: ProductoDeCarta[] }[];
 }
 
@@ -72,6 +74,7 @@ export function armarCarta(
     negocio: { nombre: negocio.nombre, subdominio: negocio.subdominio },
     tema: resolverTema(datos.tema ?? {}).tema,
     fotoDeFondo: datos.fotoDeFondo,
+    platoDePortada: datos.platoDePortada ?? null,
     secciones: datos.secciones
       .map(({ id, nombre, productos }) => ({
         id,

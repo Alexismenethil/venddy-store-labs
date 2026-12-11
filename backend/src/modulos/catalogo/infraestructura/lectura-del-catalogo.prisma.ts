@@ -82,6 +82,7 @@ export async function aparienciaDe(db: TransaccionDeNegocio, negocioId: string) 
     preferencias,
     ...resolverTema(preferencias),
     fotoDeFondo: registro?.fotoDeFondo ?? null,
+    platoDePortada: registro?.platoDePortada ?? null,
   };
 }
 

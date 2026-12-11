@@ -61,6 +61,11 @@ function FilaDeNegocio({ negocio, hoy, pendiente, alCambiar, alSuspender }: Fila
         <p className="mt-1 break-all text-apoyo text-tinta-suave">
           {negocio.subdominio} · {negocio.tipo === 'cafeteria' ? 'Cafetería' : 'Restaurante'}
         </p>
+        {negocio.correoDelDueno && (
+          <p className="mt-0.5 break-all text-nota text-tinta-suave">
+            Se registró solo · {negocio.correoDelDueno}
+          </p>
+        )}
       </div>
       <div className="shrink-0 text-apoyo text-tinta-suave">
         <p className="font-medium">{activo ? 'Activo' : 'Suspendido'}</p>

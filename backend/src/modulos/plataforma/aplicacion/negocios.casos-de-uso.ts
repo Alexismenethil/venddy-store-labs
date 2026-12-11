@@ -5,10 +5,10 @@ import type {
 import { ErrorDeDominio } from '../../../compartido/dominio/errores';
 import type { AltaDelAdministrador, RevocacionDelPersonal } from '../../administracion';
 import type { EstacionPrincipal } from '../../pedidos';
-import { type AltaDeNegocio, validarAltaDeNegocio } from '../dominio/alta-de-negocio';
+import { type AltaConCarta, validarAltaDeNegocio } from '../dominio/alta-de-negocio';
 import type { CambioDeNegocio, Negocio, RepositorioDeNegocios } from '../dominio/negocio';
 import { hoyEnLima, sumarMeses, validarPagadoHasta, vigenciaDe } from '../dominio/vigencia';
-import type { SesionDeOperador } from './puertos';
+import type { CartaInicial, SesionDeOperador } from './puertos';
 
 interface Dependencias {
   negocios: RepositorioDeNegocios<Transaccion>;
@@ -16,6 +16,7 @@ interface Dependencias {
   altaDelAdministrador: AltaDelAdministrador;
   revocacionDelPersonal: RevocacionDelPersonal;
   estacionPrincipal: EstacionPrincipal;
+  cartaInicial: CartaInicial;
   registrar: (datos: { negocioId: string; sesionDeOperadorId: string }, accion: string) => void;
 }
 
@@ -44,25 +45,34 @@ export class AdministrarNegocios {
     };
   }
 
-  async crear(datos: AltaDeNegocio, sesion: SesionDeOperador) {
-    const { negocios, trabajo, altaDelAdministrador, estacionPrincipal, registrar } = this.deps;
+  async crear(datos: AltaConCarta, sesion: SesionDeOperador) {
+    const resultado = await this.darDeAlta(datos);
+    this.deps.registrar(
+      { negocioId: resultado.negocio.id, sesionDeOperadorId: sesion.id },
+      'Alta de negocio',
+    );
+    return resultado;
+  }
+
+  async darDeAlta({ carta, ...datos }: AltaConCarta, correoDelDueno: string | null = null) {
+    const { negocios, trabajo, altaDelAdministrador, estacionPrincipal, cartaInicial } = this.deps;
     const { administrador, ...alta } = validarAltaDeNegocio(datos);
     const preparado = await altaDelAdministrador.preparar(administrador);
     const id = await negocios.nuevoId();
     const hoy = hoyEnLima(new Date());
-    const resultado = await trabajo.ejecutar(id, async (tx) => {
+    return trabajo.ejecutar(id, async (tx) => {
       const negocio = await negocios.crear(tx, {
         ...alta,
         id,
         estado: 'activo',
         pagadoHasta: sumarMeses(hoy, 1),
+        correoDelDueno,
       });
       const persona = await altaDelAdministrador.registrar(tx, id, preparado);
       await estacionPrincipal.crear(tx, id);
+      if (carta) await cartaInicial.crear(tx, id, carta);
       return { negocio: ficha(negocio, hoy), administrador: persona };
     });
-    registrar({ negocioId: id, sesionDeOperadorId: sesion.id }, 'Alta de negocio');
-    return resultado;
   }
 
   async cambiar(id: string, cambio: CambioDeNegocio, sesion: SesionDeOperador) {
