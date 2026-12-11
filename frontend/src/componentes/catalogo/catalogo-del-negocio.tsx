@@ -12,7 +12,6 @@ import {
   type ProductoAdministrado,
   type SeccionAdministrada,
 } from '@/lib/api-de-catalogo';
-import { AparienciaDeLaCarta } from './apariencia-de-la-carta';
 import { EditorDeProducto } from './editor-de-producto';
 import { ListaDeProductos } from './lista-de-productos';
 import { OpcionesDelNegocio } from './opciones-del-negocio';
@@ -23,7 +22,6 @@ const VISTAS = [
   ['productos', 'Productos'],
   ['sabores', 'Sabores'],
   ['toppings', 'Toppings'],
-  ['apariencia', 'Apariencia'],
 ] as const;
 type Vista = (typeof VISTAS)[number][0];
 type Editor = { producto?: ProductoAdministrado; seccionId?: string; revision: number };
@@ -215,9 +213,6 @@ export function CatalogoDelNegocio() {
           operar={operar}
           cargar={cargar}
         />
-      )}
-      {datos && vista === 'apariencia' && (
-        <AparienciaDeLaCarta catalogo={datos} operar={operar} cargar={cargar} />
       )}
       {editarSeccion && (
         <SeccionDelCatalogo

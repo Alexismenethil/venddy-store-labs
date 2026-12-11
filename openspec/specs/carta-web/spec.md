@@ -61,6 +61,14 @@ Al elegir un producto, la carta SHALL abrir una hoja modal con su foto, descripc
 - **WHEN** no hay sabores elegidos, y luego se eligen dos
 - **THEN** «Agregar al pedido» está deshabilitado sin sabores, y con dos se habilita y el tercer sabor ya no se puede marcar
 
+### Requirement: Hoja sin datos repetidos
+Con un solo tamaño, la hoja de producto MUST NOT mostrar el selector de tamaños, porque el total ya da el precio. Solo un producto agotado SHALL llevar etiqueta: «Agotado».
+
+#### Scenario: Un solo tamaño sin selector
+- **GIVEN** el Red velvet con un único tamaño, «Tajada», de 1200 céntimos
+- **WHEN** se abre su hoja
+- **THEN** la hoja no muestra «Tamaños», «Tajada» ni la etiqueta «Disponible»
+
 ### Requirement: Hoja enlazable y accesible
 La hoja SHALL reflejarse en la URL. Escape, el botón de cerrar y atrás del navegador MUST cerrarla y devolver el foco a la tarjeta que la abrió. Abrir la URL de un producto MUST mostrar su hoja abierta.
 

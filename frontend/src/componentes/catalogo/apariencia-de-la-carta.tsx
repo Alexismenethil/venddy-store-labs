@@ -12,7 +12,7 @@ import {
   subirFoto,
 } from '@/lib/api-de-catalogo';
 import { RecortadorDeFoto } from './recortador-de-foto';
-import type { EjecutarCatalogo } from './use-catalogo';
+import { type EjecutarCatalogo, useCatalogo } from './use-catalogo';
 
 export function AparienciaDeLaCarta({
   catalogo,
@@ -138,4 +138,23 @@ function muestraDe(catalogo: CatalogoAdministrado): SeccionDeCarta[] {
         }),
     }))
     .filter(({ productos }) => productos.length > 0);
+}
+
+export function DisenoDelNegocio() {
+  const { datos, aviso, cargar, operar } = useCatalogo();
+
+  return (
+    <section aria-labelledby="titulo-diseno" className="grid gap-5">
+      <h2 id="titulo-diseno" className="font-display text-4xl tracking-tight sm:text-5xl">
+        Diseño
+      </h2>
+      {datos ? (
+        <AparienciaDeLaCarta catalogo={datos} operar={operar} cargar={cargar} />
+      ) : (
+        <p role="status" className="text-tinta-suave">
+          {aviso || 'Cargando apariencia…'}
+        </p>
+      )}
+    </section>
+  );
 }

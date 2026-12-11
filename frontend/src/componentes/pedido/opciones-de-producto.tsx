@@ -70,11 +70,9 @@ export function OpcionesDeProducto({
   return (
     <form onSubmit={agregar}>
       <div data-hoja-cuerpo="" className="space-y-8 px-6 pt-3 pb-8 sm:px-8">
-        {producto.tamanos.length > 0 && (
+        {producto.tamanos.length > 1 && (
           <fieldset>
-            <Leyenda titulo="Tamaños">
-              {producto.tamanos.length} {producto.tamanos.length === 1 ? 'opción' : 'opciones'}
-            </Leyenda>
+            <Leyenda titulo="Tamaños">{producto.tamanos.length} opciones</Leyenda>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {producto.tamanos.map((otro) => {
                 const elegido = tamanoId === otro.id;

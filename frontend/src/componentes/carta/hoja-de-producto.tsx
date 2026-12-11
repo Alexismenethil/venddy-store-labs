@@ -112,16 +112,12 @@ export function HojaDeProducto({
             <IconoCerrar className="size-5" />
           </button>
           <div data-plato-texto="" className="absolute inset-x-0 bottom-0 px-6 pb-10 sm:px-8">
-            <p className="rotulo mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-noche/35 px-2.5 py-1 backdrop-blur-sm">
-              <span
-                aria-hidden="true"
-                className={unirClases(
-                  'size-1.5 rounded-full',
-                  producto.disponible ? 'bg-acento' : 'bg-luz',
-                )}
-              />
-              {producto.disponible ? 'Disponible' : 'Agotado'}
-            </p>
+            {!producto.disponible && (
+              <p className="rotulo mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-noche/35 px-2.5 py-1 backdrop-blur-sm">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-luz" />
+                Agotado
+              </p>
+            )}
             <h2 id={titulo} className="font-display text-[2.1rem] leading-[1.04]">
               {producto.nombre}
             </h2>

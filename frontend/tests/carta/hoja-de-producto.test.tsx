@@ -44,10 +44,10 @@ test('Hoja con variantes', () => {
     'Hasta 3 sabores',
     'Incluido',
     'S/ 2.00',
-    'Disponible',
   ]) {
     expect(hoja.getAllByText(texto)[0]).toBeInTheDocument();
   }
+  expect(hoja.queryByText('Disponible')).not.toBeInTheDocument();
   for (const { nombre } of copa.sabores) expect(hoja.getByText(nombre)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Cerrar producto', hidden: true })).toBeInTheDocument();
 });
@@ -85,4 +85,20 @@ test('Sabores requeridos', async () => {
   await usuario.click(screen.getByRole('checkbox', { name: 'Lúcuma', hidden: true }));
   expect(boton).toBeEnabled();
   expect(screen.getByRole('checkbox', { name: 'Vainilla', hidden: true })).toBeDisabled();
+});
+
+test('Un solo tamaño sin selector', () => {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: jest.fn(),
+  });
+  const tajada = producto({
+    nombre: 'Red velvet',
+    tamanos: [{ ...tamano(1200), nombre: 'Tajada' }],
+  });
+  const { container } = render(<HojaDeProducto producto={tajada} alCerrar={jest.fn()} />);
+  const hoja = within(container.querySelector('dialog') as HTMLDialogElement);
+  expect(hoja.queryByRole('heading', { name: 'Tamaños' })).not.toBeInTheDocument();
+  expect(hoja.queryByText('Tajada')).not.toBeInTheDocument();
+  expect(hoja.queryByText('Disponible')).not.toBeInTheDocument();
 });

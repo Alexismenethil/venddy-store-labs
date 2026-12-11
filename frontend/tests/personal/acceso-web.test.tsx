@@ -124,6 +124,7 @@ test('Panel según el rol', async () => {
     'Stock',
     'Clientes',
     'Reportes',
+    'Diseño',
     'Mesas',
     'Personal',
     'Estaciones',

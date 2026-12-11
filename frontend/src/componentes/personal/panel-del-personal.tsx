@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CajaDelNegocio } from '@/componentes/caja/caja-del-negocio';
+import { DisenoDelNegocio } from '@/componentes/catalogo/apariencia-de-la-carta';
 import { CatalogoDelNegocio } from '@/componentes/catalogo/catalogo-del-negocio';
 import { ClientesDelNegocio } from '@/componentes/clientes/clientes-del-negocio';
 import { CocinaDelNegocio } from '@/componentes/cocina/cocina-del-negocio';
@@ -144,6 +145,7 @@ function PanelDelAdministrador({ nombre, persona }: { nombre: string; persona: P
                 <InicioDelNegocio nombre={nombre} persona={persona.nombre} ir={ir} />
               )}
               {seccion === 'carta' && <CatalogoDelNegocio />}
+              {seccion === 'diseno' && <DisenoDelNegocio />}
               {seccion === 'stock' && <InventarioDelNegocio />}
               {seccion === 'clientes' && <ClientesDelNegocio />}
               {seccion === 'reportes' && <ReportesDelNegocio nombre={nombre} />}

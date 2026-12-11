@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { DisenoDelNegocio } from '@/componentes/catalogo/apariencia-de-la-carta';
 import { CatalogoDelNegocio } from '@/componentes/catalogo/catalogo-del-negocio';
 import { consultarPaletas, previsualizarTema } from '@/lib/api';
 import {
@@ -142,8 +143,7 @@ test('Stock activado desde el editor', async () => {
 
 test('Apariencia guardada desde la web', async () => {
   jest.mocked(guardarTema).mockResolvedValue({ ...datos.apariencia, tema: paleta('oceano').tema });
-  render(<CatalogoDelNegocio />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Apariencia' }));
+  render(<DisenoDelNegocio />);
   fireEvent.click(await screen.findByLabelText(/Océano/));
   fireEvent.click(screen.getByRole('button', { name: 'Guardar apariencia' }));
   await waitFor(() =>

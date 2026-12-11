@@ -46,9 +46,9 @@ El editor SHALL abrir la cámara o la galería, mostrar el encuadre de la carta 
 - **THEN** la web sube una imagen de 1200 × 1500 px y muestra la foto nueva en el editor
 
 ### Requirement: Sabores, toppings y apariencia en la web
-La vista Carta SHALL administrar los sabores y toppings del negocio y la apariencia de la carta con el personalizador y su vista previa en vivo, y MUST guardar el tema solo al confirmar.
+La vista Carta SHALL administrar los sabores y toppings del negocio, y la vista Diseño, en el grupo Negocio del panel, la apariencia de la carta con el personalizador y su vista previa en vivo. El tema MUST guardarse solo al confirmar.
 
 #### Scenario: Apariencia guardada desde la web
-- **GIVEN** Ana en Apariencia con la paleta `carbon`
+- **GIVEN** Ana en Diseño con la paleta `carbon`
 - **WHEN** elige `bosque`, revisa la vista previa y guarda
 - **THEN** la web envía las preferencias y muestra el tema guardado
