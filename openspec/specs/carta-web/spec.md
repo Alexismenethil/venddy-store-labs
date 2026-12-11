@@ -123,3 +123,11 @@ La carta SHALL ofrecer un botón flotante «Buscar en la carta» que abre una ho
 - **GIVEN** la carta de `dulce-portal` en pantalla
 - **WHEN** el comensal toca «Buscar en la carta» y escribe «pizza»
 - **THEN** la hoja dice que no encontró «pizza» y ofrece ver la carta completa
+
+### Requirement: Portada con el plato elegido
+La portada de la carta SHALL mostrar el plato que eligió el negocio si sigue con foto. Si no eligió ninguno o el elegido ya no tiene foto, muestra el primer plato con foto.
+
+#### Scenario: Portada con el plato elegido
+- **GIVEN** una carta cuyo plato de portada es el Capuchino de Cafés
+- **WHEN** se abre la carta
+- **THEN** la portada muestra el Capuchino con su sección, no el primer plato con foto

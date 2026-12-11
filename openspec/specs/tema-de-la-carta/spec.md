@@ -132,3 +132,10 @@ La carta de un negocio SHALL incluir el tema resuelto desde las preferencias que
 - **GIVEN** Café Alameda sin foto de fondo
 - **WHEN** Ana guarda el estilo de fondo `foto`
 - **THEN** la API responde 422 con `foto-de-fondo-requerida` y el tema no cambia
+
+### Requirement: Plato de portada
+El administrador SHALL elegir el plato de portada de la carta con `PUT /catalogo/tema/portada`, o quitarlo enviando `null`. El plato MUST tener foto; si no la tiene, la API responde 422 `portada-sin-foto`. La carta pública SHALL incluir `platoDePortada`.
+
+#### Scenario: Plato de portada elegido
+- **WHEN** la administradora elige un plato con foto
+- **THEN** la carta pública lo indica como portada; un plato sin foto responde `portada-sin-foto` y `null` lo quita

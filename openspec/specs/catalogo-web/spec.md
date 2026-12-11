@@ -52,3 +52,10 @@ La vista Carta SHALL administrar los sabores y toppings del negocio, y la vista 
 - **GIVEN** Ana en Diseño con la paleta `carbon`
 - **WHEN** elige `bosque`, revisa la vista previa y guarda
 - **THEN** la web envía las preferencias y muestra el tema guardado
+
+### Requirement: Foto de portada en Diseño
+Diseño SHALL mostrar «Foto de portada» con «Automática» y los platos visibles con foto. Elegir uno lo guarda al instante y lo marca. Sin platos con foto, explica que primero hay que subir una en Carta.
+
+#### Scenario: Portada elegida desde Diseño
+- **WHEN** el administrador elige «Pie de limón» en «Foto de portada»
+- **THEN** la web guarda ese plato, lo marca y avisa «Portada guardada.»

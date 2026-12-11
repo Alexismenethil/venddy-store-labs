@@ -12,4 +12,4 @@
 ## 3. Cierre
 
 - [x] 3.1 Ejecutar `openspec validate --all --strict`. Verificar que aprueba.
-- [ ] 3.2 Aplicar la migración en Supabase, desplegar la API en Render y la web en Vercel. Verificar la portada, `/crear` y la lectura en producción.
+- [x] 3.2 Aplicar la migración en Supabase, desplegar la API en Render y la web en Vercel. Verificar la portada, `/crear` y la lectura en producción.
