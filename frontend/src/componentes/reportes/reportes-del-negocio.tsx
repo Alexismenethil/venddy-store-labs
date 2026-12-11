@@ -97,7 +97,13 @@ export function ReportesDelNegocio({ nombre }: { nombre: string }) {
           {conVentas ? (
             <Contenido reporte={reporte} eleccion={vista.eleccion} />
           ) : (
-            <SinVentas reporte={reporte} eleccion={vista.eleccion} />
+            <>
+              <SinVentas reporte={reporte} eleccion={vista.eleccion} />
+              <LecturaConIa
+                key={`lectura:${reporte.desde}:${reporte.hasta}`}
+                periodo={{ desde: reporte.desde, hasta: reporte.hasta }}
+              />
+            </>
           )}
         </div>
       ) : (

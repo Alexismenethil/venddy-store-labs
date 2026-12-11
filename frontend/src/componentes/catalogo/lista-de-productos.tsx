@@ -17,6 +17,17 @@ export interface AccionesDeLista {
   moverSeccion: (id: string, pasos: number) => void;
 }
 
+const CLAVE_PLEGADAS = 'venddy:secciones-plegadas';
+
+function leerPlegadas(): string[] {
+  try {
+    const guardadas = JSON.parse(localStorage.getItem(CLAVE_PLEGADAS) ?? '[]');
+    return Array.isArray(guardadas) ? guardadas : [];
+  } catch {
+    return [];
+  }
+}
+
 export function ListaDeProductos({
   secciones,
   acciones,
@@ -29,31 +40,79 @@ export function ListaDeProductos({
   seleccion?: string;
 }) {
   const [filtro, setFiltro] = useState('');
+  const [plegadas, setPlegadas] = useState(leerPlegadas);
   const busqueda = filtro.trim().toLocaleLowerCase('es');
+  const todasPlegadas = secciones.length > 0 && secciones.every(({ id }) => plegadas.includes(id));
+
+  function plegar(ids: string[]) {
+    setPlegadas(ids);
+    localStorage.setItem(CLAVE_PLEGADAS, JSON.stringify(ids));
+  }
 
   return (
-    <div className="min-w-0">
-      <label className="block">
-        <span className="sr-only">Buscar producto</span>
-        <input
-          type="search"
-          value={filtro}
-          onChange={(e) => setFiltro(e.target.value)}
-          placeholder="Buscar producto"
-          className={campo}
-        />
-      </label>
+    <div className="@container min-w-0">
+      <div className="flex gap-2">
+        <label className="block min-w-0 flex-1">
+          <span className="sr-only">Buscar producto</span>
+          <input
+            type="search"
+            value={filtro}
+            onChange={(e) => setFiltro(e.target.value)}
+            placeholder="Buscar producto"
+            className={campo}
+          />
+        </label>
+        <button
+          type="button"
+          className={`${botonSimple} shrink-0`}
+          onClick={() => plegar(todasPlegadas ? [] : secciones.map(({ id }) => id))}
+        >
+          {todasPlegadas ? 'Desplegar todo' : 'Plegar todo'}
+        </button>
+      </div>
       <div className="mt-5 grid gap-6">
         {secciones.map((seccion, i) => {
           const productos = seccion.productos.filter(({ nombre }) =>
             nombre.toLocaleLowerCase('es').includes(busqueda),
           );
           if (busqueda && !productos.length) return null;
+          const abierta = Boolean(busqueda) || !plegadas.includes(seccion.id);
+          const total = seccion.productos.length;
           return (
             <section key={seccion.id} className="min-w-0">
               <header className="mb-2 flex flex-wrap items-center justify-between gap-1">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <h3 className="font-display text-2xl">{seccion.nombre}</h3>
+                  <h3 className="font-display text-2xl">
+                    <button
+                      type="button"
+                      aria-expanded={abierta}
+                      onClick={() =>
+                        plegar(
+                          abierta
+                            ? [...plegadas, seccion.id]
+                            : plegadas.filter((id) => id !== seccion.id),
+                        )
+                      }
+                      className="flex items-center gap-2 text-left"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`size-5 shrink-0 text-tinta-suave transition-transform ${abierta ? 'rotate-90' : ''}`}
+                      >
+                        <path d="m9 6 6 6-6 6" />
+                      </svg>
+                      {seccion.nombre}
+                      <span className="font-sans text-nota font-medium text-tinta-suave">
+                        {total} {total === 1 ? 'producto' : 'productos'}
+                      </span>
+                    </button>
+                  </h3>
                   {!seccion.visible && (
                     <span className="rounded-full bg-superficie px-2 py-1 text-nota text-tinta-suave">
                       Oculta
@@ -97,8 +156,8 @@ export function ListaDeProductos({
                   </button>
                 </div>
               </header>
-              {productos.length ? (
-                <ul className="grid gap-2">
+              {!abierta ? null : productos.length ? (
+                <ul className="grid gap-2 @4xl:grid-cols-2">
                   {productos.map((producto) => (
                     <FilaDeProducto
                       key={producto.id}
