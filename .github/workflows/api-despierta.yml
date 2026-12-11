@@ -1,0 +1,17 @@
+name: API despierta · Venddy Store
+
+on:
+  schedule:
+    - cron: '5-55/10 0-3,12-23 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  en-vivo:
+    name: Consultar la API en vivo (7:00 a 23:00 en Lima)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar /salud/en-vivo
+        run: curl --fail --silent --show-error --max-time 100 --retry 1 --retry-all-errors --retry-delay 10 https://venddy-store-labs-api.onrender.com/salud/en-vivo

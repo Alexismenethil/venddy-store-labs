@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CartaPublica } from '@/componentes/carta/carta-publica';
-import { CartaNoDisponible } from './carta-no-disponible';
+import { CartaDespertando } from './carta-despertando';
 import { leerCarta } from './leer-carta';
 
 type Props = { params: Promise<{ subdominio: string }> };
@@ -21,7 +21,7 @@ async function ContenidoDeCarta({ params }: Props) {
   const { subdominio } = await params;
   const lectura = await leerCarta(subdominio);
   if (lectura.estado === 'no-encontrada') notFound();
-  if (lectura.estado === 'no-disponible') return <CartaNoDisponible />;
+  if (lectura.estado === 'no-disponible') return <CartaDespertando />;
   return <CartaPublica carta={lectura.carta} />;
 }
 
