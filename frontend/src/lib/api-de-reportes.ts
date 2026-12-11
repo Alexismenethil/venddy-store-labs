@@ -4,6 +4,7 @@ import type { components } from './tipos-api';
 export type ReporteDeVentas = components['schemas']['ReporteDeVentas'];
 export type EstadoDelAsistente = components['schemas']['EstadoDelAsistente'];
 export type LecturaConCupo = components['schemas']['LecturaConCupo'];
+export type RespuestaConCupo = components['schemas']['RespuestaConCupo'];
 export interface PeriodoDelReporte {
   desde: string;
   hasta: string;
@@ -47,6 +48,18 @@ export function leerVentas(subdominio: string, token: string, periodo: PeriodoDe
   return solicitar<LecturaConCupo>(
     `${rutaDeNegocio(subdominio)}/reportes/lectura`,
     opcionesDePersonal('POST', token, periodo),
-    40_000,
+    75_000,
+  );
+}
+
+export function preguntarAlAsistente(
+  subdominio: string,
+  token: string,
+  consulta: PeriodoDelReporte & { pregunta: string },
+) {
+  return solicitar<RespuestaConCupo>(
+    `${rutaDeNegocio(subdominio)}/reportes/preguntas`,
+    opcionesDePersonal('POST', token, consulta),
+    75_000,
   );
 }

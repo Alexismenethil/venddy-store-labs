@@ -1095,6 +1095,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/negocios/{subdominio}/reportes/preguntas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Responder con IA una pregunta sobre las ventas de un rango de fechas */
+        post: operations["preguntarAlAsistente"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/negocios/{subdominio}/clientes/acceso": {
         parameters: {
             query?: never;
@@ -1466,6 +1485,17 @@ export interface components {
         };
         LecturaConCupo: {
             lectura: components["schemas"]["LecturaDeVentas"];
+            cupo: components["schemas"]["CupoDeIa"];
+        };
+        PreguntaAlAsistente: {
+            pregunta: string;
+            /** Format: date */
+            desde: string;
+            /** Format: date */
+            hasta: string;
+        };
+        RespuestaConCupo: {
+            respuesta: string;
             cupo: components["schemas"]["CupoDeIa"];
         };
         CambioDePortada: {
@@ -5176,6 +5206,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LecturaConCupo"];
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["SesionNoValida"];
+            403: components["responses"]["PermisoDenegado"];
+            422: components["responses"]["RangoNoValido"];
+            429: components["responses"]["CupoDeIaAgotado"];
+            500: components["responses"]["ErrorInterno"];
+            503: components["responses"]["AsistenteNoDisponible"];
+        };
+    };
+    preguntarAlAsistente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subdominio: components["parameters"]["NegocioDePedido"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreguntaAlAsistente"];
+            };
+        };
+        responses: {
+            /** @description Respuesta del asistente y cupo restante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaConCupo"];
                 };
             };
             400: components["responses"]["SolicitudInvalida"];

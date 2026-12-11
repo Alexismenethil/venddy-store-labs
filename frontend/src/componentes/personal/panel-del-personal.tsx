@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AsistenteDelPanel } from '@/componentes/asistente/asistente-del-panel';
 import { CajaDelNegocio } from '@/componentes/caja/caja-del-negocio';
 import { DisenoDelNegocio } from '@/componentes/catalogo/apariencia-de-la-carta';
 import { CatalogoDelNegocio } from '@/componentes/catalogo/catalogo-del-negocio';
@@ -106,6 +107,7 @@ function PanelDelAdministrador({ nombre, persona }: { nombre: string; persona: P
 
   return (
     <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <AsistenteDelPanel persona={persona.nombre} />
       <MenuLateral
         nombre={nombre}
         persona={persona}

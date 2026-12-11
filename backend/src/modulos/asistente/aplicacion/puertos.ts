@@ -1,6 +1,7 @@
 export interface SolicitudAlModelo {
   instrucciones: string;
   esquema: Record<string, unknown>;
+  razonamiento?: 'bajo' | 'medio';
 }
 
 export interface ModeloDeLenguaje {

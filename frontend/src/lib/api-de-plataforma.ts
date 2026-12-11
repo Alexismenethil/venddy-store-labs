@@ -14,7 +14,7 @@ export type PropuestaConCupo = Esquemas['PropuestaConCupo'];
 export type PropuestaDeNegocio = Esquemas['PropuestaDeNegocio'];
 export type CartaPropuesta = Esquemas['CartaPropuesta'];
 
-export const PLAZO_DE_LA_IA_MS = 40_000;
+export const PLAZO_DE_LA_IA_MS = 75_000;
 
 const BASE = '/api/v1/plataforma';
 

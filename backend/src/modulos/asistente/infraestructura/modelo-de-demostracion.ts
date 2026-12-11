@@ -51,11 +51,15 @@ const LECTURA = {
   sugerencia: 'Destaca tu producto estrella en la portada de la carta esta semana.',
 };
 
+const RESPUESTA =
+  'Tu producto estrella sostiene buena parte de tus ventas. Destácalo en la portada de la carta esta semana.';
+
 export class ModeloDeDemostracion implements ModeloDeLenguaje {
   readonly proveedor = 'demostracion';
 
   async generar({ esquema }: SolicitudAlModelo) {
     const propiedades = (esquema.properties ?? {}) as Record<string, unknown>;
+    if ('respuesta' in propiedades) return { respuesta: RESPUESTA };
     return structuredClone('hallazgos' in propiedades ? LECTURA : PROPUESTA);
   }
 }

@@ -98,10 +98,8 @@ test('Crear desde la portada', () => {
   expect(
     dialogo.getByRole('link', { name: 'Crea tu negocio con IA', hidden: true }),
   ).toHaveAttribute('href', '/crear');
-  expect(screen.getByRole('heading', { level: 2, name: 'Tus ventas, explicadas.' })).toBeVisible();
-  expect(container.querySelector('[aria-hidden="true"] #titulo-lectura')).toHaveTextContent(
-    'Lectura con IA',
-  );
+  expect(screen.getByRole('heading', { level: 2, name: 'Pregúntale a tu negocio.' })).toBeVisible();
+  expect(container.querySelector('.portada-muestra')).toHaveTextContent('Preguntas frecuentes');
 });
 
 test('Ícono de Venddy en el navegador', () => {

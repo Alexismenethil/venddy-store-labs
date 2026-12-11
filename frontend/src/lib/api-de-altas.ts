@@ -5,7 +5,7 @@ type Esquemas = components['schemas'];
 export type EstadoDeAltaPropia = Esquemas['EstadoDeAltaPropia'];
 
 const ALTAS = '/api/v1/altas';
-const PLAZO_DE_LA_IA_MS = 40_000;
+const PLAZO_DE_LA_IA_MS = 75_000;
 const PLAZO_DEL_ALTA_MS = 15_000;
 
 export function consultarAltaPropia(credencial: string): Promise<EstadoDeAltaPropia> {

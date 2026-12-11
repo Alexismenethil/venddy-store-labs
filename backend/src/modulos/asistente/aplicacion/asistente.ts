@@ -7,6 +7,11 @@ import {
   type ResumenDeVentas,
 } from '../dominio/lectura';
 import {
+  ESQUEMA_DE_RESPUESTA,
+  instruccionesDePregunta,
+  normalizarRespuesta,
+} from '../dominio/pregunta';
+import {
   esquemaDePropuesta,
   instruccionesDePropuesta,
   normalizarPropuesta,
@@ -53,6 +58,20 @@ export class Asistente {
     };
     return this.consultar({ tipo: 'negocio', negocioId }, 'lectura-de-ventas', solicitud, (bruta) =>
       normalizarLectura(bruta),
+    );
+  }
+
+  async responderPregunta(negocioId: string, pregunta: string, reporte: ResumenDeVentas) {
+    const solicitud = {
+      instrucciones: instruccionesDePregunta(pregunta, reporte),
+      esquema: ESQUEMA_DE_RESPUESTA,
+      razonamiento: 'bajo' as const,
+    };
+    return this.consultar(
+      { tipo: 'negocio', negocioId },
+      'pregunta-al-asistente',
+      solicitud,
+      normalizarRespuesta,
     );
   }
 

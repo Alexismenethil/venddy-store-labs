@@ -45,7 +45,7 @@ const cambio = (valor: number | null) =>
   valor === null ? 'sin periodo anterior' : `${valor >= 0 ? '+' : ''}${Math.round(valor * 100)} %`;
 const unir = (partes: string[]) => (partes.length > 0 ? partes.join('; ') : 'ninguno');
 
-export function instruccionesDeLectura(reporte: ResumenDeVentas) {
+export function datosDeVentas(reporte: ResumenDeVentas) {
   const { resumen, referencia } = reporte;
   const horas = [...reporte.porHora]
     .filter(({ ventasCentimos }) => ventasCentimos > 0)
@@ -57,12 +57,6 @@ export function instruccionesDeLectura(reporte: ResumenDeVentas) {
     .slice(-31)
     .map(({ fecha, ventasCentimos }) => `${fecha} ${soles(ventasCentimos)}`);
   return [
-    'Eres el asistente de Venddy Store y explicas las ventas de un negocio de comida a su dueño.',
-    'Escribe en español del Perú, con tono cercano y concreto, sin tecnicismos.',
-    'Usa solo las cifras de abajo; no inventes datos. Escribe los montos como S/ 12.50.',
-    'Devuelve un titular de una línea, de uno a tres hallazgos y una sugerencia práctica.',
-    'Si no hubo ventas, dilo con amabilidad y sugiere compartir el QR de la carta.',
-    '',
     `Periodo: del ${reporte.desde} al ${reporte.hasta}.`,
     `Ventas: ${soles(resumen.ventasCentimos)} en ${resumen.comprobantes} comprobantes, ticket promedio ${soles(resumen.ticketPromedioCentimos)} y ${resumen.unidades} unidades.`,
     `Periodo anterior: ${soles(referencia.ventasCentimos)}; ventas ${cambio(referencia.variaciones.ventas)}, comprobantes ${cambio(referencia.variaciones.comprobantes)}, ticket ${cambio(referencia.variaciones.ticketPromedio)}.`,
@@ -71,6 +65,18 @@ export function instruccionesDeLectura(reporte: ResumenDeVentas) {
     `Ventas por día: ${unir(dias)}.`,
     `Medios de pago: ${unir(reporte.mediosDePago.filter(({ cobros }) => cobros > 0).map(({ medio, montoCentimos }) => `${medio} ${soles(montoCentimos)}`))}.`,
     `Anulados: ${reporte.anulados.pedidos} pedidos por ${soles(reporte.anulados.totalCentimos)}.`,
+  ];
+}
+
+export function instruccionesDeLectura(reporte: ResumenDeVentas) {
+  return [
+    'Eres el asistente de Venddy Store y explicas las ventas de un negocio de comida a su dueño.',
+    'Escribe en español del Perú, con tono cercano y concreto, sin tecnicismos.',
+    'Usa solo las cifras de abajo; no inventes datos. Escribe los montos como S/ 12.50.',
+    'Devuelve un titular de una línea, de uno a tres hallazgos y una sugerencia práctica.',
+    'Si no hubo ventas, dilo con amabilidad y sugiere compartir el QR de la carta.',
+    '',
+    ...datosDeVentas(reporte),
   ].join('\n');
 }
 

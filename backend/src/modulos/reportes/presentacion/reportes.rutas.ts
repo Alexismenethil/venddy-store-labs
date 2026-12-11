@@ -41,5 +41,10 @@ export function rutasDeReportes(
     const id = negocio(res);
     res.json(await lector.leer(id, await reporte.ejecutar(id, periodo(req.body))));
   });
+  rutas.post(`${BASE}/preguntas`, ...reglas, async (req, res) => {
+    const id = negocio(res);
+    const { pregunta, ...rango } = req.body;
+    res.json(await lector.responder(id, pregunta, await reporte.ejecutar(id, periodo(rango))));
+  });
   return rutas;
 }

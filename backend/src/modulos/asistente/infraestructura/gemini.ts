@@ -13,10 +13,10 @@ export class ModeloGemini implements ModeloDeLenguaje {
     private readonly clave: string,
     private readonly modelo: string,
     private readonly pedir: typeof fetch = fetch,
-    private readonly plazoMs = 30_000,
+    private readonly plazoMs = 60_000,
   ) {}
 
-  async generar({ instrucciones, esquema }: SolicitudAlModelo) {
+  async generar({ instrucciones, esquema, razonamiento = 'medio' }: SolicitudAlModelo) {
     const respuesta = await this.pedir(
       `${URL_BASE}/${encodeURIComponent(this.modelo)}:generateContent`,
       {
@@ -26,6 +26,7 @@ export class ModeloGemini implements ModeloDeLenguaje {
           contents: [{ role: 'user', parts: [{ text: instrucciones }] }],
           generationConfig: {
             responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: esquema } },
+            thinkingConfig: { thinkingLevel: razonamiento === 'bajo' ? 'low' : 'medium' },
           },
         }),
         signal: AbortSignal.timeout(this.plazoMs),

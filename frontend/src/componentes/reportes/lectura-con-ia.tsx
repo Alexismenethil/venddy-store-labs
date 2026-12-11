@@ -63,13 +63,7 @@ export function TarjetaDeLectura({
   );
 }
 
-export function LecturaConIa({
-  periodo,
-  etiqueta = 'Leer este período',
-}: {
-  periodo: PeriodoDelReporte;
-  etiqueta?: string;
-}) {
+export function LecturaConIa({ periodo }: { periodo: PeriodoDelReporte }) {
   const { subdominio, ejecutar } = useSesionDelPersonal();
   const [cupo, setCupo] = useState<CupoDeIa | null>(null);
   const [lectura, setLectura] = useState<Lectura>();
@@ -121,7 +115,7 @@ export function LecturaConIa({
             void leer();
           }}
         >
-          {leyendo ? 'Leyendo tus ventas…' : lectura ? 'Leer de nuevo' : etiqueta}
+          {leyendo ? 'Leyendo tus ventas…' : lectura ? 'Leer de nuevo' : 'Leer este período'}
         </button>
       }
     >

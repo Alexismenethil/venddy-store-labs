@@ -2764,6 +2764,43 @@ paths:
           $ref: "#/components/responses/ErrorInterno"
         "503":
           $ref: "#/components/responses/AsistenteNoDisponible"
+  /api/v1/negocios/{subdominio}/reportes/preguntas:
+    parameters:
+      - $ref: "#/components/parameters/NegocioDePedido"
+    post:
+      tags:
+        - Reportes
+      operationId: preguntarAlAsistente
+      summary: Responder con IA una pregunta sobre las ventas de un rango de fechas
+      security:
+        - sesionDePersonal: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreguntaAlAsistente"
+      responses:
+        "200":
+          description: Respuesta del asistente y cupo restante.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaConCupo"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "401":
+          $ref: "#/components/responses/SesionNoValida"
+        "403":
+          $ref: "#/components/responses/PermisoDenegado"
+        "422":
+          $ref: "#/components/responses/RangoNoValido"
+        "429":
+          $ref: "#/components/responses/CupoDeIaAgotado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+        "503":
+          $ref: "#/components/responses/AsistenteNoDisponible"
   /api/v1/negocios/{subdominio}/clientes/acceso:
     parameters:
       - $ref: "#/components/parameters/NegocioDePedido"
@@ -3563,6 +3600,24 @@ components:
       properties:
         lectura:
           $ref: "#/components/schemas/LecturaDeVentas"
+        cupo:
+          $ref: "#/components/schemas/CupoDeIa"
+
+    PreguntaAlAsistente:
+      type: object
+      additionalProperties: false
+      required: [pregunta, desde, hasta]
+      properties:
+        pregunta: { type: string, minLength: 2, maxLength: 300, pattern: '\S' }
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+
+    RespuestaConCupo:
+      type: object
+      additionalProperties: false
+      required: [respuesta, cupo]
+      properties:
+        respuesta: { type: string, maxLength: 900 }
         cupo:
           $ref: "#/components/schemas/CupoDeIa"
 

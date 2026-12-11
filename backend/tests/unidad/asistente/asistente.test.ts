@@ -199,3 +199,18 @@ test('Asistente sin clave del proveedor', async () => {
   ).rejects.toMatchObject({ codigo: 'descripcion-no-valida' });
   expect((await asistente.estado({ tipo: 'alta', correo: 'a@b.pe' })).disponible).toBe(false);
 });
+
+test('Pregunta al asistente del negocio', async () => {
+  const { asistente, modelo } = crear(async () => ({
+    respuesta: '  El Capuchino lidera: 40 unidades por S/ 360.00.  ',
+  }));
+
+  const { resultado, cupo } = await asistente.responderPregunta('n1', '¿Qué vendí más?', REPORTE);
+
+  const { instrucciones } = modelo.generar.mock.calls[0]?.[0] ?? { instrucciones: '' };
+  expect(instrucciones).toContain('Pregunta: ¿Qué vendí más?');
+  expect(modelo.generar.mock.calls[0]?.[0]).toMatchObject({ razonamiento: 'bajo' });
+  expect(instrucciones).toContain('Capuchino, 40 u. por S/ 360.00');
+  expect(resultado).toBe('El Capuchino lidera: 40 unidades por S/ 360.00.');
+  expect(cupo).toEqual({ usadas: 1, limite: 20, quedan: 19 });
+});

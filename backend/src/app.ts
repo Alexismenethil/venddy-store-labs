@@ -205,6 +205,14 @@ export function crearApp(dependencias: DependenciasDeApp): Express {
           const { resultado, cupo } = await asistente.leerVentas(negocioId, reporte);
           return { lectura: resultado, cupo };
         },
+        responder: async (negocioId, pregunta, reporte) => {
+          const { resultado, cupo } = await asistente.responderPregunta(
+            negocioId,
+            pregunta,
+            reporte,
+          );
+          return { respuesta: resultado, cupo };
+        },
       },
     ),
   );

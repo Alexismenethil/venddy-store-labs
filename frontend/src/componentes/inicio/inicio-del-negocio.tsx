@@ -7,7 +7,6 @@ import { fechaDeHoy, inicialDelDia, moverDias, nombreDelDia } from '@/componente
 import { comprobantes } from '@/componentes/reportes/formato';
 import { GraficoDeArea } from '@/componentes/reportes/grafico-de-area';
 import { GraficoDeVentas, serieDeHoras } from '@/componentes/reportes/grafico-de-ventas';
-import { LecturaConIa } from '@/componentes/reportes/lectura-con-ia';
 import { MediosDePago } from '@/componentes/reportes/medios-de-pago';
 import { Variacion } from '@/componentes/reportes/piezas';
 import { ProductosVendidos } from '@/componentes/reportes/productos-vendidos';
@@ -192,14 +191,6 @@ export function InicioDelNegocio({
           )}
         />
       </div>
-
-      {tendencia.datos && (
-        <LecturaConIa
-          key={`lectura:${tendencia.datos.desde}:${tendencia.datos.hasta}`}
-          periodo={{ desde: tendencia.datos.desde, hasta: tendencia.datos.hasta }}
-          etiqueta="Leer mis últimos 14 días"
-        />
-      )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Bloque

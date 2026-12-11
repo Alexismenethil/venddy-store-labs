@@ -23,6 +23,7 @@ test('Gemini con salida estructurada', async () => {
     contents: [{ role: 'user', parts: [{ text: 'Resume' }] }],
     generationConfig: {
       responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: esquema } },
+      thinkingConfig: { thinkingLevel: 'medium' },
     },
   });
 });
