@@ -75,7 +75,7 @@ export function HojaDeProducto({
         <div
           data-plato-portada=""
           className={unirClases(
-            'relative isolate overflow-hidden bg-marca text-luz',
+            'relative isolate w-full overflow-hidden bg-marca text-luz',
             hayQueElegir
               ? 'aspect-7/6 max-h-[46dvh] sm:aspect-16/11 sm:max-h-none'
               : 'aspect-4/5 max-h-[58dvh] sm:aspect-4/3 sm:max-h-none',
