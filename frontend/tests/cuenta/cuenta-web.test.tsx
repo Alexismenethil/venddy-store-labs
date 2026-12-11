@@ -1,4 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { origenDeLaCarta } from '@/app/cuenta/google/ventana-de-google';
+import { urlDeLaVentanaDeGoogle } from '@/componentes/cuenta/acceso-con-google';
+import { BotonDeGoogle } from '@/componentes/cuenta/boton-de-google';
 import { BotonDeLaCuenta } from '@/componentes/cuenta/boton-de-la-cuenta';
 import { CuentaDelCliente, useCuenta } from '@/componentes/cuenta/cuenta-del-cliente';
 import { HojaDeLaCuenta } from '@/componentes/cuenta/hoja-de-la-cuenta';
@@ -106,19 +109,9 @@ test('Ingreso con una cuenta de prueba', async () => {
   expect(screen.getByRole('button', { name: 'Tu cuenta: Valeria Ríos' })).toBeVisible();
 });
 
-test('Botón de Google en la carta', async () => {
-  const renderButton = jest.fn();
-  let recibir: (respuesta: { credential: string }) => void = () => undefined;
-  window.google = {
-    accounts: {
-      id: {
-        initialize: (opciones) => {
-          recibir = opciones.callback;
-        },
-        renderButton,
-      },
-    },
-  };
+test('Google se abre en el dominio raíz y vuelve a la carta', async () => {
+  const abrir = jest.spyOn(window, 'open').mockReturnValue(window);
+  jest.spyOn(window, 'close').mockImplementation();
   jest
     .mocked(consultarAccesoDeClientes)
     .mockResolvedValue({ proveedor: 'google', clienteId: 'venddy.apps.googleusercontent.com' });
@@ -126,11 +119,50 @@ test('Botón de Google en la carta', async () => {
   montar();
   await waitFor(() => expect(consultarAccesoDeClientes).toHaveBeenCalled());
   fireEvent.click(screen.getByRole('button', { name: 'Tu cuenta' }));
-  await waitFor(() => expect(renderButton).toHaveBeenCalled());
-  expect(renderButton.mock.calls[0]?.[1]).toMatchObject({ text: 'continue_with', locale: 'es' });
-  await act(async () => recibir({ credential: 'credencial-de-google' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Continuar con Google' }));
+  const url = abrir.mock.calls[0]?.[0] as URL;
+  expect(url.pathname).toBe('/cuenta/google');
+  expect(url.searchParams.get('negocio')).toBe(SUBDOMINIO);
+  const estado = url.searchParams.get('estado');
+  const avisar = (cambios: Partial<MessageEventInit>) =>
+    act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: url.origin,
+          source: window,
+          data: { tipo: 'venddy-google', credencial: 'credencial-de-google', estado },
+          ...cambios,
+        }),
+      );
+    });
+  await avisar({ origin: 'https://ajeno.test' });
+  await avisar({ data: { tipo: 'venddy-google', credencial: 'otra', estado: 'otro' } });
+  expect(ingresarCliente).not.toHaveBeenCalled();
+  await avisar({});
   expect(ingresarCliente).toHaveBeenCalledWith(SUBDOMINIO, 'credencial-de-google');
   expect(await screen.findByRole('heading', { name: 'Valeria Ríos' })).toBeVisible();
+});
+
+test('Ventana de Google en el dominio raíz', () => {
+  const url = urlDeLaVentanaDeGoogle(
+    'dulce-portal',
+    { protocol: 'https:', host: 'dulce-portal.venddy.store' },
+    'estado',
+  );
+  expect(url.origin).toBe('https://venddy.store');
+  expect(url.searchParams.get('origen')).toBe('https://dulce-portal.venddy.store');
+  const raiz = { protocol: 'https:', host: 'venddy.store', origin: 'https://venddy.store' };
+  expect(origenDeLaCarta('dulce-portal', 'https://dulce-portal.venddy.store', raiz)).toBe(
+    'https://dulce-portal.venddy.store',
+  );
+  expect(origenDeLaCarta('dulce-portal', 'https://venddy.store', raiz)).toBe(
+    'https://venddy.store',
+  );
+  expect(
+    origenDeLaCarta('dulce-portal', 'https://cafe-alameda.venddy.store', raiz),
+  ).toBeUndefined();
+  expect(origenDeLaCarta('dulce-portal', 'https://ajeno.test', raiz)).toBeUndefined();
+  expect(origenDeLaCarta('www', 'https://www.venddy.store', raiz)).toBeUndefined();
 });
 
 test('Cuenta vencida en la carta', async () => {
@@ -196,12 +228,7 @@ test('avisa si la cuenta no entra y si las cuentas no están disponibles', async
 });
 
 test('Google que no carga se explica', async () => {
-  jest
-    .mocked(consultarAccesoDeClientes)
-    .mockResolvedValue({ proveedor: 'google', clienteId: 'venddy.apps.googleusercontent.com' });
-  montar();
-  await waitFor(() => expect(consultarAccesoDeClientes).toHaveBeenCalled());
-  fireEvent.click(screen.getByRole('button', { name: 'Tu cuenta' }));
+  render(<BotonDeGoogle clienteId="venddy.apps.googleusercontent.com" alRecibir={jest.fn()} />);
   const script = document.head.querySelector<HTMLScriptElement>(
     'script[src="https://accounts.google.com/gsi/client"]',
   );

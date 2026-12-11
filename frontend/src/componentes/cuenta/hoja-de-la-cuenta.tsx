@@ -12,8 +12,8 @@ import {
   IconoSalir,
   IconoUsuario,
 } from '@/componentes/ui/iconos';
+import { AccesoConGoogle } from './acceso-con-google';
 import { Avatar } from './avatar';
-import { BotonDeGoogle } from './boton-de-google';
 import { useCuenta } from './cuenta-del-cliente';
 import { CuentasDePrueba } from './cuentas-de-prueba';
 import { PedidosDeLaCuenta } from './pedidos-de-la-cuenta';
@@ -111,7 +111,7 @@ function Perfil({ titulo, negocio }: { titulo: string; negocio: string }) {
 }
 
 function Bienvenida({ titulo, negocio }: { titulo: string; negocio: string }) {
-  const { acceso, ingresando, aviso, ingresar } = useCuenta();
+  const { subdominio, acceso, ingresando, aviso, ingresar } = useCuenta();
   const { pedidos } = usePedido();
 
   return (
@@ -149,7 +149,11 @@ function Bienvenida({ titulo, negocio }: { titulo: string; negocio: string }) {
       </ul>
       <div className="mt-7 space-y-3">
         {acceso?.proveedor === 'google' && (
-          <BotonDeGoogle clienteId={acceso.clienteId} alRecibir={(c) => void ingresar(c)} />
+          <AccesoConGoogle
+            subdominio={subdominio}
+            deshabilitado={ingresando}
+            alRecibir={(c) => void ingresar(c)}
+          />
         )}
         {acceso?.proveedor === 'local' && (
           <CuentasDePrueba deshabilitado={ingresando} alElegir={(c) => void ingresar(c)} />
