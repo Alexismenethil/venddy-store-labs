@@ -6,7 +6,7 @@
 
 ## 2. Web
 
-- [x] 2.1 Escribir primero «Asistente flotante del panel» y actualizar «Crear desde la portada». Después, agregar el chat flotante y la muestra de la portada.
+- [x] 2.1 Escribir primero «Asistente flotante del panel» y «Pregunta dictada por voz», y actualizar «Crear desde la portada». Después, agregar el chat flotante y la muestra de la portada.
 
 ## 3. Cierre
 

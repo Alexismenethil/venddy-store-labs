@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AsistenteDelPanel } from '@/componentes/asistente/asistente-del-panel';
 import { consultarLectura, leerVentas, preguntarAlAsistente } from '@/lib/api-de-reportes';
@@ -56,4 +56,52 @@ test('Asistente flotante del panel', async () => {
     expect.objectContaining({ pregunta: '¿A qué hora vendo más?' }),
   );
   expect(chat.getByText('Te quedan 18 de 20 consultas a la IA hoy')).toBeVisible();
+});
+
+test('Pregunta dictada por voz', async () => {
+  const usuario = userEvent.setup();
+  const dictados: VozFalsa[] = [];
+  class VozFalsa {
+    lang = '';
+    interimResults = false;
+    onresult: ((evento: { results: { transcript: string }[][] }) => void) | null = null;
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    start = jest.fn();
+    stop = jest.fn();
+    constructor() {
+      dictados.push(this);
+    }
+  }
+  Object.assign(window, { webkitSpeechRecognition: VozFalsa });
+  jest.mocked(consultarLectura).mockResolvedValue({
+    disponible: true,
+    cupo: { usadas: 0, limite: 20, quedan: 20 },
+  });
+  jest.mocked(preguntarAlAsistente).mockResolvedValue({
+    respuesta: 'El capuchino, con 96 unidades.',
+    cupo: { usadas: 1, limite: 20, quedan: 19 },
+  });
+
+  render(<AsistenteDelPanel persona="Ana" />);
+  await usuario.click(await screen.findByRole('button', { name: 'Abrir el asistente' }));
+  await usuario.click(screen.getByRole('button', { name: 'Preguntar por voz' }));
+  const [dictado] = dictados;
+  expect(dictado?.lang).toBe('es-PE');
+  expect(screen.getByRole('button', { name: 'Dejar de escuchar' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  act(() => {
+    dictado?.onresult?.({ results: [[{ transcript: '¿Qué vendí más?' }]] });
+    dictado?.onend?.();
+  });
+
+  expect(await screen.findByText('El capuchino, con 96 unidades.')).toBeVisible();
+  expect(preguntarAlAsistente).toHaveBeenCalledWith(
+    'cafe-alameda',
+    'token-admin',
+    expect.objectContaining({ pregunta: '¿Qué vendí más?' }),
+  );
+  Reflect.deleteProperty(window, 'webkitSpeechRecognition');
 });

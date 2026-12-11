@@ -31,6 +31,26 @@ const FRECUENTES = [
   { texto: '¿Cómo voy frente a la semana pasada?', dias: 7, lectura: false },
 ];
 
+interface ReconocimientoDeVoz {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((evento: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type VozDelNavegador = new () => ReconocimientoDeVoz;
+
+function vozDelNavegador() {
+  const ventana = window as unknown as {
+    SpeechRecognition?: VozDelNavegador;
+    webkitSpeechRecognition?: VozDelNavegador;
+  };
+  return ventana.SpeechRecognition ?? ventana.webkitSpeechRecognition;
+}
+
 export function AsistenteDelPanel({ persona }: { persona: string }) {
   const { subdominio, ejecutar } = useSesionDelPersonal();
   const [cupo, setCupo] = useState<CupoDeIa | null>(null);
@@ -38,6 +58,8 @@ export function AsistenteDelPanel({ persona }: { persona: string }) {
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [escrito, setEscrito] = useState('');
   const [pensando, setPensando] = useState(false);
+  const [escuchando, setEscuchando] = useState(false);
+  const voz = useRef<ReconocimientoDeVoz | null>(null);
   const contador = useRef(0);
   const campo = useRef<HTMLInputElement>(null);
   const final = useRef<HTMLDivElement>(null);
@@ -69,6 +91,7 @@ export function AsistenteDelPanel({ persona }: { persona: string }) {
   if (!cupo) return null;
   const agotado = cupo.quedan === 0;
   const nombre = persona.trim().split(/\s+/)[0] ?? persona;
+  const Voz = vozDelNavegador();
 
   function agregar(mensaje: Omit<Mensaje, 'id'>) {
     contador.current += 1;
@@ -101,6 +124,30 @@ export function AsistenteDelPanel({ persona }: { persona: string }) {
     } finally {
       setPensando(false);
     }
+  }
+
+  function dictar() {
+    if (escuchando) {
+      voz.current?.stop();
+      return;
+    }
+    if (!Voz) return;
+    const reconocimiento = new Voz();
+    let dictado = '';
+    reconocimiento.lang = 'es-PE';
+    reconocimiento.interimResults = true;
+    reconocimiento.onresult = ({ results }) => {
+      dictado = Array.from(results, (resultado) => resultado[0]?.transcript ?? '').join('');
+      setEscrito(dictado);
+    };
+    reconocimiento.onerror = () => setEscuchando(false);
+    reconocimiento.onend = () => {
+      setEscuchando(false);
+      if (dictado.trim()) void preguntar(dictado);
+    };
+    voz.current = reconocimiento;
+    setEscuchando(true);
+    reconocimiento.start();
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -202,9 +249,33 @@ export function AsistenteDelPanel({ persona }: { persona: string }) {
               maxLength={300}
               autoComplete="off"
               disabled={agotado}
-              placeholder="Pregunta por tus ventas…"
+              placeholder={escuchando ? 'Te escucho…' : 'Pregunta por tus ventas…'}
               className="min-w-0 flex-1 rounded-full border border-linea bg-fondo px-4 py-3 text-apoyo outline-none transition-colors placeholder:text-tinta-suave focus:border-marca"
             />
+            {Voz && (
+              <button
+                type="button"
+                aria-label={escuchando ? 'Dejar de escuchar' : 'Preguntar por voz'}
+                aria-pressed={escuchando}
+                disabled={(pensando || agotado) && !escuchando}
+                onClick={dictar}
+                className={`grid size-11 shrink-0 place-items-center rounded-full border transition-colors disabled:opacity-35 ${escuchando ? 'asistente-escuchando border-marca bg-marca/15 text-marca-texto' : 'border-linea text-tinta-suave hover:text-tinta'}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-5"
+                >
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </button>
+            )}
             <button
               type="submit"
               aria-label="Enviar pregunta"
