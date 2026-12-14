@@ -70,7 +70,9 @@ Antes de sustentar, deja Docker, la API local en el puerto 4000 y la web compila
 bash scripts/verificar-sprint-2.sh
 ```
 
-El comando ejecuta OpenSpec, Jest con cobertura, Newman, Playwright, Lighthouse, la carga de hasta 2 000 usuarios con comprobación de integridad y la prueba de reportes. Conserva el resumen y el log de cada etapa en `.local/verificaciones-sprint-2/`. Reserva unos 25 minutos para una corrida completa. El estado final es distinto de cero cuando falla una etapa o queda pendiente. La API de carga usa el puerto 4400 y la base ficticia `venddy_ensayo`.
+El comando ejecuta OpenSpec, Jest con cobertura, Newman, Playwright, Lighthouse, la carga de hasta 2 000 usuarios con comprobación de integridad y la prueba de reportes. Conserva el resumen, con la duración de cada etapa, y el log de cada etapa en `.local/verificaciones-sprint-2/`. Reserva unos 25 minutos para una corrida completa. El estado final es distinto de cero cuando falla una etapa o queda pendiente. La API de carga usa el puerto 4400 y la base ficticia `venddy_ensayo`.
+
+Con `--sin-carga` omite k6 y la corrida baja a unos 5 minutos. Con `--produccion` también comprueba, solo con GET, la salud y el contrato de la API publicada, la portada y una carta. Las direcciones se cambian con `API_PUBLICA`, `URL_PUBLICA` y `CARTA_PUBLICA`.
 
 | Carpeta | Comando | Comprueba |
 |---|---|---|
