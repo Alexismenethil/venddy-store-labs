@@ -4,6 +4,7 @@ import { enContexto, subdominioDePrueba } from '../ayuda/negocios-de-prueba';
 import { entornoDePersonal } from '../ayuda/personal-de-prueba';
 import { entornoDePlataforma, LUCIA, PLATAFORMA } from '../ayuda/plataforma-de-prueba';
 import { esperarProblema } from '../ayuda/problema';
+import { hoy as hoyEnLima } from '../ayuda/reportes-de-prueba';
 
 const ALTAS = '/api/v1/altas';
 const PIN = '482913';
@@ -171,7 +172,7 @@ test('Lectura con IA desde Reportes', async () => {
 
   const estado = await local.autorizar('get', '/reportes/lectura', token);
   expect(estado.body).toEqual({ disponible: true, cupo: { usadas: 0, limite: 20, quedan: 20 } });
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = hoyEnLima();
   const lectura = await local
     .autorizar('post', '/reportes/lectura', token)
     .send({ desde: hoy, hasta: hoy });
