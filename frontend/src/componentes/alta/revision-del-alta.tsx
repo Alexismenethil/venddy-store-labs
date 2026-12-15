@@ -13,6 +13,7 @@ import { crearNegocioPropio } from '@/lib/api-de-altas';
 import type { NegocioCreado, PropuestaDeNegocio } from '@/lib/api-de-plataforma';
 import { sugerirSubdominio } from '@/lib/subdominio';
 import { CartaPropuesta } from './carta-propuesta';
+import { EsperaDelAlta } from './espera-del-alta';
 
 const TIPOS = [
   ['cafeteria', 'Cafetería'],
@@ -81,7 +82,13 @@ export function RevisionDelAlta({
     );
 
   return (
-    <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div
+      className={
+        propuesta
+          ? 'alta-entrada mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-2 lg:gap-14'
+          : 'alta-entrada mx-auto max-w-xl'
+      }
+    >
       <form noValidate onSubmit={(evento) => void crear(evento)} className="grid gap-7">
         <div>
           <h1 className="alta-titulo">
@@ -182,9 +189,18 @@ export function RevisionDelAlta({
           </div>
           {avisoEn('pin')}
           {avisoEn('general')}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
+        </fieldset>
+        {pendiente ? (
+          <div className="alta-panel">
+            <EsperaDelAlta
+              titulo="Creando tu negocio…"
+              detalle="En cuanto esté listo, verás los datos para abrir tu panel."
+            />
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
             <button type="submit" className="portada-boton">
-              {pendiente ? 'Creando tu negocio…' : 'Crear mi negocio'}
+              Crear mi negocio
               <span className="portada-boton-flecha">
                 <IconoIrA className="size-4" />
               </span>
@@ -193,7 +209,7 @@ export function RevisionDelAlta({
               Volver a describir
             </button>
           </div>
-        </fieldset>
+        )}
       </form>
       {propuesta && <CartaPropuesta propuesta={propuesta} />}
     </div>

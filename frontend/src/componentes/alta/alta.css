@@ -20,7 +20,7 @@
 
 .alta-nota {
   font-size: 0.88rem;
-  color: rgb(243 238 229 / 0.55);
+  color: rgb(243 238 229 / 0.66);
 }
 
 .alta-aviso {
@@ -34,29 +34,162 @@
   color: rgb(243 238 229 / 0.72);
 }
 
+.alta-descripcion {
+  display: grid;
+  gap: 0.65rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid rgb(243 238 229 / 0.17);
+  border-radius: 1.25rem;
+  background: rgb(243 238 229 / 0.045);
+  transition: border-color 0.25s ease;
+}
+
+.alta-descripcion:focus-within {
+  border-color: var(--miel);
+}
+
 .alta-idea {
   width: 100%;
-  min-height: 10rem;
-  resize: none;
-  padding: 0.5rem 0 1.25rem;
-  border-bottom: 1px solid rgb(243 238 229 / 0.2);
+  min-height: 7.5rem;
+  resize: vertical;
   background: transparent;
   color: var(--papel);
   font-family: var(--fuente-portada), "Times New Roman", serif;
-  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
   line-height: 1.2;
-  text-align: center;
   outline: none;
-  transition: border-color 0.3s ease;
 }
 
 .alta-idea::placeholder {
-  color: rgb(243 238 229 / 0.3);
+  color: rgb(243 238 229 / 0.48);
   font-style: italic;
 }
 
-.alta-idea:focus {
-  border-color: var(--miel);
+.alta-panel {
+  width: 100%;
+  max-width: 26rem;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  border: 1px solid rgb(243 238 229 / 0.13);
+  border-radius: 1.5rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(236 196 138 / 0.085), transparent 70%),
+    rgb(243 238 229 / 0.025);
+  box-shadow: 0 24px 65px -40px rgb(0 0 0 / 0.85);
+}
+
+.alta-entrada .portada-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  translate: none;
+}
+
+.alta-confirmacion {
+  display: grid;
+  place-items: center;
+  width: 3.8rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(236 196 138 / 0.34);
+  border-radius: 50%;
+  background: rgb(236 196 138 / 0.1);
+  color: var(--miel);
+}
+
+.alta-espera {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.alta-espera-titulo {
+  color: var(--papel);
+  font-family: var(--fuente-portada), "Times New Roman", serif;
+  font-size: clamp(1.45rem, 4vw, 1.8rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.alta-espera-detalle {
+  max-width: 31ch;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.alta-orbita {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 5.125rem;
+  aspect-ratio: 1;
+  margin-bottom: 0.45rem;
+  border: 1px solid rgb(236 196 138 / 0.22);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(236 196 138 / 0.14), transparent 72%);
+}
+
+.alta-orbita::before {
+  position: absolute;
+  inset: 0.42rem;
+  border: 1px dashed rgb(236 196 138 / 0.25);
+  border-radius: inherit;
+  content: "";
+}
+
+.alta-orbita-luz {
+  position: absolute;
+  inset: -1px;
+}
+
+.alta-orbita-luz::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.36rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--miel);
+  box-shadow: 0 0 0.65rem var(--miel);
+  translate: -50% -50%;
+  content: "";
+}
+
+.alta-orbita .portada-sello {
+  z-index: 1;
+  width: 2.35rem;
+  height: 2.35rem;
+  font-size: 1.75rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alta-orbita-luz {
+    animation: alta-giro 3.6s linear infinite;
+  }
+
+  .alta-entrada,
+  .alta-espera {
+    animation: alta-aparecer 0.4s var(--ease-suave) both;
+  }
+}
+
+@keyframes alta-giro {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes alta-aparecer {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .alta-campo {
@@ -118,6 +251,6 @@
   color-scheme: light;
 }
 
-.alta-google [role="status"] {
-  color: rgb(243 238 229 / 0.6);
+.alta-google [data-boton-de-google]:empty {
+  min-height: 0;
 }

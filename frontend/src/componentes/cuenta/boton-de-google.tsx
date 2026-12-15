@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 interface IdentidadDeGoogle {
   initialize(opciones: {
@@ -46,9 +46,11 @@ export function cargarGoogle(): Promise<IdentidadDeGoogle> {
 export function BotonDeGoogle({
   clienteId,
   alRecibir,
+  mientrasCarga,
 }: {
   clienteId: string;
   alRecibir: (credencial: string) => void;
+  mientrasCarga?: ReactNode;
 }) {
   const caja = useRef<HTMLDivElement>(null);
   const receptor = useRef(alRecibir);
@@ -96,15 +98,16 @@ export function BotonDeGoogle({
         data-boton-de-google
         className="flex min-h-11 w-full justify-center overflow-hidden rounded-full"
       />
-      {estado === 'cargando' && (
-        <p
-          role="status"
-          className="flex items-center justify-center gap-2 text-nota text-tinta-suave"
-        >
-          <span aria-hidden="true" className="latido size-1.5 rounded-full bg-acento" />
-          Preparando el acceso con Google…
-        </p>
-      )}
+      {estado === 'cargando' &&
+        (mientrasCarga ?? (
+          <p
+            role="status"
+            className="flex items-center justify-center gap-2 text-nota text-tinta-suave"
+          >
+            <span aria-hidden="true" className="latido size-1.5 rounded-full bg-acento" />
+            Preparando el acceso con Google…
+          </p>
+        ))}
       {estado === 'error' && (
         <p role="alert" className="text-center text-apoyo text-tinta-suave">
           No pudimos cargar Google. Revisa la conexión y vuelve a abrir tu cuenta.

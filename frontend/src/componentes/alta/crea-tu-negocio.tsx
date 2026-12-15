@@ -6,7 +6,7 @@ import { BotonDeGoogle } from '@/componentes/cuenta/boton-de-google';
 import { mensajeDelPersonal } from '@/componentes/personal/sesion-del-personal';
 import { DatosParaElDueno } from '@/componentes/plataforma/alta-de-negocio';
 import { urlDelPanel } from '@/componentes/portada/ingreso-al-negocio';
-import { IconoIrA } from '@/componentes/ui/iconos';
+import { IconoCheck, IconoIrA } from '@/componentes/ui/iconos';
 import { ErrorDeLaApi } from '@/lib/api';
 import {
   consultarAltaPropia,
@@ -21,6 +21,7 @@ import {
   type NegocioCreado,
   type PropuestaDeNegocio,
 } from '@/lib/api-de-plataforma';
+import { EsperaDelAlta } from './espera-del-alta';
 import { RevisionDelAlta } from './revision-del-alta';
 import './alta.css';
 
@@ -81,9 +82,10 @@ function Ingreso({ alEntrar }: { alEntrar: (credencial: string) => void }) {
 
   if (acceso === undefined)
     return (
-      <p role="status" className="alta-nota">
-        Preparando el acceso… Si el servidor se está iniciando, puede tardar cerca de un minuto.
-      </p>
+      <EsperaDelAlta
+        titulo="Preparando el acceso…"
+        detalle="Si el servidor se está iniciando, puede tardar cerca de un minuto."
+      />
     );
   if (!acceso?.proveedor) {
     return (
@@ -106,8 +108,17 @@ function Ingreso({ alEntrar }: { alEntrar: (credencial: string) => void }) {
     );
   }
   return acceso.proveedor === 'google' ? (
-    <div className="alta-google w-full max-w-sm">
-      <BotonDeGoogle clienteId={acceso.clienteId} alRecibir={alEntrar} />
+    <div className="alta-google w-full">
+      <BotonDeGoogle
+        clienteId={acceso.clienteId}
+        alRecibir={alEntrar}
+        mientrasCarga={
+          <EsperaDelAlta
+            titulo="Conectando con Google…"
+            detalle="Enseguida podrás elegir tu cuenta."
+          />
+        }
+      />
     </div>
   ) : (
     <BotonGrande
@@ -142,6 +153,7 @@ function Describir({
 
   async function proponer(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (pendiente) return;
     if (!disponible) return alSeguir();
     const texto = descripcion.trim();
     if (texto.length < 10) {
@@ -163,8 +175,7 @@ function Describir({
   return (
     <form
       onSubmit={(evento) => void proponer(evento)}
-      aria-busy={pendiente}
-      className="mx-auto grid w-full max-w-3xl justify-items-center gap-8 text-center"
+      className="alta-entrada mx-auto grid w-full max-w-2xl justify-items-center gap-8 text-center"
     >
       <div>
         <h1 className="alta-titulo">
@@ -177,8 +188,8 @@ function Describir({
         </p>
       </div>
       {disponible && (
-        <label className="w-full">
-          <span className="sr-only">Describe tu negocio</span>
+        <label className="alta-descripcion w-full text-left">
+          <span className="alta-etiqueta">Describe tu negocio</span>
           <textarea
             className="alta-idea"
             value={descripcion}
@@ -190,6 +201,9 @@ function Describir({
               setAviso('');
             }}
           />
+          <span className="alta-nota justify-self-end tabular-nums" aria-hidden="true">
+            {descripcion.length}/500
+          </span>
         </label>
       )}
       {aviso && (
@@ -197,16 +211,21 @@ function Describir({
           {aviso}
         </p>
       )}
-      <div className="grid justify-items-center gap-4">
-        <BotonGrande type="submit" disabled={pendiente || (disponible && cupo.quedan === 0)}>
-          {!disponible
-            ? 'Continuar'
-            : pendiente
-              ? 'La IA está armando tu carta…'
-              : 'Proponer con IA'}
-        </BotonGrande>
-        {disponible && <p className="alta-nota">{textoDelCupo(cupo)}</p>}
-      </div>
+      {pendiente ? (
+        <div className="alta-panel">
+          <EsperaDelAlta
+            titulo="La IA está armando tu carta…"
+            detalle="Está preparando un nombre, una paleta de colores y una primera carta para que las revises."
+          />
+        </div>
+      ) : (
+        <div className="grid justify-items-center gap-4">
+          <BotonGrande type="submit" disabled={disponible && cupo.quedan === 0}>
+            {disponible ? 'Proponer con IA' : 'Continuar'}
+          </BotonGrande>
+          {disponible && <p className="alta-nota">{textoDelCupo(cupo)}</p>}
+        </div>
+      )}
     </form>
   );
 }
@@ -249,31 +268,34 @@ export function CreaTuNegocio() {
     case 'ingreso':
     case 'consultando':
       return (
-        <section className="mx-auto grid w-full max-w-2xl justify-items-center gap-10 text-center">
+        <section className="alta-entrada mx-auto grid w-full max-w-2xl justify-items-center gap-8 text-center sm:gap-10">
           <div>
             <h1 className="alta-titulo">
               Crea tu negocio <em>con IA</em>
             </h1>
             <p className="alta-texto mx-auto mt-5 max-w-lg">
-              Cuéntanos qué vendes. La IA propone el nombre, los colores y tu primera carta; tú
-              decides.
+              Cuéntanos qué vendes. La IA te propone un nombre, colores y una primera carta que
+              puedes ajustar.
             </p>
           </div>
-          {paso.fase === 'consultando' ? (
-            <p role="status" className="alta-nota">
-              Revisando tu cuenta…
+          <div className="alta-panel grid justify-items-center gap-4">
+            {paso.fase === 'consultando' ? (
+              <EsperaDelAlta
+                titulo="Revisando tu cuenta…"
+                detalle="Estamos comprobando si ya tienes un negocio en Venddy."
+              />
+            ) : (
+              <Ingreso alEntrar={(nueva) => void entrar(nueva)} />
+            )}
+            <p className="alta-nota max-w-xs">
+              Tu cuenta de Google asegura que solo tú administres tu negocio.
             </p>
-          ) : (
-            <Ingreso alEntrar={(nueva) => void entrar(nueva)} />
-          )}
+          </div>
           {aviso && (
             <p role="alert" className="alta-aviso">
               {aviso}
             </p>
           )}
-          <p className="alta-nota max-w-sm">
-            Tu cuenta de Google asegura que solo tú administres tu negocio.
-          </p>
         </section>
       );
     case 'describir':
@@ -303,7 +325,7 @@ export function CreaTuNegocio() {
       );
     case 'registrado':
       return (
-        <section className="mx-auto grid w-full max-w-2xl justify-items-center gap-8 text-center">
+        <section className="alta-entrada mx-auto grid w-full max-w-2xl justify-items-center gap-8 text-center">
           <h1 className="alta-titulo">
             Ya tienes <em>{paso.negocio.nombre}</em>
           </h1>
@@ -313,12 +335,15 @@ export function CreaTuNegocio() {
       );
     case 'listo':
       return (
-        <section className="mx-auto grid w-full max-w-xl justify-items-center gap-8 text-center">
+        <section className="alta-entrada mx-auto grid w-full max-w-xl justify-items-center gap-8 text-center">
+          <span className="alta-confirmacion" aria-hidden="true">
+            <IconoCheck className="size-7" />
+          </span>
           <div>
             <h1 className="alta-titulo">
               <em>{paso.alta.negocio.nombre}</em> ya está en Venddy
             </h1>
-            <p className="alta-texto mt-4">Guarda estos datos; los necesitas para entrar.</p>
+            <p className="alta-texto mt-4">Guarda estos datos para entrar a tu panel.</p>
           </div>
           <div className="alta-tarjeta w-full bg-superficie text-left text-tinta">
             <DatosParaElDueno
