@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PaginaDeAlta from '@/app/crear/page';
 import { consultarPaletas } from '@/lib/api';
 import { consultarAltaPropia, crearNegocioPropio, proponerNegocioPropio } from '@/lib/api-de-altas';
@@ -52,6 +52,49 @@ async function entrar() {
   fireEvent.click(await screen.findByRole('button', { name: /Continuar como Sofía Rojas/ }));
   await screen.findByRole('heading', { level: 1, name: '¿Cómo es tu negocio?' });
 }
+
+test('El registro espera a que arranque la API y recupera el acceso automáticamente', async () => {
+  jest.useFakeTimers();
+  try {
+    const consultarAcceso = jest.mocked(consultarAccesoDePlataforma);
+    consultarAcceso.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    render(<PaginaDeAlta />);
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Preparando el acceso');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(3_000);
+    });
+    expect(screen.getByRole('button', { name: /Continuar como Sofía Rojas/ })).toBeVisible();
+    expect(consultarAcceso).toHaveBeenCalledTimes(2);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('El registro permite reintentar si se agota la espera', async () => {
+  jest.useFakeTimers();
+  try {
+    const consultarAcceso = jest.mocked(consultarAccesoDePlataforma);
+    consultarAcceso.mockRejectedValue(new ErrorDeLaApi(503));
+    render(<PaginaDeAlta />);
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(90_000);
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('No pudimos conectar con el registro');
+
+    consultarAcceso.mockResolvedValue({ proveedor: 'local' });
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByRole('button', { name: /Continuar como Sofía Rojas/ })).toBeVisible();
+  } finally {
+    jest.useRealTimers();
+  }
+});
 
 test('Alta guiada con IA', async () => {
   jest.mocked(proponerNegocioPropio).mockResolvedValue({

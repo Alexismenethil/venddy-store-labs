@@ -26,6 +26,8 @@ import './alta.css';
 
 const CORREO_DE_PRUEBA = 'sofia@venddy.test';
 const NOMBRE_DE_PRUEBA = 'Sofía Rojas';
+const ESPERA_DEL_ACCESO_MS = 90_000;
+const PAUSA_DEL_ACCESO_MS = 3_000;
 
 type Paso =
   | { fase: 'ingreso' }
@@ -48,29 +50,59 @@ function BotonGrande({ children, ...props }: ComponentProps<'button'>) {
 
 function Ingreso({ alEntrar }: { alEntrar: (credencial: string) => void }) {
   const [acceso, setAcceso] = useState<AccesoDePlataforma | null>();
+  const [inicioDelReintento, setInicioDelReintento] = useState<number>();
 
   useEffect(() => {
     let visible = true;
-    consultarAccesoDePlataforma().then(
-      (respuesta) => visible && setAcceso(respuesta),
-      () => visible && setAcceso(null),
-    );
+    let reintento: ReturnType<typeof setTimeout> | undefined;
+    const limite = (inicioDelReintento ?? Date.now()) + ESPERA_DEL_ACCESO_MS;
+
+    async function consultarAcceso() {
+      try {
+        const respuesta = await consultarAccesoDePlataforma();
+        if (visible) setAcceso(respuesta);
+      } catch (error) {
+        if (!visible) return;
+        const rechazoDeLaApi = error instanceof ErrorDeLaApi && error.estado < 500;
+        if (rechazoDeLaApi || Date.now() + PAUSA_DEL_ACCESO_MS >= limite) {
+          setAcceso(null);
+          return;
+        }
+        reintento = setTimeout(() => void consultarAcceso(), PAUSA_DEL_ACCESO_MS);
+      }
+    }
+
+    void consultarAcceso();
     return () => {
       visible = false;
+      clearTimeout(reintento);
     };
-  }, []);
+  }, [inicioDelReintento]);
 
   if (acceso === undefined)
     return (
       <p role="status" className="alta-nota">
-        Preparando el acceso…
+        Preparando el acceso… Si el servidor se está iniciando, puede tardar cerca de un minuto.
       </p>
     );
   if (!acceso?.proveedor) {
     return (
-      <p role="alert" className="alta-aviso">
-        El registro no está disponible por ahora. Intenta más tarde.
-      </p>
+      <div className="grid justify-items-center gap-4">
+        <p role="alert" className="alta-aviso">
+          {acceso === null
+            ? 'No pudimos conectar con el registro.'
+            : 'El registro no está disponible por ahora.'}
+        </p>
+        <BotonGrande
+          type="button"
+          onClick={() => {
+            setAcceso(undefined);
+            setInicioDelReintento(Date.now());
+          }}
+        >
+          Reintentar
+        </BotonGrande>
+      </div>
     );
   }
   return acceso.proveedor === 'google' ? (
